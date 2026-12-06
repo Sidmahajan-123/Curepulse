@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admissions | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/dashboard.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,doctor,receptionist">
+<div class="dashboard-layout">
+<aside class="sidebar"><div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div><div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Admissions</h4><p>Hospital Operations</p></div></div>
+<nav class="sidebar-nav"><a href="../index.html" class="nav-link">Home</a><a href="admissions.html" class="nav-link active">Admissions</a><a href="appointments.html" class="nav-link">Appointments</a><a href="patients.html" class="nav-link">Patients</a><a href="discharges.html" class="nav-link" data-roles="administrator,receptionist">Discharges</a></nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div></aside>
+<main class="main-content"><header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Admission Management</h2><p>Review authorized admission records and workflows</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content"><section class="welcome-banner"><div><h2>Admission records</h2><p>Admission access follows the existing doctor-patient appointment authorization rules.</p></div><img src="../assets/images/patient/indian-hospital-patient-admission.jpg" alt="Indian hospital nurse assisting newly admitted patient into inpatient ward" width="480" height="270"></section>
+<section class="dashboard-panel"><div class="section-heading"><h3>Admissions</h3><button type="button" class="btn btn-primary" id="addAdmissionButton" hidden>Create Admission</button></div><div class="search-bar"><input id="admissionSearch" type="search" placeholder="Search admission, patient or status"></div><p id="admissionMessage" role="status" aria-live="polite" hidden></p><div class="table-container"><table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Bed ID</th><th>Admission date</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="admissionsTableBody"><tr><td colspan="8">Loading authorized admissions...</td></tr></tbody></table></div></section>
+<section class="dashboard-panel" id="admissionFormPanel" hidden><h3 id="admissionFormTitle">Create Admission</h3><p class="text-muted">Bed records are not available through an existing API; enter the bed ID from the authorized hospital workflow.</p><form id="admissionForm" class="form-grid">
+<div class="form-group"><label for="admissionPatientId">Patient</label><select id="admissionPatientId" required><option value="">Loading authorized patients</option></select></div>
+<div class="form-group" id="admissionDoctorGroup"><label for="admissionDoctorId">Doctor</label><select id="admissionDoctorId"><option value="">Loading doctors</option></select></div>
+<div class="form-group"><label for="admissionBedId">Bed ID</label><input id="admissionBedId" type="number" min="1" step="1" required></div>
+<div class="form-group"><label for="admissionDateInput">Admission date</label><input id="admissionDateInput" type="date"></div>
+<div class="form-group" style="grid-column:1/-1"><label for="admissionReasonInput">Reason</label><textarea id="admissionReasonInput" rows="3" maxlength="2000"></textarea></div>
+<div class="form-group" id="admissionStatusGroup"><label for="admissionStatusInput">Status</label><select id="admissionStatusInput"><option value="admitted">Admitted</option><option value="discharged">Discharged</option></select></div>
+<div id="admissionFormFeedback" role="status" aria-live="polite" style="grid-column:1/-1"></div><div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-primary" id="admissionSubmitButton" type="submit">Create Admission</button><button class="btn btn-outline" id="cancelAdmissionEdit" type="button" hidden>Cancel</button></div>
+</form></section>
+<section class="dashboard-panel" id="admissionDetailPanel" hidden><div class="section-heading"><h3>Admission Details</h3><button class="btn btn-outline" id="closeAdmissionDetails" type="button">Close</button></div><dl id="admissionDetailFields"></dl></section>
+</div></main></div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/navigation.js"></script><script src="../assets/js/admissions.js"></script>
+</body></html>

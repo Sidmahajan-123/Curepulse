@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacy Dashboard | CurePulse</title>
+  <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/dashboard.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="pharmacist">
+  <div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>Cure<span>Pulse</span></h2></div>
+    <div class="sidebar-user"><div class="avatar">Rx</div><div><h4 id="sidebarUserName">Pharmacy</h4><p>Pharmacist</p></div></div>
+    <nav class="sidebar-nav"></nav>
+    <div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+  </aside>
+  <main class="main-content">
+    <header class="dashboard-header">
+      <div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Pharmacy Dashboard</h2><p>Medicines, batch inventory, expiry alerts and prescriptions</p></div>
+      <div class="header-actions"><strong id="headerUserName">Pharmacist</strong><button type="button" class="btn btn-outline header-logout-btn" data-logout data-header-logout="true" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button></div>
+    </header>
+    <div class="dashboard-content">
+      <section class="welcome-banner">
+        <div>
+          <h2>Pharmacy &amp; Inventory Control</h2>
+          <p>Track available medicine catalog entries, monitor batch stock levels, review expiry alerts, and fulfill prescriptions safely.</p>
+          <a class="btn btn-primary" href="../pages/medicines.html">Manage Inventory</a>
+          <a class="btn btn-outline" href="../pages/prescriptions.html">Prescriptions</a>
+        </div>
+        <img src="../assets/images/pharmacy/indian-pharmacist-medicine-counter.jpg" alt="Indian pharmacist dispensing medication at modern hospital pharmacy counter" width="480" height="270">
+      </section>
+
+      <section class="stats-grid" aria-label="Pharmacy metrics">
+        <article class="stat-card"><div class="stat-icon">Rx</div><h3 id="dashboardMedicineCount" aria-live="polite">--</h3><p>Total Medicines</p></article>
+        <article class="stat-card"><div class="stat-icon">AV</div><h3 id="availableMedicinesCount" aria-live="polite">--</h3><p>Available Medicines</p></article>
+        <article class="stat-card"><div class="stat-icon">LS</div><h3 id="lowStockMedicinesCount" aria-live="polite">--</h3><p>Low-Stock Medicines</p></article>
+        <article class="stat-card"><div class="stat-icon">OS</div><h3 id="outOfStockMedicinesCount" aria-live="polite">--</h3><p>Out-of-Stock Medicines</p></article>
+        <article class="stat-card"><div class="stat-icon">EX</div><h3 id="expiringMedicinesCount" aria-live="polite">--</h3><p>Expiring Within 30d</p></article>
+        <article class="stat-card"><div class="stat-icon">XP</div><h3 id="expiredBatchesCount" aria-live="polite">--</h3><p>Expired Batches</p></article>
+        <article class="stat-card"><div class="stat-icon">BX</div><h3 id="dashboardBatchCount" aria-live="polite">--</h3><p>Medicine Batches</p></article>
+        <article class="stat-card"><div class="stat-icon">PR</div><h3 id="dashboardPrescriptionCount" aria-live="polite">--</h3><p>Total Prescriptions</p></article>
+        <article class="stat-card"><div class="stat-icon">MV</div><h3 id="stockMovementsCount" aria-live="polite">--</h3><p>Recent Stock Movements</p></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="dashboard-panel cp-chart-card">
+          <div class="section-heading"><h3>Stock Health Overview</h3><a href="../pages/medicines.html">Open catalog</a></div>
+          <div id="pharmacyStockChart"></div>
+        </div>
+        <div class="dashboard-panel">
+          <div class="section-heading"><h3>Low-Stock &amp; Expiry Alerts</h3><a href="../pages/medicines.html">Restock</a></div>
+          <ul id="pharmacyExpiryAlertsList" class="cp-alert-list"><li>Checking batch stock and expiry dates...</li></ul>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="dashboard-panel">
+          <div class="section-heading"><h3>Prescriptions for Dispensing Review</h3><a href="../pages/prescriptions.html">View all</a></div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Rx ID</th><th>Patient</th><th>Doctor</th><th>Notes</th></tr></thead>
+              <tbody id="pharmacyPrescriptionsTableBody"><tr><td colspan="4">Loading prescriptions...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="dashboard-panel">
+            <div class="section-heading"><h3>Recent Stock Movements</h3><a href="../pages/medicines.html">Batches</a></div>
+            <div class="table-container">
+              <table>
+                <thead><tr><th>ID</th><th>Batch</th><th>Type</th><th>Qty</th></tr></thead>
+                <tbody id="pharmacyMovementsTableBody"><tr><td colspan="4">Loading stock movements...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dashboard-panel">
+            <div class="section-heading"><h3>Catalog Snapshot</h3><a href="../pages/medicines.html">Catalog</a></div>
+            <ul id="medicineInventoryPreview" class="workspace-list" aria-live="polite"><li>Loading medicine catalog</li></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/navigation.js"></script><script src="../assets/js/charts.js"></script><script src="../assets/js/dashboard.js"></script>
+</body></html>

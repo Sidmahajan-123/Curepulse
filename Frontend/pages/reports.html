@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,billing_staff,department_head">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Reports</h4><p>Analytics Workspace</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="reports.html" class="nav-link active">Reports</a>
+<a href="revenue.html" class="nav-link">Revenue</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="departments.html" class="nav-link">Departments</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Hospital Reports</h2><p>Operational insights and analytics</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Insights that support better decisions.</h2><p>Review authorized operational and financial summaries to understand hospital activity.</p></div>
+<img src="../assets/images/admin/hospital-operations-analytics.jpg" alt="Hospital administrator reviewing operational reports and analytics" width="480" height="270">
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Patient Statistics</h3></div>
+<p class="workspace-note">The backend does not currently provide a reporting endpoint. No sample statistics are displayed here.</p>
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Appointment Statistics</h3></div>
+<p class="workspace-note">The backend does not currently provide a reporting endpoint. No sample statistics are displayed here.</p>
+</section>
+<section class="dashboard-panel">
+<h3>Report Information</h3>
+<p class="text-muted" style="line-height:1.8">Report data will appear when an authorized reporting API is available.</p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/reports.js"></script>
+</body>
+</html>

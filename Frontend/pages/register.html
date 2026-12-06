@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | CurePulse</title>
+
+    <link rel="stylesheet" href="../assets/css/auth.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <section class="auth-visual">
+        <div class="visual-content">
+            <div class="brand-logo"><img src="../assets/images/branding/curepulse-logo-white.png" alt="CurePulse logo" class="auth-brand-mark" width="32" height="32"><span>CurePulse</span></div>
+
+            <h1>Join the<br>CurePulse Community.</h1>
+
+            <p>
+                Create your account to access the CurePulse
+                hospital management platform.
+            </p>
+
+            <div class="visual-footer">
+                Connected Healthcare. Better Experience.
+            </div>
+        </div>
+    </section>
+
+    <main class="auth-panel">
+
+        <div class="mobile-brand"><img src="../assets/images/branding/curepulse-logo.png" alt="CurePulse logo" class="auth-brand-mark" width="28" height="28"><span>CurePulse</span></div>
+
+        <div class="auth-card">
+
+            <h2>Create Account</h2>
+
+            <p class="auth-description">
+                Register for your CurePulse account.
+            </p>
+
+            <form id="registerForm" novalidate>
+
+                <div class="form-group">
+                    <label for="role">Account Role</label>
+
+                    <select id="role" name="role" class="form-control" required>
+                        <option value="">Select Your Role</option>
+                        <option value="patient" selected>Patient</option>
+                        <option value="doctor">Doctor</option>
+                        <option value="receptionist">Receptionist</option>
+                        <option value="pharmacist">Pharmacist</option>
+                        <option value="laboratory_staff">Laboratory Staff</option>
+                        <option value="department_head">Department Head</option>
+                        <option value="billing_staff">Billing Staff</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="name"
+                        class="form-control"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Mobile Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        class="form-control"
+                        placeholder="Enter your mobile number"
+                        maxlength="15"
+                        autocomplete="tel"
+                        required
+                    >
+                </div>
+
+                <div class="form-group" id="doctorDepartmentGroup" hidden>
+                    <label for="registerDepartment">Department *</label>
+                    <select id="registerDepartment" name="department_id" class="form-control">
+                        <option value="">Loading active departments...</option>
+                    </select>
+                    <small class="text-muted">Required for Doctor accounts. An administrator will verify and activate your department assignment.</small>
+                </div>
+
+                <div id="roleApprovalNotice" class="auth-security-note" aria-live="polite">
+                    Patient registration activates your patient portal access and links your patient profile. Staff accounts require administrator approval before login.
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <small id="passwordStrength" class="password-strength" aria-live="polite">Use at least 8 characters.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirm_password"
+                        class="form-control"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group captcha-group" id="captchaFieldGroup">
+                    <label for="captchaCode">Security Verification</label>
+                    <div class="captcha-card">
+                        <div class="captcha-preview-row">
+                            <img id="captchaImage" class="captcha-image" src="" alt="Security CAPTCHA characters" width="220" height="68">
+                            <button type="button" id="refreshCaptchaBtn" class="captcha-refresh-btn">Refresh</button>
+                        </div>
+                        <input type="hidden" id="captchaId" name="captcha_id">
+                        <input
+                            type="text"
+                            id="captchaCode"
+                            name="captcha_code"
+                            class="form-control captcha-input"
+                            placeholder="Enter characters shown above"
+                            maxlength="10"
+                            autocomplete="off"
+                            required
+                        >
+                        <small id="captchaStatus" class="captcha-status" role="status" aria-live="polite">Enter the characters shown in the verification image.</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input
+                            type="checkbox"
+                            id="terms"
+                            name="terms"
+                            required
+                        >
+                        I agree to the Terms and Privacy Policy.
+                    </label>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="../login.html">Login Here</a>
+            </p>
+
+            <div class="auth-footer">
+                &copy; 2026 CurePulse. All Rights Reserved.
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/register.js"></script>
+
+</body>
+</html>

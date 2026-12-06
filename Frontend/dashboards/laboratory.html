@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratory Dashboard | CurePulse</title>
+  <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/dashboard.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="laboratory_staff">
+  <div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>Cure<span>Pulse</span></h2></div>
+    <div class="sidebar-user"><div class="avatar">Lb</div><div><h4 id="sidebarUserName">Laboratory</h4><p>Laboratory Staff</p></div></div>
+    <nav class="sidebar-nav"></nav>
+    <div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+  </aside>
+  <main class="main-content">
+    <header class="dashboard-header">
+      <div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><h2>Laboratory Dashboard</h2><p>Diagnostic test catalog, sample status &amp; authorized report tracking</p></div>
+      <div class="header-actions"><strong id="headerUserName">Laboratory Staff</strong><button type="button" class="btn btn-outline header-logout-btn" data-logout data-header-logout="true" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button></div>
+    </header>
+    <div class="dashboard-content">
+      <section class="welcome-banner">
+        <div>
+          <h2>Laboratory Operations Workspace</h2>
+          <p>Monitor laboratory test entries, search accessible diagnostic reports, and track report verification states through CurePulse APIs.</p>
+          <a class="btn btn-primary" href="../pages/lab-reports.html">Open Lab Reports</a>
+        </div>
+        <img src="../assets/images/laboratory/laboratory-microscope-analysis.jpg" alt="Hospital diagnostic laboratory specialist examining slides with clinical microscope" width="480" height="270">
+      </section>
+
+      <section class="stats-grid" aria-label="Laboratory statistics">
+        <article class="stat-card"><div class="stat-icon">TS</div><h3 id="dashboardLabTestCount" aria-live="polite">--</h3><p>Total Laboratory Tests</p></article>
+        <article class="stat-card"><div class="stat-icon">RP</div><h3 id="dashboardLabReportCount" aria-live="polite">--</h3><p>Accessible Reports</p></article>
+        <article class="stat-card"><div class="stat-icon">TD</div><h3 id="todayLabReportsCount" aria-live="polite">--</h3><p>Today's Records</p></article>
+        <article class="stat-card"><div class="stat-icon">PN</div><h3 id="pendingLabReportsCount" aria-live="polite">--</h3><p>Pending / Requested</p></article>
+        <article class="stat-card"><div class="stat-icon">IP</div><h3 id="inProgressLabReportsCount" aria-live="polite">--</h3><p>Tests In Progress</p></article>
+        <article class="stat-card"><div class="stat-icon">RL</div><h3 id="releasedLabReportsCount" aria-live="polite">--</h3><p>Completed / Released</p></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="dashboard-panel cp-chart-card">
+          <div class="section-heading"><h3>Report Status Distribution</h3><a href="../pages/lab-reports.html">Search reports</a></div>
+          <div id="labStatusChart"></div>
+        </div>
+        <div class="dashboard-panel">
+          <div class="section-heading"><h3>Available Laboratory Tests</h3><span class="badge badge-info">Catalog</span></div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Test ID</th><th>Test Name</th><th>Category</th><th>Normal Range</th></tr></thead>
+              <tbody id="labTestsCatalogBody"><tr><td colspan="4">Loading laboratory test catalog...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-panel">
+        <div class="section-heading"><h3>Recent Laboratory Reports</h3><a href="../pages/lab-reports.html">Open full table</a></div>
+        <div class="search-bar"><input type="search" id="labReportSearch" placeholder="Search by report ID, patient ID, test or status..."></div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Report ID</th><th>Patient Ref</th><th>Laboratory Test</th><th>Report Date</th><th>Status</th><th>Findings</th></tr></thead>
+            <tbody id="labReportsTableBody"><tr><td colspan="6">Loading laboratory reports...</td></tr></tbody>
+          </table>
+        </div>
+        <p class="workspace-note" style="margin-top:14px;">Note: Read/search endpoints (`/api/laboratory/tests`, `/api/laboratory/reports`) are active. Sample collection, result entry, and verification write endpoints (`POST`/`PUT /api/laboratory/*`) are not yet exposed by the backend.</p>
+      </section>
+    </div>
+  </main>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/navigation.js"></script><script src="../assets/js/charts.js"></script><script src="../assets/js/dashboard.js"></script>
+</body></html>

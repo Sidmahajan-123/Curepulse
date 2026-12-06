@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billing | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,billing_staff,patient">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Billing</h4><p>Billing Workspace</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="billing.html" class="nav-link active">Billing</a>
+<a href="revenue.html" class="nav-link">Revenue</a>
+<a href="patients.html" class="nav-link">Patients</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="reports.html" class="nav-link">Reports</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Billing Management</h2><p>Invoices, payments and patient billing</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Simple and organized billing.</h2><p>Manage hospital invoices, review payment records and maintain accurate billing information.</p></div>
+<img src="../assets/images/billing/hospital-billing-desk-window.jpg" alt="Hospital billing desk and financial records counter" width="480" height="270">
+</section>
+<section class="stats-grid">
+<article class="stat-card"><div class="stat-icon"></div><h3 id="totalBills">--</h3><p>Total Bills</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="totalRevenue">--</h3><p>Recorded Payments</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="pendingBills">--</h3><p>Pending Bills</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="paidBills">--</h3><p>Paid Bills</p></article>
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Billing Records</h3><button type="button" class="btn btn-outline" id="refreshBills">Refresh</button></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Invoice ID</th><th>Patient ID</th><th>Invoice Date</th><th>Total Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="billingTableBody"><tr><td colspan="8">Loading billing records...</td></tr></tbody>
+</table>
+</div>
+</section>
+<section class="dashboard-panel" data-roles="administrator,billing_staff">
+<h3>Create New Bill</h3>
+<form id="createBillForm">
+<div class="form-grid">
+<div class="form-group"><label for="billPatientId">Patient ID</label><input id="billPatientId" name="patient_id" required placeholder="Enter patient ID"></div>
+<div class="form-group"><label for="consultationCharge">Consultation Charge</label><input id="consultationCharge" type="number" min="0" value="0"></div>
+<div class="form-group"><label for="laboratoryCharge">Laboratory Charge</label><input id="laboratoryCharge" type="number" min="0" value="0"></div>
+<div class="form-group"><label for="medicineCharge">Medicine Charge</label><input id="medicineCharge" type="number" min="0" value="0"></div>
+<div class="form-group"><label for="otherCharge">Other Charges</label><input id="otherCharge" type="number" min="0" value="0"></div>
+<div class="form-group"><label for="discountAmount">Discount</label><input id="discountAmount" type="number" min="0" value="0"></div>
+</div>
+<div class="card" style="margin-bottom:18px;background:#f4f9fc;box-shadow:none">
+<p>Subtotal: <strong id="billSubtotal">0.00</strong></p>
+<p>Discount: <strong id="billDiscount">0.00</strong></p>
+<p>Total: <strong id="billTotal">0.00</strong></p>
+<p>Balance due: <strong id="billBalance">0.00</strong></p>
+</div>
+<p>Record any payment after creating the invoice.</p>
+<button type="submit" class="btn btn-primary">Generate Bill</button>
+</form>
+</section>
+<section class="dashboard-panel">
+<h3>Recent Transactions</h3>
+<div class="table-container"><table><thead><tr><th>Transaction</th><th>Bill</th><th>Amount</th><th>Payment Date</th><th>Method</th></tr></thead><tbody id="recentTransactionsTable"><tr><td colspan="5">Transaction records will appear here.</td></tr></tbody></table></div>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/billing.js"></script>
+</body>
+</html>

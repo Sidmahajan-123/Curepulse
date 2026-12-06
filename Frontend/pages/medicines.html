@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medicines &amp; Inventory | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,pharmacist">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span>Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar">Rx</div><div><h4>Medicine catalog</h4><small>Pharmacy</small></div></div>
+<nav class="sidebar-nav"></nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Log out</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><h1>Medicine catalog &amp; inventory</h1><p>Maintain the medicine directory, batch stock levels, expiry dates, and movements</p></div><div class="header-actions"><span class="avatar">Rx</span></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner"><div><h2>Pharmacy inventory</h2><p>Manage medicines, batch-level stock, low-stock and expiry alerts, and stock movement history.</p></div><img src="../assets/images/pharmacy/hospital-pharmacy-shelves.jpg" alt="Hospital pharmacy inventory and stocked medicine shelves" width="480" height="270"></section>
+
+<section class="dashboard-panel">
+<div class="section-heading"><h2>Medicines</h2><button class="btn btn-primary" id="addMedicine" type="button">Add medicine</button></div>
+<div class="search-bar"><input type="search" id="medicineSearch" placeholder="Search medicines"></div>
+<p id="medicineMessage" role="status" aria-live="polite"></p>
+<div class="table-container"><table><thead><tr><th>Name</th><th>Category</th><th>Manufacturer</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="medicineRows"><tr><td colspan="6">Loading medicines…</td></tr></tbody></table></div>
+</section>
+
+<section class="dashboard-panel" id="medicineFormPanel" hidden>
+<h2 id="medicineFormTitle">Add medicine</h2>
+<form id="medicineForm" class="form-grid">
+<label class="form-group">Name<input name="medicine_name" maxlength="200" required></label>
+<label class="form-group">Category<input name="category" maxlength="120"></label>
+<label class="form-group">Manufacturer<input name="manufacturer" maxlength="200"></label>
+<label class="form-group">Unit price<input name="unit_price" type="number" min="0" step="0.01" value="0" required></label>
+<label class="form-group">Status<input name="status" maxlength="80"></label>
+<label class="form-group">Description<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+<div><button class="btn btn-primary" type="submit">Save medicine</button> <button class="btn btn-outline" id="cancelMedicine" type="button">Cancel</button></div>
+</form>
+</section>
+
+<section class="dashboard-panel" id="batchSection">
+<div class="section-heading"><h2>Medicine Batches &amp; Stock</h2><div><button class="btn btn-primary" id="addBatchBtn" type="button">Add batch</button> <button class="btn btn-outline" id="refreshBatches" type="button">Refresh</button></div></div>
+<div class="staff-filters">
+<input type="search" id="batchSearch" placeholder="Search batch number">
+<select id="batchMedicineFilter"><option value="">All medicines</option></select>
+<label><input type="checkbox" id="batchLowStockOnly"> Low stock only (&le; 10)</label>
+<label><input type="checkbox" id="batchExpiredOnly"> Expired only</label>
+</div>
+<p id="batchMessage" role="status" aria-live="polite"></p>
+<div class="table-container"><table><thead><tr><th>Batch ID</th><th>Medicine</th><th>Batch #</th><th>Quantity</th><th>Expiry Date</th><th>Alert Status</th><th>Actions</th></tr></thead><tbody id="batchRows"><tr><td colspan="7">Loading batches…</td></tr></tbody></table></div>
+</section>
+
+<section class="dashboard-panel" id="batchFormPanel" hidden>
+<h2 id="batchFormTitle">Add medicine batch</h2>
+<form id="batchForm" class="form-grid" novalidate>
+<label class="form-group">Medicine<select id="batchMedicineId" name="medicine_id" required><option value="">Select medicine</option></select></label>
+<label class="form-group">Batch number<input id="batchNumber" name="batch_number" maxlength="100" required></label>
+<label class="form-group">Initial quantity<input id="batchQuantity" name="quantity" type="number" min="0" step="1" value="0" required></label>
+<label class="form-group">Expiry date<input id="batchExpiryDate" name="expiry_date" type="date"></label>
+<div><button class="btn btn-primary" id="saveBatchBtn" type="submit">Save batch</button> <button class="btn btn-outline" id="cancelBatchBtn" type="button">Cancel</button></div>
+</form>
+</section>
+
+<section class="dashboard-panel" id="stockOperationPanel" hidden>
+<h2 id="stockOperationTitle">Update stock</h2>
+<form id="stockOperationForm" class="form-grid" novalidate>
+<label class="form-group"><span id="stockQuantityLabel">Quantity</span><input id="stockOpQuantity" type="number" min="0" step="1" required></label>
+<div><button class="btn btn-primary" id="submitStockOpBtn" type="submit">Apply</button> <button class="btn btn-outline" id="cancelStockOpBtn" type="button">Cancel</button></div>
+</form>
+<p id="stockOpMessage" role="status" aria-live="polite"></p>
+</section>
+
+<section class="dashboard-panel">
+<div class="section-heading"><h2>Stock Movement History</h2><button class="btn btn-outline" id="refreshMovements" type="button">Refresh</button></div>
+<div class="table-container"><table><thead><tr><th>Movement ID</th><th>Batch ID</th><th>Type</th><th>Quantity Change</th><th>User ID</th><th>Recorded At</th></tr></thead><tbody id="movementRows"><tr><td colspan="6">Loading movements…</td></tr></tbody></table></div>
+</section>
+
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/medicines.js"></script>
+</body>
+</html>

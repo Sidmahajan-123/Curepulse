@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Departments | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+<style>
+.department-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.department-card{background:white;border:1px solid #e5edf4;border-radius:15px;overflow:hidden;box-shadow:0 5px 22px #183e5e0b}
+.department-card img{width:100%;height:165px;object-fit:cover}
+.department-card div{padding:18px}
+.department-card p{color:#718096;font-size:13px;line-height:1.7;margin:8px 0 15px}
+@media(max-width:850px){.department-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.department-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-protected="true">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Departments</h4><p>Hospital Services</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="departments.html" class="nav-link active">Departments</a>
+<a href="doctors.html" class="nav-link">Doctors</a>
+<a href="staff.html" class="nav-link">Staff</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="reports.html" class="nav-link">Reports</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Hospital Departments</h2><p>Explore medical services and specialties</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Specialized care, connected.</h2><p>Explore hospital departments and discover the services offered by our healthcare teams.</p></div>
+<img src="../assets/images/departments/hospital-clinical-corridor.jpg" alt="Modern CurePulse clinical department hallway and examination suites" width="480" height="270">
+</section>
+<div class="section-heading"><h3>Medical Departments</h3><button class="btn btn-primary" type="button" id="addDepartmentButton" hidden>Add Department</button></div>
+<div class="search-bar"><input type="search" id="departmentSearch" placeholder="Search departments..."></div>
+<section class="department-grid" id="departmentsList">
+<p class="empty-state" style="grid-column:1/-1">Loading departments</p>
+</section>
+<div class="search-bar" id="departmentDirectoryMessage" role="status" aria-live="polite" hidden></div>
+<section class="dashboard-panel" id="departmentManagementPanel" hidden>
+<h3 id="departmentFormTitle">Add Department</h3>
+<form id="departmentForm" class="form-grid">
+<div class="form-group"><label for="departmentName">Department name</label><input id="departmentName" name="department_name" required maxlength="150"></div>
+<div class="form-group"><label for="departmentStatus">Status</label><select id="departmentStatus" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+<div class="form-group" style="grid-column:1/-1"><label for="departmentDescription">Description</label><textarea id="departmentDescription" name="description" rows="3" maxlength="1000"></textarea></div>
+<div id="departmentFormFeedback" role="status" aria-live="polite" style="grid-column:1/-1"></div>
+<div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-primary" type="submit" id="departmentSubmitButton">Create Department</button><button class="btn btn-outline" type="button" id="cancelDepartmentEdit" hidden>Cancel</button></div>
+</form>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/departments.js"></script>
+</body>
+</html>

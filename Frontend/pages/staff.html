@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Management | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,department_head">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Staff Management</h4><p>Hospital Team</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="staff.html" class="nav-link active">Staff</a>
+<a href="doctors.html" class="nav-link">Doctors</a>
+<a href="departments.html" class="nav-link">Departments</a>
+<a href="reports.html" class="nav-link">Reports</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Staff Management</h2><p>Hospital workforce directory</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>One team. Better healthcare.</h2><p>Organize hospital workforce information and manage staff records with appropriate access permissions.</p></div>
+<img src="../assets/images/admin/hospital-clinical-team-member.jpg" alt="Hospital allied healthcare specialist in blue scrubs with stethoscope" width="480" height="270">
+</section>
+<section class="dashboard-panel" id="pendingApprovalsPanel" data-roles="administrator"><div class="section-heading"><h3>Pending staff registrations</h3><button class="btn btn-outline" id="refreshPendingButton" type="button">Refresh</button></div><p class="workspace-note">Review pending registration requests before staff can access CurePulse.</p><div class="table-container"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Requested role</th><th>Department</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="pendingStaffRows"><tr><td colspan="7">Loading pending requests...</td></tr></tbody></table></div><p id="pendingApprovalMessage" role="status" aria-live="polite"></p></section>
+<section class="dashboard-panel" data-roles="administrator"><h3>Invite staff member</h3><p class="workspace-note">Only an authenticated administrator can send a staff invitation. Staff self-registrations await approval above.</p><form id="staffInviteForm" class="form-grid"><div class="form-group"><label for="staffFullName">Full name</label><input id="staffFullName" name="full_name" required minlength="2"></div><div class="form-group"><label for="staffEmail">Email</label><input id="staffEmail" name="email" type="email" required autocomplete="email"></div><div class="form-group"><label for="staffPhone">Phone</label><input id="staffPhone" name="phone" type="tel" pattern="\+?[0-9\s-]{10,15}"></div><div class="form-group"><label for="staffRole">Staff role</label><select id="staffRole" name="role" required><option value="">Select a role</option><option value="doctor">Doctor</option><option value="receptionist">Receptionist</option><option value="pharmacist">Pharmacist</option><option value="laboratory_staff">Laboratory Staff</option><option value="billing_staff">Billing Staff</option><option value="department_head">Department Head</option><option value="administrator">Administrator</option></select></div><div class="form-group"><label for="staffDepartment">Department (optional)</label><select id="staffDepartment" name="department_id"><option value="">No department assigned</option></select></div><div class="form-actions"><button type="submit" class="btn btn-primary" id="inviteStaffButton">Send invitation</button></div></form><p id="staffInviteMessage" role="status" aria-live="polite"></p></section>
+<section class="dashboard-panel"><div class="section-heading"><h3>Staff directory</h3></div><div class="staff-filters"><input id="staffSearch" type="search" placeholder="Search name or email"><select id="staffRoleFilter"><option value="">All roles</option><option value="doctor">Doctor</option><option value="receptionist">Receptionist</option><option value="pharmacist">Pharmacist</option><option value="laboratory_staff">Laboratory Staff</option><option value="billing_staff">Billing Staff</option><option value="department_head">Department Head</option><option value="administrator">Administrator</option></select><select id="staffDepartmentFilter"><option value="">All departments</option></select><select id="staffStatusFilter"><option value="">All statuses</option><option value="pending">Pending Approval</option><option value="active">Active</option><option value="rejected">Rejected</option><option value="inactive">Inactive</option></select><button class="btn btn-outline" id="staffRefreshButton" type="button">Refresh</button></div><div class="table-container"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading staff…</td></tr></tbody></table></div><div class="pagination"><button class="btn btn-outline" id="staffPrev" type="button">Previous</button><span id="staffPageInfo"></span><button class="btn btn-outline" id="staffNext" type="button">Next</button></div><p id="staffMessage" role="status" aria-live="polite"></p></section>
+<section class="dashboard-panel" id="staffDetailPanel" hidden><div class="section-heading"><h3>Staff member details</h3><button class="btn btn-outline" id="closeStaffDetail" type="button">Close</button></div><div id="staffDetailBody"></div></section>
+<section class="dashboard-panel" id="staffEditPanel" data-roles="administrator" hidden><div class="section-heading"><h3>Edit staff member</h3></div><form id="staffEditForm" class="form-grid"><div class="form-group"><label for="editStaffName">Full name</label><input id="editStaffName" required minlength="2"></div><div class="form-group"><label for="editStaffEmail">Email</label><input id="editStaffEmail" type="email" required></div><div class="form-group"><label for="editStaffPhone">Phone</label><input id="editStaffPhone" type="tel"></div><div class="form-group"><label for="editStaffRole">Role</label><select id="editStaffRole" required><option value="doctor">Doctor</option><option value="receptionist">Receptionist</option><option value="pharmacist">Pharmacist</option><option value="laboratory_staff">Laboratory Staff</option><option value="billing_staff">Billing Staff</option><option value="department_head">Department Head</option><option value="administrator">Administrator</option></select></div><div class="form-group"><label for="editStaffDepartment">Department (optional)</label><select id="editStaffDepartment"><option value="">No department assigned</option></select></div><div class="form-group"><label for="editStaffStatus">Status</label><select id="editStaffStatus"><option value="active">Active</option><option value="pending">Pending Approval</option><option value="rejected">Rejected</option><option value="inactive">Inactive</option></select></div><div class="form-actions"><button class="btn btn-primary" id="editStaffSave" type="submit">Save changes</button><button class="btn btn-outline" id="editStaffCancel" type="button">Cancel</button></div></form><p id="staffEditMessage" role="status" aria-live="polite"></p></section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/staff.js"></script>
+</body>
+</html>

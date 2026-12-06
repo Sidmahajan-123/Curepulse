@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prescriptions | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,doctor,pharmacist,patient">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar">Rx</div><div><h4 id="sidebarUserName">Prescriptions</h4><p>Medication Records</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="prescriptions.html" class="nav-link active">Prescriptions</a>
+<a href="medical-history.html" class="nav-link">Medical History</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="lab-reports.html" class="nav-link">Lab Reports</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><h2>Prescriptions</h2><p>Prescription and medication records</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Prescription management made simple.</h2><p>Review prescriptions issued by authorized healthcare professionals and keep treatment information organized.</p></div>
+<img src="../assets/images/pharmacy/indian-doctor-writing-prescription.jpg" alt="Indian physician explaining digital prescription dosing instructions to patient" width="480" height="270">
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Prescription Records</h3><button class="btn btn-outline" id="refreshPrescriptions" type="button">Refresh</button></div>
+<div class="staff-filters"><input id="prescriptionSearch" type="search" placeholder="Search prescription ID, patient, doctor or notes"><input id="prescriptionPatientFilter" type="number" min="1" placeholder="Filter by Patient ID" data-roles="administrator,doctor,pharmacist"></div>
+<div class="table-container"><table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Notes / Status</th><th>Actions</th></tr></thead><tbody id="prescriptionRows"><tr><td colspan="6">Loading prescriptions…</td></tr></tbody></table></div>
+<p id="prescriptionMessage" role="status" aria-live="polite"></p>
+</section>
+<section class="dashboard-panel" id="prescriptionDetailPanel" hidden><div class="section-heading"><h3>Prescription details</h3><button class="btn btn-outline" id="closePrescriptionDetail" type="button">Close</button></div><div id="prescriptionDetail"></div></section>
+<section class="dashboard-panel" data-roles="doctor,administrator">
+<div class="section-heading"><h3 id="prescriptionFormTitle">Write a prescription</h3></div>
+<p class="workspace-note">Add medication items using the fields below or edit the JSON items array directly.</p>
+<form id="prescriptionForm" class="form-grid" novalidate>
+<div class="form-group"><label for="rxPatient">Patient ID</label><input id="rxPatient" type="number" min="1" required></div>
+<div class="form-group"><label for="rxDoctor">Doctor ID (admin only)</label><input id="rxDoctor" type="number" min="1"></div>
+<div class="form-group" style="grid-column:1/-1"><label for="rxNotes">Notes</label><textarea id="rxNotes" rows="2"></textarea></div>
+<div class="form-group"><label for="rxMedName">Medication name</label><input id="rxMedName" type="text" placeholder="e.g. Amoxicillin 500mg"></div>
+<div class="form-group"><label for="rxDosage">Dosage</label><input id="rxDosage" type="text" placeholder="e.g. 1 capsule"></div>
+<div class="form-group"><label for="rxFrequency">Frequency</label><input id="rxFrequency" type="text" placeholder="e.g. Twice daily"></div>
+<div class="form-group"><label for="rxDuration">Duration</label><input id="rxDuration" type="text" placeholder="e.g. 5 days"></div>
+<div class="form-group" style="grid-column:1/-1"><label for="rxInstructions">Instructions</label><input id="rxInstructions" type="text" placeholder="e.g. After meals"></div>
+<div class="form-actions" style="grid-column:1/-1"><button class="btn btn-outline" id="rxAddItem" type="button">Add medication item</button></div>
+<div class="form-group" style="grid-column:1/-1"><label for="rxItems">Items (JSON array)</label><textarea id="rxItems" rows="4" required placeholder='[{"medicine_name":"Med","dosage":"1 tab","frequency":"OD","duration":"5 days","instructions":"After food"}]'></textarea></div>
+<div class="form-actions"><button class="btn btn-primary" id="rxSave" type="submit">Save prescription</button><button class="btn btn-outline" id="rxCancelEdit" type="button" hidden>Cancel edit</button></div>
+</form>
+<p id="prescriptionFormMessage" role="status" aria-live="polite"></p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/prescriptions.js"></script>
+</body>
+</html>

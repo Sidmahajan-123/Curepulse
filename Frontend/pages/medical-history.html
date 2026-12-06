@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medical History | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="patient,doctor,administrator">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Medical Records</h4><p>Health Information</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="medical-history.html" class="nav-link active">Medical History</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="prescriptions.html" class="nav-link">Prescriptions</a>
+<a href="lab-reports.html" class="nav-link">Lab Reports</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Medical History</h2><p>Patient health records and consultation history</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Your health information, organized.</h2><p>Review available consultation records, diagnoses and treatment history. Access is controlled by your assigned role.</p></div>
+<img src="../assets/images/medical-records/doctor-reviewing-medical-records.jpg" alt="Doctor reviewing patient diagnostic imaging and medical history records" width="480" height="270">
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Medical Records</h3><div><button class="btn btn-primary" id="addMedicalRecord" type="button" hidden>Create record</button> <button class="btn btn-outline" id="refreshMedicalHistory" type="button">Refresh</button></div></div>
+<p id="medicalHistoryMessage" role="status" aria-live="polite" hidden></p>
+<div class="search-bar"><input type="search" id="medicalHistorySearch" placeholder="Search records..."></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Record ID</th><th>Patient</th><th>Visit Date</th><th>Doctor</th><th>Diagnosis</th><th>Action</th></tr></thead>
+<tbody id="medicalHistoryTableBody"><tr><td colspan="6">Medical records will appear here.</td></tr></tbody>
+</table>
+</div>
+</section>
+<section class="dashboard-panel" id="medicalRecordFormPanel" hidden>
+<div class="section-heading"><h3 id="medicalRecordFormHeading">Create medical record</h3><button class="btn btn-outline" id="cancelMedicalRecordEdit" type="button">Cancel</button></div>
+<p id="medicalRecordFormMessage" role="status" aria-live="polite"></p>
+<form id="medicalRecordForm" class="form-grid">
+<input type="hidden" id="medicalRecordId">
+<div class="form-group"><label for="medicalPatientId">Patient ID</label><input id="medicalPatientId" inputmode="numeric" pattern="[1-9][0-9]*" required></div>
+<div class="form-group" id="medicalDoctorField"><label for="medicalDoctorId">Doctor ID (admin)</label><input id="medicalDoctorId" inputmode="numeric" pattern="[1-9][0-9]*"></div>
+<div class="form-group"><label for="medicalAppointmentId">Appointment ID (optional)</label><input id="medicalAppointmentId" inputmode="numeric" pattern="[1-9][0-9]*"></div>
+<div class="form-group"><label for="medicalRecordDate">Record date</label><input id="medicalRecordDate" type="date"></div>
+<div class="form-group"><label for="medicalDiagnosis">Diagnosis</label><textarea id="medicalDiagnosis" rows="2"></textarea></div>
+<div class="form-group"><label for="medicalSymptoms">Symptoms</label><textarea id="medicalSymptoms" rows="2"></textarea></div>
+<div class="form-group"><label for="medicalTreatment">Treatment</label><textarea id="medicalTreatment" rows="2"></textarea></div>
+<div class="form-group"><label for="medicalNotes">Consultation notes</label><textarea id="medicalNotes" rows="2"></textarea></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveMedicalRecord" type="submit">Save record</button></div>
+</form>
+</section>
+<section class="dashboard-panel">
+<h3>Important Information</h3>
+<p class="text-muted" style="line-height:1.8">Medical records contain confidential information. Only authorized healthcare personnel and the relevant patient should access these records. Do not use real patient details in demonstration data.</p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/medical-history.js"></script>
+</body>
+</html>

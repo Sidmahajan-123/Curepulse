@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revenue | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,billing_staff">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Finance Team</h4><p>Revenue Management</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="revenue.html" class="nav-link active">Revenue</a>
+<a href="billing.html" class="nav-link">Billing</a>
+<a href="reports.html" class="nav-link">Reports</a>
+<a href="patients.html" class="nav-link">Patients</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Revenue Overview</h2><p>Hospital financial performance</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Financial insights at a glance.</h2><p>Review payment trends, department contributions and billing performance using authorized financial records.</p></div>
+<img src="../assets/images/billing/hospital-reception-billing-lobby.jpg" alt="Modern hospital financial reception hall and billing coordination center" width="480" height="270">
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Revenue Summary</h3><a class="btn btn-outline" href="billing.html">Open billing</a></div>
+<form id="revenueFilterForm" class="form-grid">
+<div class="form-group"><label for="revenuePeriod">Period</label><select id="revenuePeriod" name="period"><option value="monthly">Monthly</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option></select></div>
+<div class="form-group"><label for="revenueStartDate">Start date</label><input id="revenueStartDate" name="start_date" type="date"></div>
+<div class="form-group"><label for="revenueEndDate">End date</label><input id="revenueEndDate" name="end_date" type="date"></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit" id="loadRevenue">Apply filters</button></div>
+</form>
+<p id="revenueMessage" role="status" aria-live="polite" class="workspace-note">Loading collected revenue...</p>
+<div class="stats-grid">
+<article class="stat-card"><h3 id="collectedRevenue">0.00</h3><p>Collected revenue</p></article>
+<article class="stat-card"><h3 id="revenuePeriodCount">0</h3><p>Reported periods</p></article>
+<article class="stat-card"><h3 id="departmentRevenueCount">0</h3><p>Revenue departments</p></article>
+</div>
+<div class="dashboard-grid">
+<div class="dashboard-panel"><h3>Revenue trend</h3><div class="table-container"><table><thead><tr><th>Period</th><th>Revenue</th></tr></thead><tbody id="revenueTrendRows"><tr><td colspan="2">Loading...</td></tr></tbody></table></div></div>
+<div class="dashboard-panel"><h3>Department revenue</h3><div class="table-container"><table><thead><tr><th>Department</th><th>Revenue</th></tr></thead><tbody id="departmentRevenueRows"><tr><td colspan="2">Loading...</td></tr></tbody></table></div></div>
+</div>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/revenue.js"></script>
+</body>
+</html>

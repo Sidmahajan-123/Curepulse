@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discharges | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/dashboard.css"><link rel="stylesheet" href="../assets/css/components.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator,receptionist,doctor">
+<div class="dashboard-layout">
+<aside class="sidebar"><div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div><div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Discharges</h4><p>Hospital Operations</p></div></div>
+<nav class="sidebar-nav"><a href="../index.html" class="nav-link">Home</a><a href="discharges.html" class="nav-link active">Discharges</a><a href="admissions.html" class="nav-link">Admissions</a><a href="appointments.html" class="nav-link">Appointments</a><a href="patients.html" class="nav-link">Patients</a></nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div></aside>
+<main class="main-content"><header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Discharge Management</h2><p>Review and update discharge records</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content"><section class="welcome-banner"><div><h2>Discharge history</h2><p>Discharge records are linked to an existing admission. Patient data is not included unless returned by an authorized API.</p></div><img src="../assets/images/patient/patient-discharge-followup.jpg" alt="Doctor reviewing discharge instructions and recovery summary with patient" width="480" height="270"></section>
+<section class="dashboard-panel"><div class="section-heading"><h3>Discharge Records</h3><button type="button" class="btn btn-primary" id="addDischargeButton">Create Discharge</button></div><div class="search-bar"><input id="dischargeSearch" type="search" placeholder="Search discharge or admission ID"></div><p id="dischargeMessage" role="status" aria-live="polite" hidden></p><div class="table-container"><table><thead><tr><th>ID</th><th>Admission ID</th><th>Discharge date</th><th>Final diagnosis</th><th>Summary</th><th>Action</th></tr></thead><tbody id="dischargesTableBody"><tr><td colspan="6">Loading discharge records</td></tr></tbody></table></div></section>
+<section class="dashboard-panel" id="dischargeFormPanel" hidden><h3 id="dischargeFormTitle">Create Discharge</h3><form id="dischargeForm" class="form-grid">
+<div class="form-group"><label for="dischargeAdmissionId">Admission</label><select id="dischargeAdmissionId" required><option value="">Loading admissions</option></select></div>
+<div class="form-group"><label for="dischargeDateInput">Discharge date</label><input id="dischargeDateInput" type="date"></div>
+<div class="form-group"><label for="dischargeDiagnosisInput">Final diagnosis</label><textarea id="dischargeDiagnosisInput" rows="2" maxlength="4000"></textarea></div>
+<div class="form-group"><label for="dischargeSummaryInput">Discharge summary</label><textarea id="dischargeSummaryInput" rows="2" maxlength="8000"></textarea></div>
+<div class="form-group" style="grid-column:1/-1"><label for="dischargeFollowupInput">Follow-up instructions</label><textarea id="dischargeFollowupInput" rows="3" maxlength="8000"></textarea></div>
+<div id="dischargeFormFeedback" role="status" aria-live="polite" style="grid-column:1/-1"></div><div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-primary" id="dischargeSubmitButton" type="submit">Create Discharge</button><button class="btn btn-outline" id="cancelDischargeEdit" type="button" hidden>Cancel</button></div>
+</form></section>
+<section class="dashboard-panel" id="dischargeDetailPanel" hidden><div class="section-heading"><h3>Discharge Details</h3><button class="btn btn-outline" id="closeDischargeDetails" type="button">Close</button></div><dl id="dischargeDetailFields"></dl></section>
+</div></main></div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/navigation.js"></script><script src="../assets/js/discharges.js"></script>
+</body></html>

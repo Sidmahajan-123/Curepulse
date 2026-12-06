@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratory Reports | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="patient,doctor,laboratory_staff,administrator">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Laboratory</h4><p>Lab Reports</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="lab-reports.html" class="nav-link active">Lab Reports</a>
+<a href="patients.html" class="nav-link">Patients</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="medical-history.html" class="nav-link">Medical History</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Laboratory Reports</h2><p>Laboratory results and diagnostic information</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Clear information for better care.</h2><p>Access laboratory reports and diagnostic records according to your assigned permissions.</p></div>
+<img src="../assets/images/laboratory/radiology-diagnostic-imaging.jpg" alt="Diagnostic technologist reviewing scanned imaging results at laboratory console" width="480" height="270">
+</section>
+<section class="stats-grid" aria-label="Laboratory overview">
+<article class="stat-card"><div class="stat-icon"></div><h3 id="dashboardLabTestCount">--</h3><p>Available Test Entries</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="dashboardLabReportCount">--</h3><p>Accessible Reports</p></article>
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Laboratory Records</h3><button type="button" class="btn btn-outline" id="refreshLabReports">Refresh</button></div>
+<div class="search-bar"><input type="search" id="labReportSearch" placeholder="Search by patient or test..."></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Report ID</th><th>Patient reference</th><th>Laboratory details</th><th>Report date</th><th>Access</th><th>Action</th></tr></thead>
+<tbody id="labReportsTableBody"><tr><td colspan="6">Loading authorized laboratory reports</td></tr></tbody>
+</table>
+</div>
+</section>
+<section class="dashboard-panel">
+<h3>Report Access</h3>
+<p class="text-muted" style="line-height:1.8">Laboratory results are confidential medical information. Ensure that reports are shared only with authorized patients and healthcare professionals.</p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

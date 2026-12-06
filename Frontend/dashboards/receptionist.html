@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receptionist Dashboard | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="receptionist">
+<div class="dashboard-layout">
+<aside class="sidebar">
+    <div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+    <div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Receptionist</h4><p>Reception Desk</p></div></div>
+    <nav class="sidebar-nav">
+        <a href="receptionist.html" class="nav-link active">Dashboard</a>
+        <a href="../pages/appointments.html" class="nav-link">Appointments</a>
+        <a href="../pages/admissions.html" class="nav-link">Admissions</a>
+        <a href="../pages/discharges.html" class="nav-link">Discharges</a>
+        <a href="../pages/patients.html" class="nav-link">Patients</a>
+        <a href="../pages/doctors.html" class="nav-link">Doctors</a>
+        <a href="../pages/departments.html" class="nav-link">Departments</a>
+        <a href="../pages/notifications.html" class="nav-link">Notifications</a>
+        <a href="../pages/profile.html" class="nav-link">My Profile</a>
+    </nav>
+    <div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+
+<main class="main-content">
+<header class="dashboard-header">
+    <div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Receptionist Dashboard</h2><p>Patient registration and appointment desk</p></div>
+    <div class="header-actions"><strong id="headerUserName">Receptionist</strong><button type="button" class="btn btn-outline header-logout-btn" data-logout data-header-logout="true" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button></div>
+</header>
+
+<div class="dashboard-content">
+    <section class="welcome-banner">
+        <div>
+            <h2>Welcome to the Reception Desk!</h2>
+            <p>Register patients, schedule appointments and help visitors connect with the right department and doctor.</p>
+            <a href="../pages/appointments.html" class="btn btn-primary">Manage Appointments</a>
+        </div>
+        <img src="../assets/images/receptionist/indian-receptionist-hospital-desk.jpg" alt="Indian hospital receptionist smiling at front desk check-in terminal" width="480" height="270">
+    </section>
+
+    <section class="stats-grid" aria-label="Receptionist metrics">
+        <article class="stat-card"><div class="stat-icon">PT</div><h3 id="totalPatients">--</h3><p>Total Registered Patients</p></article>
+        <article class="stat-card"><div class="stat-icon">TD</div><h3 id="todayAppointments">--</h3><p>Today's Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">UP</div><h3 id="upcomingAppointments">--</h3><p>Upcoming Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">PN</div><h3 id="pendingAppointments">--</h3><p>Pending Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">CF</div><h3 id="completedAppointments">--</h3><p>Confirmed / Checked-in</p></article>
+        <article class="stat-card"><div class="stat-icon">DN</div><h3 id="finishedAppointments">--</h3><p>Completed Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">DR</div><h3 id="availableDoctorsCount">--</h3><p>Available Doctors</p></article>
+        <article class="stat-card"><div class="stat-icon">BD</div><h3 id="availableBedsCount">--</h3><p>Available Beds</p></article>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Appointment &amp; Check-in Schedule</h3><a href="../pages/appointments.html">Manage appointments</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="appointmentsTableBody"><tr><td colspan="5">Loading appointments...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="dashboard-panel">
+                <h3>Reception Quick Actions</h3>
+                <div class="quick-actions">
+                    <a href="../pages/patients.html" class="quick-action">Register Patient</a>
+                    <a href="../pages/appointments.html" class="quick-action">Book &amp; Check-in</a>
+                    <a href="../pages/admissions.html" class="quick-action">Admit Patient</a>
+                    <a href="../pages/beds.html" class="quick-action">Bed Availability</a>
+                    <a href="../pages/wards.html" class="quick-action">Wards</a>
+                    <a href="../pages/doctors.html" class="quick-action">Doctors</a>
+                </div>
+            </div>
+            <div class="dashboard-panel">
+                <div class="section-heading"><h3>Recent Patients</h3><a href="../pages/patients.html">Directory</a></div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Patient ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead>
+                        <tbody id="receptionRecentPatientsTableBody"><tr><td colspan="4">Loading patients...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

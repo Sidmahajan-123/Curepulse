@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | CurePulse Hospital</title>
+    <link rel="stylesheet" href="assets/css/public-pages.css">
+</head>
+<body data-public-page="contact">
+
+<header class="public-navbar">
+    <a href="index.html" class="public-brand">
+        <img src="assets/images/branding/curepulse-logo.png" alt="CurePulse logo" width="34" height="34">
+        <span>Cure<span>Pulse</span></span>
+    </a>
+    <nav class="public-nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="departments.html">Departments</a>
+        <a href="contact.html" class="active">Contact</a>
+    </nav>
+    <div class="public-nav-actions">
+        <a href="login.html" class="public-btn-outline">Login</a>
+        <a href="public-appointment.html" class="public-btn-primary">Book Appointment</a>
+    </div>
+</header>
+
+<section class="public-hero">
+    <div class="public-container public-hero-grid">
+        <div>
+            <span class="public-eyebrow">Contact CurePulse</span>
+            <h1>We Are Here to Help You Anytime.</h1>
+            <p>
+                Have a question about appointments, diagnostic reports, or department hours?
+                Send our hospital desk a message below.
+            </p>
+            <a href="public-appointment.html" class="public-btn-primary">Book Appointment</a>
+        </div>
+        <img src="assets/images/receptionist/indian-hospital-helpdesk-entrance.jpg" alt="Indian hospital patient relations executive welcoming family at CurePulse helpdesk" width="600" height="380">
+    </div>
+</section>
+
+<section class="public-section">
+    <div class="public-container public-grid-2">
+        <div class="public-card">
+            <h3>Send Us a Message</h3>
+            <p>Our patient relations team responds promptly during hospital working hours.</p>
+
+            <form id="publicContactForm" novalidate style="margin-top:10px;">
+                <div class="public-form-group">
+                    <label for="contactFullName">Full Name *</label>
+                    <input type="text" id="contactFullName" name="full_name" class="public-input" placeholder="Enter your full name" maxlength="120" required>
+                </div>
+
+                <div class="public-form-group">
+                    <label for="contactEmail">Email Address *</label>
+                    <input type="email" id="contactEmail" name="email" class="public-input" placeholder="Enter your email address" maxlength="150" required>
+                </div>
+
+                <div class="public-form-group">
+                    <label for="contactPhone">Phone Number (Optional)</label>
+                    <input type="tel" id="contactPhone" name="phone" class="public-input" placeholder="Enter phone number" maxlength="20">
+                </div>
+
+                <div class="public-form-group">
+                    <label for="contactSubject">Subject *</label>
+                    <input type="text" id="contactSubject" name="subject" class="public-input" placeholder="How can we assist you?" maxlength="180" required>
+                </div>
+
+                <div class="public-form-group">
+                    <label for="contactMessage">Message *</label>
+                    <textarea id="contactMessage" name="message" class="public-textarea" rows="4" maxlength="3000" placeholder="Enter your inquiry details..." required></textarea>
+                </div>
+
+                <button type="submit" class="public-btn-primary" style="width:100%;">Send Message</button>
+                <div id="publicContactStatus" class="public-status-box is-info" hidden role="status" aria-live="polite"></div>
+            </form>
+        </div>
+
+        <aside class="public-card">
+            <span class="public-pill public-pill-green">24/7 Patient Support</span>
+            <h3>Hospital Contact Information</h3>
+            <p><strong>Address:</strong> CurePulse Hospital, Khote Nagar, Jalgaon</p>
+            <p><strong>Phone:</strong> 8050480504</p>
+            <p><strong>Email:</strong> curepulse123@gmail.com</p>
+            <p><strong>Outpatient Hours:</strong> Monday - Saturday, 09:00 AM - 05:00 PM</p>
+            <p><strong>Emergency Services:</strong> Open 24 Hours Daily</p>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="public-appointment.html" class="public-btn-primary">Book Appointment</a>
+                <a href="doctors.html" class="public-btn-outline">View Doctors</a>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<footer class="public-footer">
+    <div class="public-container">
+        <div class="public-footer-grid">
+            <div>
+                <h4>CurePulse Hospital</h4>
+                <p>Coordinated clinical care, modern diagnostics, and patient-focused digital hospital operations.</p>
+            </div>
+            <div>
+                <h4>Pages</h4>
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="services.html">Services</a>
+                <a href="contact.html">Contact Us</a>
+            </div>
+            <div>
+                <h4>Care Directory</h4>
+                <a href="doctors.html">Doctors</a>
+                <a href="departments.html">Departments</a>
+                <a href="public-appointment.html">Book Appointment</a>
+                <a href="login.html">Portal Login</a>
+            </div>
+            <div>
+                <h4>Contact Details</h4>
+                <p>Khote Nagar, Jalgaon</p>
+                <p>Phone: 8050480504</p>
+                <p>Email: curepulse123@gmail.com</p>
+            </div>
+        </div>
+        <div class="public-copyright">&copy; 2026 CurePulse Hospital Management System. All Rights Reserved.</div>
+    </div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/public-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appointments | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="patient,doctor,receptionist,department_head,administrator">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Appointments</h4><p>Appointment Centre</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="appointments.html" class="nav-link active">Appointments</a>
+<a href="doctors.html" class="nav-link">Doctors</a>
+<a href="patients.html" class="nav-link">Patients</a>
+<a href="notifications.html" class="nav-link">Notifications</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Appointment Management</h2><p>Schedule and manage consultations</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Every appointment matters.</h2><p>Manage bookings, review consultation schedules and keep patients connected with their doctors.</p><a href="../public-appointment.html" class="btn btn-primary" id="patientBookingLink">New Appointment</a></div>
+<img src="../assets/images/appointments/outpatient-cardiology-console.jpg" alt="Clinician checking diagnostic workstation ahead of outpatient consultations" width="480" height="270">
+</section>
+<section class="stats-grid">
+<article class="stat-card"><div class="stat-icon"></div><h3 id="todayAppointments">--</h3><p>Today's Appointments</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="scheduledAppointments">--</h3><p>Scheduled</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="completedAppointments">--</h3><p>Completed</p></article>
+<article class="stat-card"><div class="stat-icon"></div><h3 id="totalAppointments">--</h3><p>Total Bookings</p></article>
+</section>
+<section class="dashboard-panel">
+<div class="section-heading"><h3>Appointment Records</h3><button type="button" class="btn btn-outline" id="refreshAppointments">Refresh</button></div>
+<div class="search-bar">
+<input type="search" id="appointmentSearch" placeholder="Search patient, doctor or ID...">
+<select id="appointmentStatusFilter" style="max-width:190px">
+<option value="">All Statuses</option><option value="scheduled">Scheduled</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No show</option>
+</select>
+</div>
+<div class="table-container">
+<table>
+<thead><tr><th>Appointment ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="appointmentsTableBody"><tr><td colspan="7">Loading appointments...</td></tr></tbody>
+</table>
+</div>
+</section>
+<section class="dashboard-panel" id="appointmentManagementPanel" hidden>
+<h3 id="appointmentFormTitle">Book Appointment</h3>
+<form id="appointmentForm" class="form-grid">
+<div class="form-group" id="appointmentPatientGroup"><label for="appointmentPatientId">Patient</label><select id="appointmentPatientId" name="patient_id" required><option value="">Loading patients</option></select></div>
+<div class="form-group"><label for="appointmentDoctorId">Doctor</label><select id="appointmentDoctorId" name="doctor_id" required><option value="">Loading doctors</option></select></div>
+<div class="form-group"><label for="appointmentDepartmentId">Department</label><select id="appointmentDepartmentId" name="department_id"><option value="">No department</option></select></div>
+<div class="form-group"><label for="appointmentDateInput">Date</label><input id="appointmentDateInput" name="appointment_date" type="date" required></div>
+<div class="form-group"><label for="appointmentTimeInput">Time</label><input id="appointmentTimeInput" name="appointment_time" type="time" required></div>
+<div class="form-group" id="appointmentEditStatusGroup" hidden><label for="appointmentStatusInput">Status</label><select id="appointmentStatusInput"><option value="scheduled">Scheduled</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No show</option></select></div>
+<div class="form-group" style="grid-column:1/-1"><label for="appointmentReasonInput">Reason</label><textarea id="appointmentReasonInput" name="reason" rows="3" maxlength="2000"></textarea></div>
+<div id="appointmentFormMessage" role="status" aria-live="polite" style="grid-column:1/-1"></div>
+<div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-primary" type="submit" id="appointmentSubmitButton">Book Appointment</button><button class="btn btn-outline" type="button" id="cancelAppointmentEdit" hidden>Cancel</button></div>
+</form>
+</section>
+<section class="dashboard-panel" id="appointmentDetailPanel" hidden><div class="section-heading"><h3>Appointment Details</h3><button class="btn btn-outline" type="button" id="closeAppointmentDetails">Close</button></div><dl id="appointmentDetailFields"></dl></section>
+<section class="dashboard-panel" id="scheduleConfigPanel" hidden>
+<div class="section-heading"><h3>Schedule &amp; Slot Configuration</h3></div>
+<p class="text-muted" style="margin-bottom:14px">Manage clinic booking horizon, consultation duration, and doctor hours synced with public booking.</p>
+<form id="scheduleConfigForm" class="form-grid">
+<div class="form-group" id="scheduleGlobalHorizonGroup"><label for="configHorizonDays">Booking Horizon (Days)</label><input id="configHorizonDays" type="number" min="1" max="90" value="14"></div>
+<div class="form-group" id="scheduleGlobalSlotGroup"><label for="configSlotMinutes">Default Slot Duration (Minutes)</label><select id="configSlotMinutes"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select></div>
+<div class="form-group" id="scheduleGlobalStartGroup"><label for="configStartTime">Clinic Start Time</label><input id="configStartTime" type="time" value="09:00"></div>
+<div class="form-group" id="scheduleGlobalEndGroup"><label for="configEndTime">Clinic End Time</label><input id="configEndTime" type="time" value="17:00"></div>
+<div class="form-group" id="scheduleDoctorSelectGroup"><label for="configDoctorId">Doctor Override (Optional)</label><select id="configDoctorId"><option value="">Use / Update Selected Doctor</option></select></div>
+<div class="form-group" id="scheduleDoctorSlotGroup"><label for="configDoctorSlotMinutes">Doctor Slot Minutes</label><select id="configDoctorSlotMinutes"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select></div>
+<div class="form-group"><label for="configDoctorStartTime">Doctor Start Time</label><input id="configDoctorStartTime" type="time" value="09:00"></div>
+<div class="form-group"><label for="configDoctorEndTime">Doctor End Time</label><input id="configDoctorEndTime" type="time" value="17:00"></div>
+<div class="form-group"><label><input id="configDoctorAvailable" type="checkbox" checked> Doctor Accepting Bookings</label></div>
+<div class="form-group"><label for="configBlockedDates">Blocked Dates (comma-separated YYYY-MM-DD)</label><input id="configBlockedDates" type="text" placeholder="e.g. 2026-12-25, 2026-12-31"></div>
+<div id="scheduleConfigMessage" role="status" aria-live="polite" style="grid-column:1/-1"></div>
+<div style="grid-column:1/-1"><button class="btn btn-primary" type="submit" id="saveScheduleConfigBtn">Save Schedule Settings</button></div>
+</form>
+</section>
+<section class="dashboard-panel">
+<h3>Appointment Guidelines</h3>
+<p class="text-muted" style="line-height:1.8">Confirm doctor availability before finalizing a booking. Update appointment status only after checking the relevant appointment record.</p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/appointments.js"></script>
+</body>
+</html>

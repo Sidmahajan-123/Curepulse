@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Dashboard | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="patient">
+<div class="dashboard-layout">
+<aside class="sidebar">
+    <div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+    <div class="sidebar-user">
+        <div class="avatar"></div>
+        <div><h4 id="sidebarUserName">Patient</h4><p>Patient Account</p></div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="patient.html" class="nav-link active">Dashboard</a>
+        <a href="../pages/appointments.html" class="nav-link">My Appointments</a>
+        <a href="../pages/doctors.html" class="nav-link">Find Doctors</a>
+        <a href="../pages/medical-history.html" class="nav-link">Medical History</a>
+        <a href="../pages/prescriptions.html" class="nav-link">Prescriptions</a>
+        <a href="../pages/lab-reports.html" class="nav-link">Lab Reports</a>
+        <a href="../pages/billing.html" class="nav-link">My Bills</a>
+        <a href="../pages/notifications.html" class="nav-link">Notifications</a>
+        <a href="../pages/profile.html" class="nav-link"> My Profile</a>
+        <a href="../pages/settings.html" class="nav-link">Settings</a>
+    </nav>
+    <div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+
+<main class="main-content">
+<header class="dashboard-header">
+    <div>
+        <button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button>
+        <h2>Patient Dashboard</h2>
+        <p>Your personal healthcare overview</p>
+    </div>
+    <div class="header-actions"><strong id="headerUserName">Patient</strong><button type="button" class="btn btn-outline header-logout-btn" data-logout data-header-logout="true" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button></div>
+</header>
+
+<div class="dashboard-content">
+    <section class="welcome-banner">
+        <div>
+            <h2>Hello, <span id="welcomeUserName">Patient</span></h2>
+            <p>Your health journey matters. Manage appointments, prescriptions, reports and bills in one convenient place with CurePulse.</p>
+            <a href="../pages/appointments.html" class="btn btn-primary">View Appointments</a>
+            <a href="../public-appointment.html" class="btn btn-outline">Book Appointment</a>
+        </div>
+        <img src="../assets/images/patient/indian-patient-receiving-care.jpg" alt="Caring Indian nurse checking vitals of smiling patient in sunny hospital room" width="480" height="270">
+    </section>
+
+    <section class="cp-patient-strip" aria-label="Patient profile summary">
+        <div class="cp-patient-strip-item"><small>Patient ID</small><strong id="patientIdDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Full Name</small><strong id="patientNameDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Mobile &amp; Email</small><strong id="patientContactDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Gender / DOB</small><strong id="patientDemographicsDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Blood Group</small><strong id="patientBloodGroupDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Admission Status</small><strong id="patientAdmissionStatusDisplay">Outpatient / Check Reception</strong></div>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card"><div class="stat-icon">UP</div><h3 id="upcomingAppointments">--</h3><p>Upcoming Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">PV</div><h3 id="previousAppointments">--</h3><p>Previous Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">MR</div><h3 id="totalMedicalRecords">--</h3><p>Medical Records</p></article>
+        <article class="stat-card"><div class="stat-icon">Rx</div><h3 id="activePrescriptions">--</h3><p>Prescriptions</p></article>
+        <article class="stat-card"><div class="stat-icon">LB</div><h3 id="totalLabReports">--</h3><p>Available Lab Reports</p></article>
+        <article class="stat-card"><div class="stat-icon">BL</div><h3 id="pendingBills">--</h3><p>Pending Bills</p></article>
+        <article class="stat-card"><div class="stat-icon">₹</div><h3 id="totalPayments">--</h3><p>Recorded Payments</p></article>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Upcoming Appointments</h3><a href="../pages/appointments.html">View all</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Appt ID</th><th>Doctor</th><th>Department</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="appointmentsTableBody"><tr><td colspan="5">Loading appointments...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="dashboard-panel">
+                <h3>Quick Access</h3>
+                <div class="quick-actions">
+                    <a class="quick-action" href="../pages/appointments.html">My Appointments</a>
+                    <a class="quick-action" href="../pages/prescriptions.html">Prescriptions</a>
+                    <a class="quick-action" href="../pages/lab-reports.html">Lab Reports</a>
+                    <a class="quick-action" href="../pages/billing.html">My Bills</a>
+                    <a class="quick-action" href="../pages/medical-history.html">Medical Records</a>
+                    <a class="quick-action" href="../pages/profile.html">My Profile</a>
+                </div>
+            </div>
+            <div class="dashboard-panel">
+                <div class="section-heading"><h3>Recent Notifications</h3><a href="../pages/notifications.html">View all</a></div>
+                <ul id="patientNotificationsList" class="cp-alert-list"><li>Loading notifications...</li></ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-grid" aria-label="Prescriptions and reports">
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Recent Prescriptions</h3><a href="../pages/prescriptions.html">Open prescriptions</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Rx ID</th><th>Doctor</th><th>Date</th><th>Notes</th></tr></thead>
+                    <tbody id="patientPrescriptionsTableBody"><tr><td colspan="4">Loading prescriptions...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Released Lab Reports</h3><a href="../pages/lab-reports.html">Open lab reports</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Report ID</th><th>Test</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="patientLabReportsTableBody"><tr><td colspan="4">Loading laboratory reports...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

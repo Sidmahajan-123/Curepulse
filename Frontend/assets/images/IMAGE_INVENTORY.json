@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-12-05T05:05:30.823Z",
+  "totalHtmlPages": 39,
+  "totalImageFiles": 48,
+  "duplicateHashCount": 0,
+  "reusedImageAcrossPagesCount": 0,
+  "brokenLinksCount": 0,
+  "pagesWithoutHeroImageCount": 0,
+  "pagesWithoutViewportCount": 0,
+  "fakeDoctorLeakOnHome": false,
+  "mapping": {
+    "about.html": [
+      "about/indian-healthcare-team-overview.jpg"
+    ],
+    "contact.html": [
+      "receptionist/indian-hospital-helpdesk-entrance.jpg"
+    ],
+    "dashboards/admin.html": [
+      "admin/hospital-administration-team.jpg"
+    ],
+    "dashboards/billing.html": [
+      "billing/indian-hospital-billing-desk.jpg"
+    ],
+    "dashboards/department-head.html": [
+      "admin/department-head-clinical-review.jpg"
+    ],
+    "dashboards/doctor.html": [
+      "doctor/indian-specialist-team-review.jpg"
+    ],
+    "dashboards/laboratory.html": [
+      "laboratory/laboratory-microscope-analysis.jpg"
+    ],
+    "dashboards/patient.html": [
+      "patient/indian-patient-receiving-care.jpg"
+    ],
+    "dashboards/pharmacist.html": [
+      "pharmacy/indian-pharmacist-medicine-counter.jpg"
+    ],
+    "dashboards/receptionist.html": [
+      "receptionist/indian-receptionist-hospital-desk.jpg"
+    ],
+    "departments.html": [
+      "departments/indian-ophthalmology-department.jpg"
+    ],
+    "doctors.html": [
+      "doctors/indian-doctors-hospital-corridor.jpg"
+    ],
+    "index.html": [
+      "home/indian-hospital-exterior.jpg",
+      "home/indian-medical-team-care.jpg",
+      "home/indian-hospital-atrium.jpg",
+      "home/modern-treatment-equipment.jpg",
+      "home/emergency-care-entrance.jpg",
+      "home/surgical-care-theatre.jpg"
+    ],
+    "login.html": [
+      "authentication/login-indian-physician.jpg"
+    ],
+    "pages/admissions.html": [
+      "patient/indian-hospital-patient-admission.jpg"
+    ],
+    "pages/appointments.html": [
+      "appointments/outpatient-cardiology-console.jpg"
+    ],
+    "pages/audit-logs.html": [
+      "admin/hospital-it-monitoring-console.jpg"
+    ],
+    "pages/beds.html": [
+      "patient/dermatology-clinical-care-room.jpg"
+    ],
+    "pages/billing.html": [
+      "billing/hospital-billing-desk-window.jpg"
+    ],
+    "pages/departments.html": [
+      "departments/hospital-clinical-corridor.jpg"
+    ],
+    "pages/discharges.html": [
+      "patient/patient-discharge-followup.jpg"
+    ],
+    "pages/doctors.html": [
+      "doctors/physician-clinical-profile.jpg"
+    ],
+    "pages/forgot-password.html": [
+      "authentication/forgot-password-recovery.jpg"
+    ],
+    "pages/lab-reports.html": [
+      "laboratory/radiology-diagnostic-imaging.jpg"
+    ],
+    "pages/medical-history.html": [
+      "medical-records/doctor-reviewing-medical-records.jpg"
+    ],
+    "pages/medicines.html": [
+      "pharmacy/hospital-pharmacy-shelves.jpg"
+    ],
+    "pages/notifications.html": [
+      "doctor/clinician-pediatric-rounds.jpg"
+    ],
+    "pages/patients.html": [
+      "patient/inpatient-bedside-care.jpg"
+    ],
+    "pages/prescriptions.html": [
+      "pharmacy/indian-doctor-writing-prescription.jpg"
+    ],
+    "pages/profile.html": [
+      "doctor/clinician-office-profile.jpg"
+    ],
+    "pages/register.html": [
+      "authentication/register-doctor-consultation.jpg"
+    ],
+    "pages/reports.html": [
+      "admin/hospital-operations-analytics.jpg"
+    ],
+    "pages/reset-password.html": [
+      "authentication/reset-password-security.jpg"
+    ],
+    "pages/revenue.html": [
+      "billing/hospital-reception-billing-lobby.jpg"
+    ],
+    "pages/settings.html": [
+      "admin/hospital-system-workstation.jpg"
+    ],
+    "pages/staff.html": [
+      "admin/hospital-clinical-team-member.jpg"
+    ],
+    "pages/wards.html": [
+      "patient/modern-hospital-ward-room.jpg"
+    ],
+    "public-appointment.html": [
+      "appointments/indian-doctor-patient-appointment.jpg",
+      "appointments/clinic-reception-lobby.jpg"
+    ],
+    "services.html": [
+      "home/indian-outpatient-consultation-services.jpg"
+    ]
+  },
+  "assets": {
+    "about/indian-healthcare-team-overview.jpg": {
+      "bytes": 141460,
+      "sha256": "17deb77d47051f920c72c3179454cb5883e2449204c1a0b2dec34549b9bf1b36"
+    },
+    "admin/department-head-clinical-review.jpg": {
+      "bytes": 85077,
+      "sha256": "51829e90c77de2fa08aacf88a80fda76b925d1d89ba9efa2a09969ad7ec5a4ad"
+    },
+    "admin/hospital-administration-team.jpg": {
+      "bytes": 125334,
+      "sha256": "07141d0d91f24fb8e4a9570060e90c61b0b6f197bb38d0d1436400d6230cf18b"
+    },
+    "admin/hospital-clinical-team-member.jpg": {
+      "bytes": 73789,
+      "sha256": "5952951ef8266b4242ffee6be393ff169cda9dcdea408048e87abc8a3f8eea29"
+    },
+    "admin/hospital-it-monitoring-console.jpg": {
+      "bytes": 82990,
+      "sha256": "b20bb01e0adf7c96ac9c65ab3bdf0de90aefee1227be97d999a350105176d493"
+    },
+    "admin/hospital-operations-analytics.jpg": {
+      "bytes": 127036,
+      "sha256": "f7c802771efdaeaf116a597351160e3c70aaf5189981d8eb9a0d4c1f3ff6bafd"
+    },
+    "admin/hospital-system-workstation.jpg": {
+      "bytes": 128917,
+      "sha256": "8ff07d2adf6bc197facdde81d94689f1536565e7f92e9153664d48b0e2a3b8d3"
+    },
+    "appointments/clinic-reception-lobby.jpg": {
+      "bytes": 131185,
+      "sha256": "bec24722049e87bd7304f4bb41c94769ab8343f76c53c53f650ed86dec404a82"
+    },
+    "appointments/indian-doctor-patient-appointment.jpg": {
+      "bytes": 155145,
+      "sha256": "1108d799756aa509832d6332ab61ac8b4a12122ca02e3b39de264dd148ee948c"
+    },
+    "appointments/outpatient-cardiology-console.jpg": {
+      "bytes": 97626,
+      "sha256": "6dbea69d63bc9c071ddb474fe7debe2089c81640b53997ebf45caecbd8ded408"
+    },
+    "authentication/forgot-password-recovery.jpg": {
+      "bytes": 84664,
+      "sha256": "20a905066eded613136d13cfb569ec28325ffd71d1e59c750e30324007efcd7d"
+    },
+    "authentication/login-indian-physician.jpg": {
+      "bytes": 39370,
+      "sha256": "6f52863dc0f6be07c4cbeffcbbc922a94530792d0adbae00cd9b70157937e6b3"
+    },
+    "authentication/register-doctor-consultation.jpg": {
+      "bytes": 148011,
+      "sha256": "284806fdca31a80886e78bee189561e0830dcdb92068dd245b167aaf2748c545"
+    },
+    "authentication/reset-password-security.jpg": {
+      "bytes": 120551,
+      "sha256": "ef241c92cf7d9ebd348112d732bf19fdae907caa3173df6e167140a503c4ba31"
+    },
+    "billing/hospital-billing-desk-window.jpg": {
+      "bytes": 96307,
+      "sha256": "935f3e2dbd1cfe4b49154a18311155f49f2e2e8910d79a25e2defd30f6945fac"
+    },
+    "billing/hospital-reception-billing-lobby.jpg": {
+      "bytes": 124936,
+      "sha256": "f57863e4c7e3813a9182af83ed761fc97d15eafa0222d20280d1aa5864701d3b"
+    },
+    "billing/indian-hospital-billing-desk.jpg": {
+      "bytes": 109314,
+      "sha256": "adbeaa2ded37291c2a5c037dfb0a6974131deebbeefc84d40774d29b68d1ba56"
+    },
+    "branding/curepulse-logo-white.png": {
+      "bytes": 2685,
+      "sha256": "70348cc4c1a79b532b056243833a0da4568d33cc3c1bcabb0e9a2df9ea819661"
+    },
+    "branding/curepulse-logo.png": {
+      "bytes": 12695,
+      "sha256": "5934c83882c9eb88f0763bd1ca6be54795c176008cad7fb502d194b7042441a3"
+    },
+    "departments/hospital-clinical-corridor.jpg": {
+      "bytes": 93864,
+      "sha256": "2123a0b28b425274ba9e1f09b1240a7ff83af9a6d8dbd7613be43220384f813f"
+    },
+    "departments/indian-ophthalmology-department.jpg": {
+      "bytes": 107286,
+      "sha256": "129e20756b19c2d53465dc7c26b3e3d052556965b736d8fbdba515ecd8d850e7"
+    },
+    "doctor/clinician-office-profile.jpg": {
+      "bytes": 75445,
+      "sha256": "895eeed8808f26be7198426a416189147bcbb5e2cfc06133ca293f5163191229"
+    },
+    "doctor/clinician-pediatric-rounds.jpg": {
+      "bytes": 118235,
+      "sha256": "ada1a30e0862631d2f79797012d8c16d9de0d65d07046da3136e8d559819686c"
+    },
+    "doctor/indian-specialist-team-review.jpg": {
+      "bytes": 138450,
+      "sha256": "d8492d9595dac7a03eed5aaf074de5aefb76fa3383c23465f15358c6b8b8f8ce"
+    },
+    "doctors/indian-doctors-hospital-corridor.jpg": {
+      "bytes": 150671,
+      "sha256": "dbfb4ce7be0a3cb8e64771b6745fcfe35883b8dee3db7a4021efcd2d93da5fc9"
+    },
+    "doctors/physician-clinical-profile.jpg": {
+      "bytes": 80839,
+      "sha256": "b7b0ab472461f001328e34de4af0edf8515ecc6da2a4ba91f91078e791c4a2d1"
+    },
+    "home/emergency-care-entrance.jpg": {
+      "bytes": 47131,
+      "sha256": "b44538c055da1f668db64229d5b9a59feac54ad7f7a8a3157a8682a588ee88df"
+    },
+    "home/indian-hospital-atrium.jpg": {
+      "bytes": 204445,
+      "sha256": "11d8d726a62b3e74d7c9d3db2a4a184f019fa9719639c225a430f7bd92306704"
+    },
+    "home/indian-hospital-exterior.jpg": {
+      "bytes": 197773,
+      "sha256": "70b7f275a82b81d5a18c50e028dc43879499c39b38c266b4d338996559061326"
+    },
+    "home/indian-medical-team-care.jpg": {
+      "bytes": 146915,
+      "sha256": "6e392d8fb81e1b67994228ad0912005fb26112d6e1b96582161559edce7685fb"
+    },
+    "home/indian-outpatient-consultation-services.jpg": {
+      "bytes": 129026,
+      "sha256": "3f6dcd1496d610da61aab80719403704f22e8092bc092d102ff2cfe80da08031"
+    },
+    "home/modern-treatment-equipment.jpg": {
+      "bytes": 104813,
+      "sha256": "7d08d5008b6a08de78ca4b982daa75f601dc730a65b17f0e07736719bfd3901a"
+    },
+    "home/surgical-care-theatre.jpg": {
+      "bytes": 202645,
+      "sha256": "970efdc2b47d2a80c91caba8efa7725a35f168fb57dc055835b2ae6357206971"
+    },
+    "laboratory/laboratory-microscope-analysis.jpg": {
+      "bytes": 255279,
+      "sha256": "9b130954b9c24e8facb6574f1bd9a5a594c1eb0fa9109ffcd206f3f5a23e327e"
+    },
+    "laboratory/radiology-diagnostic-imaging.jpg": {
+      "bytes": 114458,
+      "sha256": "7e4bf22d5ea713275fc5807687467afc979383d90395bc6b8b0aea16c97fea02"
+    },
+    "medical-records/doctor-reviewing-medical-records.jpg": {
+      "bytes": 83555,
+      "sha256": "d069447c69c6693281d7d894f47e1193aff312098dbb6f70862a4565894fda05"
+    },
+    "patient/dermatology-clinical-care-room.jpg": {
+      "bytes": 69203,
+      "sha256": "5938fdc374e37f7d17fe19efb085037efc8d7dda49ce86ee97fab669d9662284"
+    },
+    "patient/indian-hospital-patient-admission.jpg": {
+      "bytes": 130845,
+      "sha256": "bb4271f112f8bff1eece6e3fedeb7419977bee2c29b919a815aaf242b80e6bc6"
+    },
+    "patient/indian-patient-receiving-care.jpg": {
+      "bytes": 165746,
+      "sha256": "a552ac2fff79afdae65e92fd351478cabcd16d7bf15b27da313fa0d5b0db3cc7"
+    },
+    "patient/inpatient-bedside-care.jpg": {
+      "bytes": 116575,
+      "sha256": "94acc88dac3e802b6322880a23c4a5af068ef520b099042f3fd1b4f4f0bb5401"
+    },
+    "patient/modern-hospital-ward-room.jpg": {
+      "bytes": 109943,
+      "sha256": "e709570688c15525b4378a2e84a5ddbe79eeabc36949f738c258ac14b3ed83d3"
+    },
+    "patient/patient-discharge-followup.jpg": {
+      "bytes": 93416,
+      "sha256": "5846853e5eb2bcc7f20784a536109b6e3a855bf03192472cfce81fac2e88a7df"
+    },
+    "patient/patient-outpatient-rehab.jpg": {
+      "bytes": 123974,
+      "sha256": "5179a5838cb6cb05142385eddfa4588569e69ed3c3c2f0def6cc98fe79a7c95e"
+    },
+    "pharmacy/hospital-pharmacy-shelves.jpg": {
+      "bytes": 204062,
+      "sha256": "d0a09c8f5ad91d53393577bc09c8a51682efcffdd84ded0b2c17e3725d00c00a"
+    },
+    "pharmacy/indian-doctor-writing-prescription.jpg": {
+      "bytes": 137438,
+      "sha256": "d92cf5981ca307a0238227b6c308a8ae01ac623a825d4817f1376254987065d0"
+    },
+    "pharmacy/indian-pharmacist-medicine-counter.jpg": {
+      "bytes": 117815,
+      "sha256": "954f249dc2468856c28480181e36d287a1b062c2e7b21c3065e3c6ce5d7a5c24"
+    },
+    "receptionist/indian-hospital-helpdesk-entrance.jpg": {
+      "bytes": 192575,
+      "sha256": "b6eb11bd6231d444d468f97768d634dbdc5b170cd8a36eedc328d484a7d4fb17"
+    },
+    "receptionist/indian-receptionist-hospital-desk.jpg": {
+      "bytes": 138184,
+      "sha256": "14b639ca120549b547b0f8f6450c64867060ee03d88069861713ad2dfe444163"
+    }
+  }
+}

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | CurePulse</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    <style>
+        body { font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .appointment-header {
+            min-height:80px; height:80px;
+            display:flex; justify-content:space-between;
+            align-items:center; gap:18px; padding:0 5%;
+            background:white; border-bottom:1px solid #e5edf4;
+            position:sticky; top:0; z-index:1000;
+            flex-wrap:nowrap;
+        }
+        .appointment-header .curepulse-logo-text {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size:26px; font-weight:700; letter-spacing:-0.6px; color:#102d40; line-height:1.2;
+            white-space:nowrap;
+        }
+        .appointment-header .curepulse-logo-text span { color:#087f8c; }
+        .appointment-nav-links {
+            display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+        }
+        .appointment-nav-links a {
+            color:#2f4b63; font-size:14px; font-weight:500; text-decoration:none;
+        }
+        .appointment-nav-links a:hover { color:#0b6fa4; }
+        .appointment-hero {
+            background:linear-gradient(110deg,#e8f5fc,#eaf8ef);
+            padding:34px 7%; display:grid;
+            grid-template-columns:1fr .8fr; align-items:center; gap:35px;
+        }
+        .appointment-hero h1 {
+            font:700 36px/1.2 'Poppins', sans-serif;
+            color:#102d40; margin-bottom:12px;
+        }
+        .appointment-hero p { color:#526775; line-height:1.8; }
+        .appointment-hero img {
+            width:100%; height:230px; object-fit:cover; border-radius:18px;
+        }
+        .appointment-main {
+            max-width:1120px; margin:34px auto 60px;
+            padding:0 20px;
+        }
+        .appointment-form-layout {
+            display:grid; grid-template-columns:1.45fr .78fr; gap:22px; align-items:start;
+        }
+        .appointment-form-card,.appointment-info-card {
+            background:white; padding:28px; border-radius:17px;
+            border:1px solid #e5edf4; box-shadow:0 5px 22px #183e5e0b;
+        }
+        .appointment-form-card h2 {
+            font:700 23px/1.3 'Poppins', sans-serif; margin-bottom:8px; color:#102d40;
+        }
+        .appointment-form-card>p { color:#64748b; margin-bottom:22px; }
+        .appointment-form-grid {
+            display:grid; grid-template-columns:1fr 1fr; gap:0 16px;
+        }
+        .date-pill-strip {
+            display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; margin-bottom:8px;
+        }
+        .date-pill-btn {
+            border:1px solid #cbd5e1; background:#f8fbfd; color:#102d40;
+            padding:8px 12px; border-radius:10px; font-family:inherit;
+            font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer;
+            transition:all 0.15s ease;
+        }
+        .date-pill-btn:hover:not(:disabled) {
+            border-color:#0b6fa4; background:#eef7fc;
+        }
+        .date-pill-btn.is-selected {
+            background:#0b6fa4; border-color:#0b6fa4; color:#ffffff; font-weight:600;
+        }
+        .date-pill-btn:disabled {
+            opacity:0.48; cursor:not-allowed; background:#f1f5f9; text-decoration:line-through;
+        }
+        .slot-legend {
+            display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:#526775; margin:6px 0 10px;
+        }
+        .slot-legend-item { display:inline-flex; align-items:center; gap:6px; }
+        .slot-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+        .slot-dot-available { background:#0f9d58; }
+        .slot-dot-booked { background:#dc2626; }
+        .slot-dot-unavailable { background:#94a3b8; }
+        .slot-grid {
+            display:grid; grid-template-columns:repeat(auto-fill, minmax(136px, 1fr));
+            gap:10px; margin-top:6px;
+        }
+        .slot-btn {
+            border:1px solid #cde4d5; background:#f4fbf7; color:#0f5132;
+            padding:10px 10px; border-radius:10px; text-align:left; cursor:pointer;
+            font-family:inherit; transition:all 0.15s ease; display:flex;
+            flex-direction:column; gap:3px;
+        }
+        .slot-btn:hover:not(:disabled) {
+            border-color:#0b6fa4; background:#eef7fc; color:#0b4f75;
+        }
+        .slot-btn.is-selected {
+            background:#0b6fa4; border-color:#0b6fa4; color:#ffffff;
+        }
+        .slot-btn.is-booked {
+            background:#fef2f2; border-color:#fecaca; color:#991b1b; cursor:not-allowed;
+        }
+        .slot-btn.is-unavailable {
+            background:#f1f5f9; border-color:#cbd5e1; color:#64748b; cursor:not-allowed;
+        }
+        .slot-time { font-size:13.5px; font-weight:600; }
+        .slot-state { font-size:11px; opacity:0.9; }
+        .slot-empty-state {
+            grid-column:1/-1; padding:14px; border-radius:10px;
+            background:#f8fafc; border:1px dashed #cbd5e1; color:#526775; font-size:13.5px;
+        }
+        .appointment-info-card img {
+            width:100%; height:180px; object-fit:cover;
+            border-radius:12px; margin-bottom:18px;
+        }
+        .appointment-info-card h3 { margin-bottom:13px; }
+        .appointment-info-card p {
+            color:#64748b; line-height:1.8; margin-bottom:12px;
+        }
+        .appointment-info-item {
+            display:flex; gap:10px; margin:15px 0;
+            color:#526477; font-size:13.5px;
+        }
+        .appointment-status-box {
+            margin-top:16px; padding:12px 14px;
+            border-radius:10px; font-size:14px; line-height:1.5;
+        }
+        .appointment-status-box.is-success {
+            background:#eaf7ef; border:1px solid #b9e4c9; color:#145a32;
+        }
+        .appointment-status-box.is-error {
+            background:#fdeeee; border:1px solid #f5c2c7; color:#842029;
+        }
+        .confirmation-card-banner {
+            padding:16px 18px; border-radius:12px; background:#eaf7ef;
+            border:1px solid #b9e4c9; margin-bottom:18px;
+        }
+        .confirmation-badge {
+            display:inline-block; background:#0f9d58; color:#fff;
+            font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px;
+            margin-bottom:8px;
+        }
+        .confirmation-details {
+            display:grid; grid-template-columns:1fr 1fr; gap:12px 18px;
+            padding:16px; background:#f8fbfd; border:1px solid #e2ecf3;
+            border-radius:12px; margin-bottom:22px;
+        }
+        .confirmation-details dt { font-size:12px; color:#64748b; margin-bottom:2px; }
+        .confirmation-details dd { margin:0; font-weight:600; color:#102d40; font-size:14px; }
+        .post-booking-account-box {
+            border:1px solid #d5e7f3; background:#f7fbfe; padding:20px; border-radius:14px;
+        }
+        .post-booking-account-box h3 {
+            font-size:18px; margin-bottom:6px; color:#102d40;
+        }
+        .post-booking-captcha-row {
+            display:flex; align-items:center; gap:10px; margin:8px 0;
+        }
+        .post-booking-captcha-img {
+            width:220px; max-width:100%; height:68px; border-radius:8px;
+            border:1px solid #cbd5e1; background:#f0f7ff;
+        }
+        .confirmation-actions-row {
+            display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+        }
+        @media(max-width:900px) {
+            .appointment-hero,.appointment-form-layout { grid-template-columns:1fr; }
+            .appointment-hero h1 { font-size:29px; }
+            .appointment-header { height:auto; flex-wrap:wrap; padding:12px 5%; }
+        }
+        @media(max-width:560px) {
+            .appointment-form-grid,.confirmation-details { grid-template-columns:1fr; }
+            .appointment-header { padding:12px 5%; }
+        }
+    </style>
+</head>
+
+<body data-public-page="public-appointment">
+
+<header class="appointment-header">
+    <a href="index.html" class="curepulse-logo-text" style="display:inline-flex;align-items:center;gap:10px;">
+        <img src="assets/images/branding/curepulse-logo.png" alt="CurePulse logo" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:8px;">
+        Cure<span>Pulse</span>
+    </a>
+    <nav class="appointment-nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="departments.html">Departments</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="btn btn-outline">Login</a>
+    </nav>
+</header>
+
+<section class="appointment-hero">
+    <div>
+        <span class="status status-success">No login required</span>
+        <h1>Book your appointment with real-time availability.</h1>
+        <p>
+            Select a department and doctor, choose an open date and live time slot,
+            and receive immediate confirmation without logging in first.
+        </p>
+    </div>
+
+    <img
+        src="assets/images/appointments/indian-doctor-patient-appointment.jpg"
+        alt="Indian physician in white coat consulting with an elderly Indian patient at CurePulse Hospital"
+        width="640"
+        height="400"
+        loading="eager">
+</section>
+
+<main class="appointment-main">
+
+    <div class="appointment-form-layout">
+
+        <section class="appointment-form-card">
+            <h2>Appointment Details</h2>
+            <p>Choose your preferred appointment date, department, doctor, and an available consultation slot.</p>
+
+            <form id="publicAppointmentForm" novalidate>
+
+                <div class="appointment-form-grid">
+
+                    <div class="form-group">
+                        <label for="publicPatientName">Full Name *</label>
+                        <input type="text" id="publicPatientName"
+                               name="patient_name" placeholder="Enter your full name"
+                               autocomplete="name" minlength="2" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publicPatientEmail">Email Address *</label>
+                        <input type="email" id="publicPatientEmail"
+                               name="patient_email" placeholder="Enter your email"
+                               autocomplete="email" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publicPatientPhone">Mobile Number *</label>
+                        <input type="tel" id="publicPatientPhone"
+                               name="patient_phone" placeholder="10-digit mobile (e.g. +91 9876543210)"
+                               autocomplete="tel" maxlength="16" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publicPatientDob">Date of Birth</label>
+                        <input type="date" id="publicPatientDob" name="date_of_birth">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publicPatientGender">Gender</label>
+                        <select id="publicPatientGender" name="gender">
+                            <option value="">Select Gender (Optional)</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publicPatientAddress">Address</label>
+                        <input type="text" id="publicPatientAddress" name="address" maxlength="500" placeholder="City, area or residential address (optional)" autocomplete="street-address">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointmentDate">Appointment Date *</label>
+                        <input type="date" id="appointmentDate" name="appointment_date" required>
+                        <small id="dateHorizonNote" class="text-muted" style="display:block;margin-top:4px;">Loading bookable date range...</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointmentDepartment">Department *</label>
+                        <select id="appointmentDepartment" name="department_id" required>
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointmentDoctor">Preferred Doctor *</label>
+                        <select id="appointmentDoctor" name="doctor_id" required>
+                            <option value="">Select Doctor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label for="appointmentTime">Available Time Slots *</label>
+                        <div class="slot-legend" aria-label="Slot availability key">
+                            <span class="slot-legend-item"><span class="slot-dot slot-dot-available"></span> Open for booking</span>
+                        </div>
+                        <div id="appointmentSlotGrid" class="slot-grid" role="group" aria-label="Available appointment time slots">
+                            <div class="slot-empty-state">Select a doctor and appointment date to view available slots.</div>
+                        </div>
+                        <select id="appointmentTime" name="appointment_time" required hidden>
+                            <option value="">Select Time Slot</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label for="appointmentReason">Reason for Visit</label>
+                        <textarea id="appointmentReason" name="reason" rows="3" maxlength="2000"
+                                  placeholder="Briefly describe your symptoms or consultation purpose"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                    Book Appointment
+                </button>
+
+                <div id="appointmentMessage" role="status" aria-live="polite" hidden></div>
+            </form>
+
+            <section id="bookingConfirmationPanel" hidden aria-live="polite">
+                <div class="confirmation-card-banner">
+                    <span class="confirmation-badge">Confirmed</span>
+                    <h2 style="margin-bottom:4px;">Appointment Booked Successfully</h2>
+                    <p style="margin:0;color:#145a32;font-size:14px;">Your appointment has been booked successfully. A CurePulse patient account can be created or linked to your booking below so you can activate your account and manage your care.</p>
+                </div>
+
+                <dl id="confirmedAppointmentDetails" class="confirmation-details"></dl>
+
+                <div id="postBookingAccountSection" class="post-booking-account-box">
+                    <h3>Activate Your CurePulse Patient Account</h3>
+                    <p style="color:#526775;font-size:13.5px;margin-bottom:14px;">
+                        Create a patient account with your booked email &amp; mobile number to view upcoming visits, prescriptions, and lab reports—or skip for now.
+                    </p>
+
+                    <form id="postBookingRegisterForm" novalidate>
+                        <div class="appointment-form-grid">
+                            <div class="form-group">
+                                <label for="postBookingName">Patient Name</label>
+                                <input type="text" id="postBookingName" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postBookingEmail">Email Address</label>
+                                <input type="email" id="postBookingEmail" name="email" readonly required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postBookingPhone">Mobile Number</label>
+                                <input type="tel" id="postBookingPhone" name="phone" readonly>
+                            </div>
+                            <div class="form-group" style="display:flex;align-items:center;">
+                                <label style="margin:0;cursor:pointer;">
+                                    <input type="checkbox" id="postBookingSendActivationEmail">
+                                    Email me a password-setup link instead
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="postBookingCustomPasswordFields" class="appointment-form-grid">
+                            <div class="form-group">
+                                <label for="postBookingPassword">Create Password *</label>
+                                <input type="password" id="postBookingPassword" name="password" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postBookingConfirmPassword">Confirm Password *</label>
+                                <input type="password" id="postBookingConfirmPassword" name="confirm_password" placeholder="Re-enter password" autocomplete="new-password" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top:8px;">
+                            <label for="postBookingCaptchaCode">Security Verification *</label>
+                            <div class="post-booking-captcha-row">
+                                <img id="postBookingCaptchaImage" class="post-booking-captcha-img" src="" alt="Security CAPTCHA image" width="220" height="68">
+                                <button type="button" id="postBookingCaptchaRefresh" class="btn btn-outline">Refresh</button>
+                            </div>
+                            <input type="hidden" id="postBookingCaptchaId" name="captcha_id">
+                            <input type="text" id="postBookingCaptchaCode" name="captcha_code" placeholder="Enter characters shown above" maxlength="10" autocomplete="off" required>
+                            <small id="postBookingCaptchaStatus" class="text-muted" role="status" aria-live="polite" style="display:block;margin-top:4px;">Enter the characters shown above.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="postBookingTerms" required>
+                                I agree to the Terms and Privacy Policy.
+                            </label>
+                        </div>
+
+                        <div id="postBookingAccountMessage" role="status" aria-live="polite" hidden></div>
+
+                        <div class="confirmation-actions-row">
+                            <button type="submit" class="btn btn-primary" id="createPostBookingAccountBtn">Create Patient Account</button>
+                            <button type="button" class="btn btn-outline" id="skipAccountCreationBtn">Skip for Now</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="confirmation-actions-row">
+                    <button type="button" class="btn btn-outline" id="bookAnotherBtn">Book Another Appointment</button>
+                    <a href="index.html" class="btn btn-outline">Back to Home</a>
+                </div>
+            </section>
+        </section>
+
+        <aside class="appointment-info-card">
+            <img
+                src="assets/images/appointments/clinic-reception-lobby.jpg"
+                alt="Modern CurePulse Hospital outpatient lobby and scheduling reception desk"
+                width="640"
+                height="400"
+                loading="lazy">
+
+            <h3>Why choose CurePulse?</h3>
+            <p>
+                A seamless scheduling workflow synced directly with our hospital calendar
+                and medical staff schedules.
+            </p>
+
+            <div class="appointment-info-item">
+                <span>Live Available, Booked &amp; Unavailable slots</span>
+            </div>
+
+            <div class="appointment-info-item">
+                <span>Instant double-booking protection</span>
+            </div>
+
+            <div class="appointment-info-item">
+                <span>Direct booking with optional account setup</span>
+            </div>
+
+            <div class="appointment-info-item">
+                <span>Clear confirmation summary &amp; ID</span>
+            </div>
+
+            <a href="index.html" class="btn btn-outline" style="width:100%;margin-top:15px;">
+                &larr; Back to Home
+            </a>
+        </aside>
+
+    </div>
+</main>
+
+<footer style="text-align:center;padding:22px;background:#142f43;color:#dce8f0;">
+    &copy; 2026 CurePulse. All rights reserved.
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/appointments.js"></script>
+
+</body>
+</html>

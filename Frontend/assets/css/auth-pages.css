@@ -1,0 +1,29 @@
+/* Registration and recovery pages only. login.html intentionally does not load this file. */
+body[data-auth-page] { background: #f4f8f9; color: #173746; }
+body[data-auth-page] .auth-visual {
+    background-image: linear-gradient(145deg, rgba(11, 49, 64, .87), rgba(8, 127, 140, .48)), url("../images/authentication/register-doctor-consultation.jpg");
+    background-position: center; background-size: cover;
+}
+body[data-auth-page="forgot"] .auth-visual { background-image: linear-gradient(145deg, rgba(11,49,64,.86), rgba(8,127,140,.45)), url("../images/authentication/forgot-password-recovery.jpg"); }
+body[data-auth-page="reset"] .auth-visual { background-image: linear-gradient(145deg, rgba(11,49,64,.86), rgba(8,127,140,.45)), url("../images/authentication/reset-password-security.jpg"); }
+body[data-auth-page] .auth-panel { background: #fff; }
+body[data-auth-page] .auth-card { max-width: 485px; }
+body[data-auth-page] .auth-card h2 { color: #173746; letter-spacing: -.7px; }
+body[data-auth-page] .auth-description { color: #607782; }
+body[data-auth-page] .auth-button { background: #087f8c; border-radius: 10px; }
+body[data-auth-page] .auth-button:hover { background: #075e68; }
+body[data-auth-page] .auth-switch a, body[data-auth-page] .auth-bottom a { color: #087f8c; }
+body[data-auth-page] .auth-footer { color: #84969e; }
+body[data-auth-page] .password-wrapper, body[data-auth-page] .password-wrap { position: relative; }
+body[data-auth-page] .password-wrapper .form-control { padding-right: 74px; }
+body[data-auth-page] .password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #087f8c; font-size: 12px; font-weight: 700; }
+body[data-auth-page] .auth-feedback { border-radius: 10px; }
+body[data-auth-page] .auth-strength { display: block; min-height: 18px; margin-top: 6px; color: #71848d; font-size: 11px; }
+body[data-auth-page] .auth-security-note { display: flex; gap: 10px; align-items: flex-start; margin: 13px 0 19px; padding: 12px; border: 1px solid #e2efed; border-radius: 10px; background: #f4faf9; color: #59717b; font-size: 12px; line-height: 1.55; }
+@media (max-width: 850px) {
+    body[data-auth-page] .auth-visual { display: none; }
+    body[data-auth-page] .auth-page { display: block; }
+    body[data-auth-page] .auth-panel { min-height: 100vh; padding: 26px 16px; }
+    body[data-auth-page] .mobile-brand { display: block; color: #173746; }
+    body[data-auth-page] .auth-card { max-width: 520px; padding: clamp(22px, 6vw, 36px); border: 1px solid #e4ecee; border-radius: 18px; box-shadow: 0 18px 45px rgba(20,47,61,.08); }
+}

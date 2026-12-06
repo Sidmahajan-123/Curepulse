@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="doctor">
+<div class="dashboard-layout">
+<aside class="sidebar">
+    <div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+    <div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Doctor</h4><p>Doctor Account</p></div></div>
+    <nav class="sidebar-nav">
+        <a href="doctor.html" class="nav-link active">Dashboard</a>
+        <a href="../pages/appointments.html" class="nav-link">My Appointments</a>
+        <a href="../pages/admissions.html" class="nav-link">Admissions</a>
+        <a href="../pages/patients.html" class="nav-link">My Patients</a>
+        <a href="../pages/medical-history.html" class="nav-link">Medical Records</a>
+        <a href="../pages/prescriptions.html" class="nav-link">Prescriptions</a>
+        <a href="../pages/lab-reports.html" class="nav-link">Lab Reports</a>
+        <a href="../pages/notifications.html" class="nav-link">Notifications</a>
+        <a href="../pages/profile.html" class="nav-link">My Profile</a>
+        <a href="../pages/settings.html" class="nav-link">Settings</a>
+    </nav>
+    <div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+
+<main class="main-content">
+<header class="dashboard-header">
+    <div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Doctor Dashboard</h2><p>Consultations and patient care overview</p></div>
+    <div class="header-actions"><strong id="headerUserName">Doctor</strong><button type="button" class="btn btn-outline header-logout-btn" data-logout data-header-logout="true" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button></div>
+</header>
+
+<div class="dashboard-content">
+    <section class="welcome-banner">
+        <div>
+            <h2>Welcome, <span id="welcomeUserName">Doctor</span>!</h2>
+            <p>Your expertise makes a difference. Review your appointments, manage assigned patients and maintain consultation records.</p>
+            <a href="../pages/appointments.html" class="btn btn-primary">View My Appointments</a>
+        </div>
+        <img src="../assets/images/doctor/indian-specialist-team-review.jpg" alt="Indian physicians in white coats reviewing diagnostic scan on digital tablet at workstation" width="480" height="270">
+    </section>
+
+    <section class="cp-patient-strip" aria-label="Doctor identity summary">
+        <div class="cp-patient-strip-item"><small>Doctor ID</small><strong id="doctorIdDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Staff User ID</small><strong id="doctorUserIdDisplay">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Specialization</small><strong id="doctorStripSpecialization">--</strong></div>
+        <div class="cp-patient-strip-item"><small>Mobile / Email</small><strong id="doctorStripContact">--</strong></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Doctor overview">
+        <article class="stat-card"><div class="stat-icon">PT</div><h3 id="totalPatients">--</h3><p>Assigned Patients</p></article>
+        <article class="stat-card"><div class="stat-icon">TD</div><h3 id="todayAppointments">--</h3><p>Today's Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">UP</div><h3 id="upcomingAppointments">--</h3><p>Upcoming Appointments</p></article>
+        <article class="stat-card"><div class="stat-icon">CM</div><h3 id="completedConsultations">--</h3><p>Completed Consultations</p></article>
+        <article class="stat-card"><div class="stat-icon">PN</div><h3 id="pendingAppointments">--</h3><p>Pending Consultations</p></article>
+        <article class="stat-card"><div class="stat-icon">IP</div><h3 id="doctorAdmissionCount">--</h3><p>Admissions Under Care</p></article>
+        <article class="stat-card"><div class="stat-icon">MR</div><h3 id="doctorRecordCount">--</h3><p>Patient Records</p></article>
+        <article class="stat-card"><div class="stat-icon">LB</div><h3 id="doctorLabReportCount">--</h3><p>Lab Reports</p></article>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Assigned Appointments</h3><a href="../pages/appointments.html">Manage queue</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Appt ID</th><th>Patient (ID)</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+                    <tbody id="appointmentsTableBody"><tr><td colspan="5">Loading appointments...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="dashboard-panel">
+                <h3>My Profile &amp; Earnings</h3>
+                <div class="profile-card">
+                    <div class="avatar">DR</div>
+                    <div><h3 id="doctorProfileName">Doctor Name</h3><p id="doctorIdBadge" class="workspace-note" style="margin:2px 0;">Doctor ID: --</p><p id="doctorSpecialization">Medical Specialist</p><p id="doctorEmail">Doctor Email</p></div>
+                </div>
+                <p id="doctorEarningsNote" class="workspace-note" style="margin:12px 0;">Earnings summary: N/A (backend doctor-earnings API is not exposed).</p>
+                <a href="../pages/profile.html">Manage Profile</a>
+            </div>
+            <div class="dashboard-panel">
+                <h3>Clinical Workspace</h3>
+                <div class="quick-actions">
+                    <a class="quick-action" href="../pages/patients.html">My Patients</a>
+                    <a class="quick-action" href="../pages/medical-history.html">Start Consultation</a>
+                    <a class="quick-action" href="../pages/prescriptions.html">Write Prescription</a>
+                    <a class="quick-action" href="../pages/lab-reports.html">Lab Reports</a>
+                    <a class="quick-action" href="../pages/admissions.html">Admissions</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-grid" aria-label="Doctor clinical analytics">
+        <div class="dashboard-panel cp-chart-card">
+            <div class="section-heading"><h3>Appointment Breakdown</h3><a href="../pages/appointments.html">Schedule</a></div>
+            <div id="doctorAppointmentChart"></div>
+        </div>
+        <div class="dashboard-panel">
+            <div class="section-heading"><h3>Recent Patient Records</h3><a href="../pages/medical-history.html">Open records</a></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Record ID</th><th>Patient</th><th>Diagnosis</th><th>Date</th></tr></thead>
+                    <tbody id="doctorRecentRecordsTableBody"><tr><td colspan="4">Loading medical records...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

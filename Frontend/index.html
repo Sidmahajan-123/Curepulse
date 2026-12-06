@@ -1,0 +1,1310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurePulse | Advanced Healthcare & Patient Care</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #087f8c;
+            --primary-dark: #075e68;
+            --secondary: #16a085;
+            --navy: #102d40;
+            --text: #536675;
+            --light: #f3f9fa;
+            --white: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--navy);
+            background: white;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1160px, 90%);
+            margin: auto;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 18px rgba(16,45,64,0.07);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--navy);
+            letter-spacing: -0.6px;
+            line-height: 1.2;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: #425667;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .login-btn {
+            padding: 11px 20px;
+            border: 1px solid #dce8eb;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .login-btn:hover {
+            background: var(--light);
+        }
+
+        .nav-book {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .nav-book:hover {
+            background: var(--primary-dark);
+        }
+
+        /* HERO */
+
+        .hero {
+            background: linear-gradient(110deg, #eaf7f8 0%, #f5fbfb 48%, #e5f3f4 100%);
+            padding: 65px 0 75px;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.05fr;
+            gap: 45px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #d8f1ef;
+            color: #087b78;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(38px, 5vw, 59px);
+            line-height: 1.13;
+            margin: 22px 0;
+            letter-spacing: -2px;
+            color: var(--navy);
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero-text {
+            color: #5d7180;
+            font-size: 16px;
+            max-width: 510px;
+            line-height: 1.9;
+            margin-bottom: 28px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #087f8c;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(8,127,140,.20);
+            transition: .3s;
+        }
+
+        .btn-primary:hover {
+            background: #075e68;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(8,127,140,.25);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #9bbfc3;
+            color: var(--navy);
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .hero-image-wrap {
+            position: relative;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            border-radius: 22px;
+            box-shadow: 0 22px 55px rgba(16,45,64,.18);
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255,255,255,.94);
+            padding: 17px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .image-caption strong {
+            font-size: 15px;
+        }
+
+        .image-caption small {
+            color: var(--text);
+        }
+
+        .image-caption .icon {
+            background: #dff4ef;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 23px;
+        }
+
+        /* HIGHLIGHTS */
+
+        .highlights {
+            padding: 0 0 70px;
+            margin-top: -1px;
+        }
+
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .highlight-card {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 13px;
+            box-shadow: 0 8px 28px rgba(16,45,64,.07);
+            border: 1px solid #edf2f3;
+            text-align: center;
+        }
+
+        .highlight-card .emoji {
+            font-size: 28px;
+            margin-bottom: 9px;
+        }
+
+        .highlight-card h3 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .highlight-card p {
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        /* SECTION COMMON */
+
+        section.content-section {
+            padding: 80px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 45px;
+        }
+
+        .section-heading .tag {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 34px;
+            margin: 10px 0;
+            letter-spacing: -1px;
+        }
+
+        .section-heading p {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        /* ABOUT */
+
+        .about {
+            background: #f5f9fa;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 55px;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 390px;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        .about-content h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 35px;
+            line-height: 1.25;
+            margin: 12px 0 18px;
+        }
+
+        .about-content p {
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.9;
+        }
+
+        .about-points {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            margin: 23px 0;
+        }
+
+        .about-points div {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .about-points span {
+            color: var(--secondary);
+            margin-right: 7px;
+        }
+
+        /* SERVICES */
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .service-card {
+            padding: 28px;
+            border: 1px solid #e9eff0;
+            border-radius: 14px;
+            transition: .3s;
+            background: white;
+        }
+
+        .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 35px rgba(16,45,64,.09);
+            border-color: #cce5e6;
+        }
+
+        .service-icon {
+            height: 53px;
+            width: 53px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            background: #e6f5f4;
+            margin-bottom: 17px;
+        }
+
+        .service-card h3 {
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .service-card p {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        /* DEPARTMENTS */
+
+        .departments {
+            background: #f5f9fa;
+        }
+
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 19px;
+        }
+
+        .department-card {
+            background: white;
+            border-radius: 13px;
+            padding: 25px 19px;
+            border: 1px solid #eaf0f1;
+            transition: .3s;
+        }
+
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(16,45,64,.08);
+        }
+
+        .department-card .dept-icon {
+            font-size: 30px;
+            margin-bottom: 13px;
+        }
+
+        .department-card img {
+            width: 100%;
+            height: 142px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            background: #eaf3f4;
+            display: block;
+        }
+
+        .department-card h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .department-card p {
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* DOCTORS */
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .doctor-card {
+            border: 1px solid #eaf0f1;
+            border-radius: 14px;
+            overflow: hidden;
+            background: white;
+            transition: .3s;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 30px rgba(16,45,64,.09);
+        }
+
+        .doctor-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #eaf3f4;
+        }
+
+        .doctor-info {
+            padding: 18px;
+        }
+
+        .doctor-info h3 {
+            font-size: 16px;
+        }
+
+        .doctor-info .specialty {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            margin: 5px 0 10px;
+        }
+
+        .doctor-info p {
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        /* WHY US */
+
+        .why-us {
+            background: #102d40;
+            color: white;
+        }
+
+        .why-us .section-heading h2,
+        .why-us .section-heading p {
+            color: white;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .why-card {
+            padding: 28px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .why-card .emoji {
+            font-size: 29px;
+            margin-bottom: 14px;
+        }
+
+        .why-card h3 {
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .why-card p {
+            font-size: 13px;
+            color: #c8d8e0;
+            line-height: 1.8;
+        }
+
+        /* CTA */
+
+        .cta {
+            padding: 75px 0;
+            background: linear-gradient(110deg, #e6f6f5, #eff8fb);
+        }
+
+        .cta-box {
+            text-align: center;
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .cta-box h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 34px;
+            margin-bottom: 13px;
+        }
+
+        .cta-box p {
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #0c2535;
+            color: white;
+            padding: 60px 0 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+            gap: 35px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .footer-brand span {
+            color: #42c3b1;
+        }
+
+        .footer-column p {
+            font-size: 13px;
+            color: #b8c9d2;
+            line-height: 1.9;
+        }
+
+        .footer-column h3 {
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .footer-column a {
+            display: block;
+            font-size: 13px;
+            color: #b8c9d2;
+            margin-bottom: 11px;
+        }
+
+        .footer-column a:hover {
+            color: #50d1bd;
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,.12);
+            padding-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #9eb3bf;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+            .navbar {
+                height: auto;
+                min-height: 82px;
+                flex-wrap: wrap;
+                gap: 10px 16px;
+                padding: 12px 5%;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                min-width: 0;
+                overflow-x: auto;
+                padding: 6px 0 2px;
+                scrollbar-width: thin;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }
+
+            .nav-actions {
+                min-width: 0;
+                margin-left: auto;
+            }
+
+            .nav-actions a {
+                white-space: nowrap;
+            }
+        }
+
+        @media(max-width: 950px) {
+            .nav-links {
+                gap: 13px;
+            }
+
+            .hero-grid {
+                gap: 25px;
+            }
+
+            .department-grid,
+            .doctor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 820px) {
+            .navbar {
+                height: auto;
+                min-height: 75px;
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 15px 5%;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                padding: 8px 0;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
+            .nav-actions {
+                gap: 7px;
+            }
+
+            .nav-book,
+            .login-btn {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+
+            .hero {
+                padding: 45px 0;
+            }
+
+            .hero-grid,
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-image {
+                height: 290px;
+            }
+
+            .highlight-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .service-grid,
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2,
+            .about-content h2,
+            .cta-box h2 {
+                font-size: 28px;
+            }
+
+            section.content-section {
+                padding: 60px 0;
+            }
+        }
+
+        @media(max-width: 430px) {
+            .department-grid,
+            .doctor-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .about-points {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 320px) {
+            .container {
+                width: calc(100% - 24px);
+            }
+
+            .navbar {
+                padding-inline: 12px;
+            }
+
+            .brand {
+                font-size: 24px;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .login-btn,
+            .nav-book {
+                flex: 1;
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-image,
+            .highlight-card,
+            .service-card,
+            .why-card {
+                max-width: 100%;
+            }
+
+            .highlight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="navbar">
+
+    <a href="index.html" class="brand">
+        <img src="assets/images/branding/curepulse-logo.png" alt="CurePulse logo" class="brand-mark" width="34" height="34">
+        <span>Cure<span>Pulse</span></span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="departments.html">Departments</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="login.html" class="login-btn">Login</a>
+        <a href="public-appointment.html" class="nav-book">Book Appointment</a>
+    </div>
+
+</header>
+
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+
+    <div class="container hero-grid">
+
+        <div>
+
+            <div class="eyebrow">
+                Your Trusted Healthcare Partner
+            </div>
+
+            <h1>
+                Better Healthcare.<br>
+                <span>Brighter Lives.</span>
+            </h1>
+
+            <p class="hero-text">
+                Welcome to CurePulse Hospital, where compassionate care
+                meets modern healthcare technology. Our dedicated medical
+                professionals are committed to providing quality treatment,
+                personalized attention, and a comfortable healthcare
+                experience for every patient.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="public-appointment.html" class="btn-primary">
+                    Book an Appointment →
+                </a>
+
+                <a href="#services" class="btn-outline">
+                    Explore Services
+                </a>
+            </div>
+
+        </div>
+
+        <div class="hero-image-wrap">
+
+            <img
+                class="hero-image"
+                src="assets/images/home/indian-hospital-exterior.jpg"
+                alt="Modern multi-specialty Indian CurePulse hospital building exterior with visitors arriving"
+                width="1280"
+                height="720"
+            >
+
+            <div class="image-caption">
+                <div>
+                    <strong>Care That Puts You First</strong><br>
+                    <small>Dedicated to your health and well-being</small>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HOSPITAL HIGHLIGHTS -->
+<section class="highlights">
+
+    <div class="container highlight-grid">
+
+        <div class="highlight-card">
+            <h3>Expert Medical Team</h3>
+            <p>Dedicated healthcare professionals</p>
+        </div>
+
+        <div class="highlight-card">
+            <h3>Modern Facilities</h3>
+            <p>Patient-focused healthcare facilities</p>
+        </div>
+
+        <div class="highlight-card">
+            <h3>Quality Treatment</h3>
+            <p>Care designed around patient needs</p>
+        </div>
+
+        <div class="highlight-card">
+            <h3>Patient First</h3>
+            <p>Comfort, trust and compassion</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="content-section about" id="about">
+
+    <div class="container about-grid">
+
+        <div>
+            <img
+                class="about-image"
+                src="assets/images/home/indian-medical-team-care.jpg"
+                alt="Indian doctors in white coats and nursing specialists walking together in hospital corridor"
+                loading="lazy"
+                width="1280"
+                height="720"
+            >
+        </div>
+
+        <div class="about-content">
+
+            <span class="eyebrow">ABOUT CUREPULSE</span>
+
+            <h2>
+                Healthcare With Compassion, Technology With Purpose.
+            </h2>
+
+            <p>
+                CurePulse is a modern hospital management and healthcare
+                platform designed to make hospital services more accessible,
+                organized, and patient-friendly.
+            </p>
+
+            <p>
+                From appointment scheduling and doctor consultations to
+                medical records and billing, CurePulse brings important
+                healthcare services together in one convenient place.
+            </p>
+
+            <div class="about-points">
+                <div>Patient-centered approach</div>
+                <div>Organized appointments</div>
+                <div>Medical record management</div>
+                <div>Convenient billing services</div>
+            </div>
+
+            <a href="about.html" class="btn-primary">
+                Explore CurePulse &rarr;
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SERVICES -->
+<section class="content-section" id="services">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="tag">WHAT WE OFFER</span>
+            <h2>Our Healthcare Services</h2>
+            <p>
+                Explore the essential healthcare services and hospital
+                facilities available through the CurePulse platform.
+            </p>
+        </div>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <h3>Doctor Consultation</h3>
+                <p>
+                    Connect with medical professionals and get support
+                    for your healthcare needs.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <h3>Online Appointments</h3>
+                <p>
+                    Request appointments conveniently and keep track
+                    of your scheduled visits.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <h3>Laboratory Services</h3>
+                <p>
+                    Access diagnostic services and keep your laboratory
+                    reports organized.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <h3>Pharmacy Support</h3>
+                <p>
+                    Manage prescriptions and access information
+                    related to prescribed medicines.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <h3>Medical Records</h3>
+                <p>
+                    Keep important medical history, prescriptions
+                    and reports organized.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <h3>Billing & Payments</h3>
+                <p>
+                    View hospital bills and manage billing information
+                    through the patient dashboard.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HOSPITAL ENVIRONMENTS & FACILITIES SHOWCASE -->
+<section class="content-section departments" id="departments">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="tag">MODERN INFRASTRUCTURE</span>
+            <h2>Clinical Environments &amp; Medical Facilities</h2>
+            <p>
+                Purpose-built hospital spaces, precision medical equipment, and coordinated inpatient
+                support designed for comfort, hygiene, and timely care. Active clinical specialties
+                and attending physicians load live in our hospital directory.
+            </p>
+        </div>
+
+        <div class="department-grid">
+
+            <div class="department-card">
+                <img src="assets/images/home/indian-hospital-atrium.jpg" alt="Bright modern hospital outpatient atrium with welcoming patient seating" loading="lazy" width="1280" height="720">
+                <h3>Welcoming Outpatient Atrium</h3>
+                <p>
+                    Daylit reception lounges and clear clinical signage built for calm outpatient visits.
+                </p>
+            </div>
+
+            <div class="department-card">
+                <img src="assets/images/home/modern-treatment-equipment.jpg" alt="Modern spotless clinical treatment suite with diagnostic chair and instrumentation" loading="lazy" width="1280" height="720">
+                <h3>Precision Treatment Suites</h3>
+                <p>
+                    Clean procedure rooms equipped with digital diagnostics and ergonomic clinical fixtures.
+                </p>
+            </div>
+
+            <div class="department-card">
+                <img src="assets/images/home/emergency-care-entrance.jpg" alt="Hospital emergency entrance lit at night for round-the-clock urgent triage" loading="lazy" width="1280" height="720">
+                <h3>24/7 Emergency Readiness</h3>
+                <p>
+                    Dedicated urgent triage access and rapid handoff across diagnostic and surgical units.
+                </p>
+            </div>
+
+            <div class="department-card">
+                <img src="assets/images/home/surgical-care-theatre.jpg" alt="Surgical specialists working under sterile modern operating theatre lighting" loading="lazy" width="1280" height="720">
+                <h3>Operating &amp; Critical Suites</h3>
+                <p>
+                    Sterile operating theatres and bedside monitoring systems supporting safer procedures.
+                </p>
+            </div>
+
+        </div>
+
+        <div style="text-align:center;margin-top:34px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+            <a href="departments.html" class="btn-primary">View Live Departments Directory &rarr;</a>
+            <a href="doctors.html" class="btn-outline">Browse Hospital Doctors &rarr;</a>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONNECTED HOSPITAL CARE -->
+<section class="content-section" id="doctors">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="tag">INTEGRATED CARE</span>
+            <h2>Designed for Indian Doctors, Care Teams &amp; Patients</h2>
+            <p>
+                CurePulse connects patients with verified specialists through real-time appointment slots,
+                transparent medical records, pharmacy fulfillment, and laboratory reporting—without placeholder
+                profiles or guesswork.
+            </p>
+        </div>
+
+        <div class="why-grid" style="margin-top:10px;">
+
+            <div class="service-card">
+                <h3>Verified Medical Specialists</h3>
+                <p>
+                    Search live active physicians by specialization and department directly in our connected hospital directory before booking your visit.
+                </p>
+                <p style="margin-top:14px;"><a href="doctors.html" style="color:var(--primary);font-weight:700;">Open Doctors Directory &rarr;</a></p>
+            </div>
+
+            <div class="service-card">
+                <h3>Real-Time Slot Availability</h3>
+                <p>
+                    Inspect live Available, Booked, and Closed appointment slots synchronized directly with doctor working hours and clinic schedules.
+                </p>
+                <p style="margin-top:14px;"><a href="public-appointment.html" style="color:var(--primary);font-weight:700;">Check Live Slots &rarr;</a></p>
+            </div>
+
+            <div class="service-card">
+                <h3>Dedicated Role Workspaces</h3>
+                <p>
+                    Role-protected portals empower patients, doctors, nurses, receptionists, billing staff, pharmacists, lab technicians, and administrators.
+                </p>
+                <p style="margin-top:14px;"><a href="login.html" style="color:var(--primary);font-weight:700;">Sign In to Portal &rarr;</a></p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- WHY CHOOSE US -->
+<section class="content-section why-us">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="tag">THE CUREPULSE DIFFERENCE</span>
+            <h2>Why Choose CurePulse?</h2>
+            <p>
+                A connected healthcare experience designed to make
+                hospital interactions more convenient and organized.
+            </p>
+        </div>
+
+        <div class="why-grid">
+
+            <div class="why-card">
+                <h3>Patient-Focused Care</h3>
+                <p>
+                    We place patient needs, comfort and convenience
+                    at the center of the healthcare experience.
+                </p>
+            </div>
+
+            <div class="why-card">
+                <h3>Digital Hospital Management</h3>
+                <p>
+                    Appointments, patient records, prescriptions
+                    and billing can be managed through one platform.
+                </p>
+            </div>
+
+            <div class="why-card">
+                <h3>Organized Information</h3>
+                <p>
+                    Role-based dashboards help authorized hospital
+                    users access relevant information efficiently.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- APPOINTMENT CTA -->
+<section class="cta">
+
+    <div class="container cta-box">
+
+        <span class="eyebrow">YOUR HEALTH MATTERS</span>
+
+        <h2>Take the First Step Towards Better Health</h2>
+
+        <p>
+            Schedule your hospital visit through CurePulse.
+            Choose your preferred department and submit an appointment request.
+        </p>
+
+        <a href="public-appointment.html" class="btn-primary">
+            Book Your Appointment →
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer id="contact">
+
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-column">
+                <div class="footer-brand">
+                    Cure<span>Pulse</span>
+                </div>
+
+                <p>
+                    Better healthcare through compassionate care,
+                    organized hospital services and modern digital
+                    healthcare management.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="services.html">Our Services</a>
+                <a href="doctors.html">Our Doctors</a>
+                <a href="departments.html">Departments</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="public-appointment.html">Book Appointment</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Patient Access</h3>
+                <a href="departments.html">Active Departments</a>
+                <a href="doctors.html">Doctors Directory</a>
+                <a href="services.html">Clinical Services</a>
+                <a href="login.html">Patient &amp; Staff Portal</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Contact Information</h3>
+                <p>Hospital Address: CurePulse Hospital, Khote Nagar, Jalgaon </p>
+                <p>Phone: 8050480504 </p>
+                <p>Email: curepulse123@gmail.com</p>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 CurePulse Hospital Management System.
+            All Rights Reserved.
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

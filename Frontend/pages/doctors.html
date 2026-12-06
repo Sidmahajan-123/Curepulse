@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Doctors | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+<style>
+.doctor-hero{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center;background:linear-gradient(110deg,#e8f5fc,#eaf8ef);padding:25px;border-radius:17px;margin-bottom:25px}
+.doctor-hero img{width:100%;height:230px;object-fit:cover;border-radius:14px}
+.doctor-hero h2{font:700 27px 'Space Grotesk';color:#173b56;margin-bottom:12px}
+.doctor-hero p{color:#64788b;line-height:1.8}
+.doctor-directory{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.doctor-directory-card{background:white;border:1px solid #e5edf4;border-radius:15px;overflow:hidden;box-shadow:0 5px 22px #183e5e0b}
+.doctor-directory-card img{width:100%;height:190px;object-fit:cover}
+.doctor-directory-card .info{padding:17px}
+.doctor-directory-card h3{margin-bottom:6px}
+.doctor-directory-card p{color:#718096;font-size:13px;line-height:1.6;margin-bottom:12px}
+@media(max-width:850px){.doctor-hero{grid-template-columns:1fr}.doctor-directory{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.doctor-directory{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-protected="true">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">User</h4><p>Healthcare Portal</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="doctors.html" class="nav-link active">Doctors</a>
+<a href="appointments.html" class="nav-link">Appointments</a>
+<a href="departments.html" class="nav-link">Departments</a>
+<a href="patients.html" class="nav-link">Patients</a>
+<a href="profile.html" class="nav-link">Profile</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Our Doctors</h2><p>Meet the medical professionals at CurePulse</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="doctor-hero">
+<div><span class="status status-success">Our Medical Team</span><h2>Experienced professionals. Compassionate care.</h2><p>Explore our medical departments and connect with healthcare professionals for your consultation needs.</p><a href="../public-appointment.html" class="btn btn-primary">Book Appointment</a></div>
+<img src="../assets/images/doctors/physician-clinical-profile.jpg" alt="Specialist hospital physician in white coat outdoors" width="480" height="270">
+</section>
+<div class="section-heading"><h3>Medical Specialists</h3><button class="btn btn-primary" type="button" id="addDoctorButton" hidden> Add Doctor Profile</button></div>
+<div class="search-bar"><input type="search" id="doctorSearch" placeholder="Search doctors by name or specialization..."></div>
+<section class="doctor-directory" id="doctorsList" aria-live="polite">
+<p class="empty-state" style="grid-column:1/-1">Loading doctor directory</p>
+</section>
+<div class="search-bar" id="doctorDirectoryMessage" role="status" aria-live="polite" hidden></div>
+<section class="dashboard-panel" id="doctorManagementPanel" hidden>
+<h3 id="doctorFormTitle">Add Doctor Profile</h3>
+<p class="text-muted">The linked user must already exist, have the doctor role, and be active. User accounts are not created here.</p>
+<form id="doctorForm" class="form-grid">
+<div class="form-group"><label for="doctorUserId">Existing doctor user ID</label><input id="doctorUserId" name="user_id" inputmode="numeric" pattern="[1-9][0-9]*" required></div>
+<div class="form-group"><label for="doctorDepartment">Department</label><select id="doctorDepartment" name="department_id"><option value="">No department</option></select></div>
+<div class="form-group"><label for="doctorSpecializationInput">Specialization</label><input id="doctorSpecializationInput" name="specialization" maxlength="200"></div>
+<div class="form-group"><label for="doctorQualification">Qualification</label><input id="doctorQualification" name="qualification" maxlength="200"></div>
+<div class="form-group"><label for="doctorExperience">Experience (years)</label><input id="doctorExperience" name="experience_years" type="number" min="0" step="1" value="0" required></div>
+<div class="form-group"><label for="doctorFee">Consultation fee</label><input id="doctorFee" name="consultation_fee" type="number" min="0" step="0.01" value="0" required></div>
+<div id="doctorFormFeedback" role="status" aria-live="polite" style="grid-column:1/-1"></div>
+<div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-primary" type="submit" id="doctorSubmitButton">Create Doctor</button><button class="btn btn-outline" type="button" id="cancelDoctorEdit" hidden>Cancel</button></div>
+</form>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/doctors.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | CurePulse</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/dashboard.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body data-protected="true" data-allowed-roles="administrator">
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><h2>Cure<span style="color:#248B55">Pulse</span></h2></div>
+<div class="sidebar-user"><div class="avatar"></div><div><h4 id="sidebarUserName">Settings</h4><p>Account Preferences</p></div></div>
+<nav class="sidebar-nav">
+<a href="../index.html" class="nav-link">Home</a>
+<a href="profile.html" class="nav-link">Profile</a>
+<a href="notifications.html" class="nav-link">Notifications</a>
+<a href="settings.html" class="nav-link active">Settings</a>
+</nav>
+<div class="sidebar-footer"><button type="button" class="btn btn-outline" data-logout>Logout</button></div>
+</aside>
+<main class="main-content">
+<header class="dashboard-header"><div><button type="button" id="sidebarToggle" aria-label="Toggle navigation"></button><h2>Settings</h2><p>Review configured hospital settings</p></div><div class="header-actions"><strong id="headerUserName">User</strong></div></header>
+<div class="dashboard-content">
+<section class="welcome-banner">
+<div><h2>Your account. Your preferences.</h2><p>Configuration values are not displayed in this overview.</p></div>
+<img src="../assets/images/admin/hospital-system-workstation.jpg" alt="Modern CurePulse digital healthcare workstation" width="480" height="270">
+</section>
+<section class="dashboard-panel"><h3>Hospital configuration</h3><p class="workspace-note">Only approved, non-sensitive operational settings are editable here. Sensitive configuration and secrets are never exposed.</p><p id="settingsMessage" role="status" aria-live="polite">Loading settings</p><div class="table-container"><table><thead><tr><th>Setting key</th><th>Description</th><th>Value</th><th>Action</th></tr></thead><tbody id="settingsRows"><tr><td colspan="4">Loading settings...</td></tr></tbody></table></div></section>
+<section class="dashboard-panel" id="settingsFormPanel" style="margin-top:20px"><h3>Update Setting</h3><p class="text-muted">Select an approved setting and provide a JSON object value.</p><form id="settingsForm" class="form-grid">
+<div class="form-group"><label for="settingKey">Setting</label><select id="settingKey" required><option value="">Select setting</option></select></div>
+<div class="form-group"><label for="settingValue">Value (JSON object)</label><textarea id="settingValue" rows="3" required placeholder='{"value": ""}'></textarea></div>
+<div class="form-group" style="grid-column:1/-1"><label for="settingDescription">Description</label><input id="settingDescription" type="text" maxlength="500"></div>
+<div style="grid-column:1/-1"><button class="btn btn-primary" id="settingsSaveButton" type="submit">Save Setting</button></div>
+<p id="settingsFormFeedback" role="status" aria-live="polite" style="grid-column:1/-1"></p>
+</form></section><section class="dashboard-panel" style="margin-top:20px">
+<h3>About CurePulse</h3>
+<p class="text-muted" style="line-height:1.8">CurePulse is a hospital management system designed to connect patients, doctors and hospital teams through role-based digital workflows.</p>
+<p style="margin-top:12px"><strong>Version:</strong> 1.0</p>
+</section>
+</div>
+</main>
+</div>
+<script src="../assets/js/config.js"></script><script src="../assets/js/app.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/settings.js"></script>
+</body>
+</html>
