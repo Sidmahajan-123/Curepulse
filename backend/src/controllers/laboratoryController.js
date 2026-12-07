@@ -8,6 +8,7 @@ const { recordAuditLog } = require("../services/auditLogService");
 const { requireBodyObject, isValidCalendarDate, mapPostgresErrorStatus } = require("../utils/validation");
 const {
     emitNotification,
+    emitRoleNotifications,
     resolvePatientUserId,
     resolveDoctorUserId
 } = require("./notificationController");
@@ -253,6 +254,14 @@ const createLabReport = async (req, res) => {
             metadata: { patient_id: created.patient_id, test_id: created.test_id, report_status: created.report_status }
         });
 
+        if (typeof emitRoleNotifications === "function" && ["pending", "requested"].includes(cleanStatus)) {
+            await emitRoleNotifications({
+                roles: ["laboratory_staff"],
+                title: "New Laboratory Test Request",
+                message: `Laboratory request #LAB-${created.report_id} (Test #${created.test_id}) for Patient #PAT-${created.patient_id} is awaiting sample collection.`,
+                type: "laboratory"
+            });
+        }
         await notifyLabReportReleased(created);
 
         return res.status(201).json({
@@ -337,16 +346,19 @@ const updateLabReport = async (req, res) => {
             return res.status(404).json({ success: false, message: "Laboratory report not found." });
         }
 
+        const prevStatus = String(existing.report_status || existing.status || "").trim().toLowerCase();
+        const nextStatus = String(updated.report_status || updated.status || "").trim().toLowerCase();
+
         await recordAuditLog({
             req,
-            action: "LAB_REPORT_UPDATED",
+            action: ["verified", "released"].includes(nextStatus) && prevStatus !== nextStatus
+                ? "LAB_REPORT_VERIFIED"
+                : "LAB_REPORT_UPDATED",
             resource: "lab_reports",
             resourceId: updated.report_id,
             metadata: { updated_fields: Object.keys(updates), report_status: updated.report_status }
         });
 
-        const prevStatus = String(existing.report_status || existing.status || "").trim().toLowerCase();
-        const nextStatus = String(updated.report_status || updated.status || "").trim().toLowerCase();
         if (!RELEASED_REPORT_STATUSES.has(prevStatus) && RELEASED_REPORT_STATUSES.has(nextStatus)) {
             await notifyLabReportReleased(updated);
         }

@@ -79,6 +79,8 @@
             ["Medical Records", "pages/medical-history.html"],
             ["Prescriptions", "pages/prescriptions.html"],
             ["Laboratory Reports", "pages/lab-reports.html"],
+            ["Admissions", "pages/admissions.html"],
+            ["Discharges", "pages/discharges.html"],
             ["My Bills", "pages/billing.html"],
             ["Notifications", "pages/notifications.html"]
         ],
@@ -269,7 +271,6 @@
             link.querySelector("span").textContent = label;
             return link;
         };
-        nav.appendChild(makeNavLink("Home", `${prefix}index.html`));
         links.forEach(([label, path]) => {
             nav.appendChild(makeNavLink(label, `${prefix}${path}`));
         });
@@ -296,7 +297,7 @@
         brand.href = `${prefix}index.html`;
         brand.className = "cp-header-brand";
         brand.setAttribute("aria-label", "CurePulse Home");
-        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span>`;
+        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span><small class="cp-header-hms">Hospital Management System</small>`;
         const titleEl = left.querySelector("h1, h2");
         if (titleEl) left.insertBefore(brand, titleEl);
         else left.appendChild(brand);

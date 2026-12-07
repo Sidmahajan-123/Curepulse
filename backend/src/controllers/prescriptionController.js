@@ -1,6 +1,6 @@
 const { getAuthenticatedDoctorId } = require("../services/doctorPatientAccess");
 const { recordAuditLog } = require("../services/auditLogService");
-const { emitNotification, emitRoleNotifications } = require("./notificationController");
+const { emitNotification, emitRoleNotifications, resolvePatientUserId } = require("./notificationController");
 const { isValidId, requireBodyObject, parseOptionalStrictNumber, escapeLikePattern } = require("../utils/validation");
 
 const PRESCRIPTION_ROLES = ["doctor", "patient", "pharmacist", "admin", "administrator"];
@@ -428,10 +428,283 @@ const updatePrescription = async (req, res) => {
     }
 };
 
+const dispensePrescription = async (req, res) => {
+    const appliedBatchUpdates = [];
+    const insertedMovementIds = [];
+
+    const rollbackDispense = async (supabase) => {
+        for (const movId of insertedMovementIds) {
+            try {
+                await supabase.from("stock_movements").delete().eq("movement_id", movId);
+            } catch (cleanupErr) {
+                console.error("Dispense movement rollback warning:", cleanupErr?.message || "unknown");
+            }
+        }
+        for (const upd of appliedBatchUpdates) {
+            try {
+                await supabase
+                    .from("medicine_batches")
+                    .update({ quantity: upd.previousQuantity })
+                    .eq("batch_id", upd.batch_id);
+            } catch (cleanupErr) {
+                console.error("Dispense batch rollback warning:", cleanupErr?.message || "unknown");
+            }
+        }
+    };
+
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid prescription identifier." });
+        }
+        const id = Number(req.params.id);
+        const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+
+        const { data: prescription, error: rxError } = await req.supabase
+            .from("prescriptions")
+            .select("*")
+            .eq("prescription_id", id)
+            .maybeSingle();
+        if (rxError) throw rxError;
+        if (!prescription) {
+            return res.status(404).json({ success: false, message: "Prescription not found." });
+        }
+
+        const currentStatus = String(prescription.status || "").trim().toLowerCase();
+        if (currentStatus === "dispensed") {
+            return res.status(409).json({ success: false, message: "This prescription has already been dispensed." });
+        }
+        if (currentStatus === "cancelled") {
+            return res.status(409).json({ success: false, message: "Cancelled prescriptions cannot be dispensed." });
+        }
+
+        const dispenseRemarkTag = `Dispensed for RX-${id}`;
+        const { data: priorMovements } = await req.supabase
+            .from("stock_movements")
+            .select("movement_id")
+            .eq("movement_type", "OUT")
+            .ilike("remarks", `${dispenseRemarkTag}%`)
+            .limit(1);
+        if (Array.isArray(priorMovements) && priorMovements.length > 0) {
+            return res.status(409).json({ success: false, message: "This prescription has already been dispensed." });
+        }
+
+        const { data: storedItems, error: itemsError } = await req.supabase
+            .from("prescription_items")
+            .select("*")
+            .eq("prescription_id", id);
+        if (itemsError) throw itemsError;
+
+        let dispenseItems = Array.isArray(body.items) && body.items.length > 0
+            ? body.items
+            : (storedItems || []);
+        if (!dispenseItems.length) {
+            return res.status(400).json({ success: false, message: "No medication items found on this prescription." });
+        }
+
+        const normalizedDispense = [];
+        for (const item of dispenseItems) {
+            if (!item || typeof item !== "object" || Array.isArray(item)) {
+                return res.status(400).json({ success: false, message: "Invalid dispense item payload." });
+            }
+            const qty = parseOptionalStrictNumber(item.quantity ?? 1);
+            if (qty === null || !Number.isInteger(qty) || qty < 1) {
+                return res.status(400).json({ success: false, message: "Dispense quantity must be a positive integer." });
+            }
+            const hasMedId = item.medicine_id !== undefined && item.medicine_id !== null && String(item.medicine_id).trim() !== "";
+            if (hasMedId && !isValidId(item.medicine_id)) {
+                return res.status(400).json({ success: false, message: "Invalid medicine_id in dispense items." });
+            }
+            normalizedDispense.push({
+                medicine_id: hasMedId ? Number(item.medicine_id) : null,
+                medicine_name: typeof item.medicine_name === "string" ? item.medicine_name.trim() : "",
+                quantity: qty
+            });
+        }
+
+        const resolvedDispense = await resolveMedicineIds(req.supabase, normalizedDispense);
+        const unmapped = resolvedDispense.filter((item) => item.medicine_id == null);
+        if (unmapped.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `Map catalog medicine(s) before dispensing: ${unmapped.map((i) => i.medicine_name || "Unknown").join(", ")}.`
+            });
+        }
+
+        const requiredByMed = new Map();
+        for (const item of resolvedDispense) {
+            requiredByMed.set(item.medicine_id, (requiredByMed.get(item.medicine_id) || 0) + item.quantity);
+        }
+        const medicineIds = [...requiredByMed.keys()];
+
+        const { data: allBatches, error: batchError } = await req.supabase
+            .from("medicine_batches")
+            .select("*")
+            .in("medicine_id", medicineIds);
+        if (batchError) throw batchError;
+
+        const { data: medRows } = await req.supabase
+            .from("medicines")
+            .select("medicine_id, medicine_name, reorder_level")
+            .in("medicine_id", medicineIds);
+        const medMap = new Map((medRows || []).map((m) => [Number(m.medicine_id), m]));
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const plan = [];
+
+        for (const [medId, requestedQty] of requiredByMed.entries()) {
+            const candidateBatches = (allBatches || [])
+                .filter((b) =>
+                    Number(b.medicine_id) === medId &&
+                    Number(b.quantity) > 0 &&
+                    (!b.expiry_date || String(b.expiry_date).slice(0, 10) >= todayStr)
+                )
+                .sort((a, b) => {
+                    const expA = String(a.expiry_date || "9999-12-31").slice(0, 10);
+                    const expB = String(b.expiry_date || "9999-12-31").slice(0, 10);
+                    if (expA !== expB) return expA.localeCompare(expB);
+                    return Number(a.batch_id) - Number(b.batch_id);
+                });
+
+            const totalAvailable = candidateBatches.reduce((sum, b) => sum + (Number(b.quantity) || 0), 0);
+            if (totalAvailable < requestedQty) {
+                const medLabel = medMap.get(medId)?.medicine_name || `Medicine #${medId}`;
+                return res.status(409).json({
+                    success: false,
+                    message: `Insufficient non-expired stock for ${medLabel} (available: ${totalAvailable}, requested: ${requestedQty}).`
+                });
+            }
+
+            let remaining = requestedQty;
+            for (const batch of candidateBatches) {
+                if (remaining <= 0) break;
+                const currentQty = Number(batch.quantity) || 0;
+                const deduct = Math.min(currentQty, remaining);
+                plan.push({
+                    batch,
+                    medicine_id: medId,
+                    previousQuantity: currentQty,
+                    nextQuantity: currentQty - deduct,
+                    deduct
+                });
+                remaining -= deduct;
+            }
+        }
+
+        const deductions = [];
+        for (const step of plan) {
+            const { data: updatedRows, error: updateErr } = await req.supabase
+                .from("medicine_batches")
+                .update({ quantity: step.nextQuantity })
+                .eq("batch_id", step.batch.batch_id)
+                .eq("quantity", step.previousQuantity)
+                .select("batch_id");
+
+            if (updateErr || !updatedRows || updatedRows.length === 0) {
+                await rollbackDispense(req.supabase);
+                return res.status(409).json({
+                    success: false,
+                    message: "Inventory changed concurrently during dispensing. Please refresh and retry."
+                });
+            }
+            appliedBatchUpdates.push({ batch_id: step.batch.batch_id, previousQuantity: step.previousQuantity });
+
+            const { data: movRow, error: movErr } = await req.supabase
+                .from("stock_movements")
+                .insert({
+                    batch_id: step.batch.batch_id,
+                    movement_type: "OUT",
+                    quantity: step.deduct,
+                    user_id: req.auth?.profile?.user_id ?? null,
+                    remarks: `${dispenseRemarkTag} (${medMap.get(step.medicine_id)?.medicine_name || `MED-${step.medicine_id}`})`
+                })
+                .select("movement_id")
+                .maybeSingle();
+
+            if (movErr) {
+                await rollbackDispense(req.supabase);
+                throw movErr;
+            }
+            if (movRow?.movement_id != null) insertedMovementIds.push(movRow.movement_id);
+            deductions.push({
+                batch_id: step.batch.batch_id,
+                batch_number: step.batch.batch_number || null,
+                medicine_id: step.medicine_id,
+                quantity_dispensed: step.deduct,
+                remaining_batch_quantity: step.nextQuantity
+            });
+        }
+
+        // Best-effort status update when dispensing metadata columns exist
+        try {
+            await req.supabase
+                .from("prescriptions")
+                .update({
+                    status: "dispensed",
+                    dispensed_at: new Date().toISOString(),
+                    dispensed_by: req.auth?.profile?.user_id ?? null
+                })
+                .eq("prescription_id", id);
+        } catch (statusErr) {
+            if (!isMissingColumnError(statusErr)) {
+                console.warn("Prescription status update warning:", statusErr?.message || "unknown");
+            }
+        }
+
+        await recordAuditLog({
+            req,
+            action: "PRESCRIPTION_DISPENSED",
+            resource: "prescriptions",
+            resourceId: id,
+            metadata: {
+                patient_id: prescription.patient_id,
+                deductions
+            }
+        });
+
+        const patientUserId = await resolvePatientUserId(prescription.patient_id);
+        const alertJobs = [];
+        if (patientUserId != null) {
+            alertJobs.push(emitNotification({
+                userId: patientUserId,
+                title: "Prescription Dispensed",
+                message: `Your prescription #RX-${id} has been dispensed by the pharmacy.`,
+                type: "pharmacy"
+            }));
+        }
+        for (const step of plan) {
+            const med = medMap.get(step.medicine_id);
+            const threshold = Number(med?.reorder_level) || 10;
+            if (step.nextQuantity <= threshold) {
+                alertJobs.push(emitRoleNotifications({
+                    roles: ["pharmacist", "administrator"],
+                    title: "Low Medicine Stock Alert",
+                    message: `${med?.medicine_name || `Medicine #MED-${step.medicine_id}`} batch ${step.batch.batch_number || `BAT-${step.batch.batch_id}`} is low (${step.nextQuantity} remaining).`,
+                    type: "pharmacy"
+                }));
+            }
+        }
+        await Promise.all(alertJobs);
+
+        return res.status(200).json({
+            success: true,
+            message: "Prescription dispensed and stock updated.",
+            data: {
+                prescription_id: id,
+                status: "dispensed",
+                deductions
+            }
+        });
+    } catch (error) {
+        console.error("Prescription dispense error:", error.message);
+        return res.status(500).json({ success: false, message: "Unable to dispense prescription." });
+    }
+};
+
 module.exports = {
     PRESCRIPTION_ROLES,
     createPrescription,
     listPrescriptions,
     getPrescription,
-    updatePrescription
+    updatePrescription,
+    dispensePrescription
 };

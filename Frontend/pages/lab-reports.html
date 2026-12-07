@@ -38,11 +38,57 @@
 </section>
 <section class="dashboard-panel">
 <div class="section-heading"><h3>Laboratory Records</h3><button type="button" class="btn btn-outline" id="refreshLabReports">Refresh</button></div>
-<div class="search-bar"><input type="search" id="labReportSearch" placeholder="Search by patient or test..."></div>
+<div class="staff-filters">
+<input type="search" id="labReportSearch" placeholder="Search by patient, test or findings...">
+<select id="labStatusFilter" aria-label="Filter by report status">
+<option value="">All Statuses</option>
+<option value="requested">Requested</option>
+<option value="pending">Pending</option>
+<option value="sample_collected">Sample Collected</option>
+<option value="in_progress">In Progress</option>
+<option value="completed">Completed</option>
+<option value="verified">Verified</option>
+<option value="released">Released</option>
+</select>
+<select id="labTestCategoryFilter" aria-label="Filter by test category" data-roles="laboratory_staff,doctor,administrator">
+<option value="">All Categories</option>
+</select>
+</div>
 <div class="table-container">
 <table>
-<thead><tr><th>Report ID</th><th>Patient reference</th><th>Laboratory details</th><th>Report date</th><th>Access</th><th>Action</th></tr></thead>
+<thead><tr><th>Report ID</th><th>Patient reference</th><th>Laboratory details</th><th>Report date</th><th>Status</th><th>Findings</th></tr></thead>
 <tbody id="labReportsTableBody"><tr><td colspan="6">Loading authorized laboratory reports</td></tr></tbody>
+</table>
+</div>
+</section>
+<section class="dashboard-panel" id="labRequestPanel" data-roles="doctor,laboratory_staff,administrator" hidden>
+<div class="section-heading"><h3>Request Laboratory Test</h3></div>
+<form id="labRequestForm" class="form-grid" novalidate>
+<div class="form-group"><label for="labRequestPatientId">Patient ID</label><input id="labRequestPatientId" type="number" min="1" required placeholder="e.g. 12"></div>
+<div class="form-group"><label for="labRequestTestId">Laboratory Test</label><select id="labRequestTestId" required><option value="">Loading tests...</option></select></div>
+<div class="form-group"><label for="labRequestDate">Test Date</label><input id="labRequestDate" type="date"></div>
+<div class="form-group" style="grid-column:1/-1"><label for="labRequestRemarks">Clinical Notes / Instructions</label><input id="labRequestRemarks" type="text" maxlength="500" placeholder="Optional clinical indication or fasting instructions"></div>
+<div class="form-actions" style="grid-column:1/-1"><button class="btn btn-primary" id="labRequestSubmitBtn" type="submit">Submit Lab Request</button></div>
+</form>
+<p id="labRequestMessage" role="status" aria-live="polite"></p>
+</section>
+<section class="dashboard-panel" id="labUpdatePanel" data-roles="laboratory_staff,administrator" hidden>
+<div class="section-heading"><h3>Sample Collection, Result Entry &amp; Verification</h3></div>
+<form id="labUpdateForm" class="form-grid" novalidate>
+<div class="form-group"><label for="labUpdateReportId">Report</label><select id="labUpdateReportId" required><option value="">Select laboratory report</option></select></div>
+<div class="form-group"><label for="labUpdateStatus">Workflow Status</label><select id="labUpdateStatus" required><option value="requested">Requested</option><option value="pending">Pending</option><option value="sample_collected">Sample Collected</option><option value="in_progress">In Progress</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="verified">Verified</option><option value="released">Released</option></select></div>
+<div class="form-group" style="grid-column:1/-1"><label for="labUpdateResult">Test Result / Measurements</label><textarea id="labUpdateResult" rows="3" maxlength="2000" placeholder="Enter quantitative findings or diagnostic conclusion"></textarea></div>
+<div class="form-group" style="grid-column:1/-1"><label for="labUpdateRemarks">Pathologist / Lab Remarks</label><input id="labUpdateRemarks" type="text" maxlength="500" placeholder="Reference remarks or verification notes"></div>
+<div class="form-actions" style="grid-column:1/-1"><button class="btn btn-primary" id="labUpdateSubmitBtn" type="submit">Update &amp; Save Report</button></div>
+</form>
+<p id="labUpdateMessage" role="status" aria-live="polite"></p>
+</section>
+<section class="dashboard-panel" data-roles="laboratory_staff,doctor,administrator" hidden>
+<div class="section-heading"><h3>Laboratory Test Catalog</h3><span class="badge badge-info">Categories &amp; Reference Ranges</span></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Test ID</th><th>Test Name</th><th>Category</th><th>Normal Range</th></tr></thead>
+<tbody id="labTestsCatalogBody"><tr><td colspan="4">Loading laboratory test catalog...</td></tr></tbody>
 </table>
 </div>
 </section>
@@ -57,5 +103,6 @@
 <script src="../assets/js/auth.js"></script>
 <script src="../assets/js/navigation.js"></script>
 <script src="../assets/js/dashboard.js"></script>
+<script src="../assets/js/lab-reports.js"></script>
 </body>
 </html>

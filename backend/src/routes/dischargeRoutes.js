@@ -4,6 +4,7 @@ const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
+const requirePatientScope = require("../middleware/patientScope");
 
 const {
     createDischarge,
@@ -22,14 +23,21 @@ const canManageDischarges = authorizeRoles(
     "admin"
 );
 
+const canReadDischarges = authorizeRoles(
+    "patient",
+    "receptionist",
+    "doctor",
+    "admin"
+);
+
 // API 31 - Create Discharge
 router.post("/", canManageDischarges, createDischarge);
 
 // API 32 - Get All Discharges
-router.get("/", canManageDischarges, getAllDischarges);
+router.get("/", canReadDischarges, requirePatientScope, getAllDischarges);
 
 // API 33 - Get Discharge by ID
-router.get("/:id", canManageDischarges, getDischargeById);
+router.get("/:id", canReadDischarges, requirePatientScope, getDischargeById);
 
 // API 34 - Update Discharge
 router.put("/:id", canManageDischarges, updateDischarge);

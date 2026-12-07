@@ -30,6 +30,10 @@
     };
 
     const canWrite = () => ["doctor", "administrator", "admin"].includes(role);
+    const canDispense = () => ["pharmacist", "administrator", "admin"].includes(role);
+    let dispensingId = null;
+    let medicinesCatalog = [];
+    let stockByMedicineId = new Map();
 
     const renderList = (list = prescriptions) => {
         if (!rows) return;
@@ -79,6 +83,15 @@
                 editBtn.dataset.action = "edit";
                 editBtn.dataset.id = String(rx.prescription_id);
                 actions.appendChild(editBtn);
+            }
+            if (canDispense() && String(rx.status || "").toLowerCase() !== "dispensed") {
+                const dispBtn = document.createElement("button");
+                dispBtn.type = "button";
+                dispBtn.className = "btn btn-primary";
+                dispBtn.textContent = "Dispense";
+                dispBtn.dataset.action = "dispense";
+                dispBtn.dataset.id = String(rx.prescription_id);
+                actions.appendChild(dispBtn);
             }
         });
     };
@@ -229,7 +242,9 @@
                     return;
                 }
             }
-            const item = { medicine_name: medName, dosage, frequency };
+            const qtyRaw = Number($("rxQuantity")?.value || 1);
+            const quantity = Number.isInteger(qtyRaw) && qtyRaw >= 1 ? qtyRaw : 1;
+            const item = { medicine_name: medName, dosage, frequency, quantity };
             if (duration) item.duration = duration;
             if (instructions) item.instructions = instructions;
             current.push(item);
@@ -237,9 +252,104 @@
             for (const id of ["rxMedName", "rxDosage", "rxFrequency", "rxDuration", "rxInstructions"]) {
                 if ($(id)) $(id).value = "";
             }
+            if ($("rxQuantity")) $("rxQuantity").value = "1";
             showFormMessage("Medication item added to prescription list.");
         });
     }
+
+    const loadPharmacyStock = async () => {
+        if (!canDispense() || !CP.API?.MEDICINES || !CP.API?.MEDICINE_BATCHES) return;
+        try {
+            const [medsRes, batchesRes] = await Promise.all([
+                CP.get(CP.API.MEDICINES),
+                CP.get(CP.API.MEDICINE_BATCHES)
+            ]);
+            medicinesCatalog = CP.getArray(medsRes);
+            const batches = CP.getArray(batchesRes);
+            const today = CP.today ? CP.today() : new Date().toISOString().slice(0, 10);
+            stockByMedicineId = new Map();
+            batches.forEach((b) => {
+                if (b.medicine_id == null) return;
+                const expired = Boolean(b.is_expired) || (b.expiry_date && String(b.expiry_date).slice(0, 10) < today);
+                if (expired) return;
+                const key = String(b.medicine_id);
+                stockByMedicineId.set(key, (stockByMedicineId.get(key) || 0) + (Number(b.quantity) || 0));
+            });
+        } catch {
+            // Non-blocking: backend still enforces stock availability on dispense.
+        }
+    };
+
+    const openDispenseModal = async (id) => {
+        const panel = $("prescriptionDispensePanel");
+        const itemRows = $("dispenseItemRows");
+        const msgEl = $("dispenseMessage");
+        if (!panel || !itemRows) return;
+        dispensingId = id;
+        if (msgEl) msgEl.textContent = "";
+        panel.hidden = false;
+        itemRows.innerHTML = '<tr><td colspan="3">Loading prescription &amp; pharmacy stock…</td></tr>';
+        if ($("dispensePanelTitle")) $("dispensePanelTitle").textContent = `Dispense Prescription #RX-${id}`;
+        try {
+            const [rxRes] = await Promise.all([
+                CP.get(`${CP.API.PRESCRIPTIONS}/${encodeURIComponent(id)}`),
+                loadPharmacyStock()
+            ]);
+            const rx = rxRes?.data || rxRes;
+            const items = Array.isArray(rx.items) ? rx.items : [];
+            itemRows.replaceChildren();
+            if (!items.length) {
+                itemRows.innerHTML = '<tr><td colspan="3">No medication items found.</td></tr>';
+                return;
+            }
+            items.forEach((item) => {
+                const tr = itemRows.insertRow();
+                const descCell = tr.insertCell();
+                descCell.textContent = `${item.medicine_name || `Medicine #${item.medicine_id}`} (${item.dosage || "—"} · ${item.frequency || "—"})`;
+
+                const medCell = tr.insertCell();
+                const select = document.createElement("select");
+                select.className = "dispense-medicine-select";
+                const defaultOpt = document.createElement("option");
+                defaultOpt.value = "";
+                defaultOpt.textContent = "Select catalog medicine";
+                select.appendChild(defaultOpt);
+                medicinesCatalog.forEach((med) => {
+                    const opt = document.createElement("option");
+                    opt.value = String(med.medicine_id);
+                    const avail = stockByMedicineId.get(String(med.medicine_id)) || 0;
+                    opt.textContent = `${med.medicine_name} (Available: ${avail})`;
+                    if (
+                        (item.medicine_id != null && String(med.medicine_id) === String(item.medicine_id)) ||
+                        (item.medicine_name && String(med.medicine_name).toLowerCase() === String(med.medicine_name).toLowerCase())
+                    ) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+                if (!select.value && item.medicine_id != null) {
+                    const fallbackOpt = document.createElement("option");
+                    fallbackOpt.value = String(item.medicine_id);
+                    fallbackOpt.textContent = `Medicine #${item.medicine_id} (Available: ${stockByMedicineId.get(String(item.medicine_id)) ?? "?"})`;
+                    fallbackOpt.selected = true;
+                    select.appendChild(fallbackOpt);
+                }
+                medCell.appendChild(select);
+
+                const qtyCell = tr.insertCell();
+                const qtyInput = document.createElement("input");
+                qtyInput.type = "number";
+                qtyInput.min = "1";
+                qtyInput.step = "1";
+                qtyInput.className = "dispense-qty-input";
+                qtyInput.value = String(item.quantity || 1);
+                qtyCell.appendChild(qtyInput);
+            });
+            panel.scrollIntoView?.({ behavior: "smooth" });
+        } catch (error) {
+            itemRows.innerHTML = `<tr><td colspan="3">${CP.escapeHTML?.(error?.message || "Unable to load prescription.") || "Unable to load prescription."}</td></tr>`;
+        }
+    };
 
     if (rows) {
         rows.addEventListener("click", async (event) => {
@@ -247,8 +357,71 @@
             if (!btn) return;
             if (btn.dataset.action === "view") await openDetail(btn.dataset.id);
             else if (btn.dataset.action === "edit" && canWrite()) await beginEdit(btn.dataset.id);
+            else if (btn.dataset.action === "dispense" && canDispense()) await openDispenseModal(btn.dataset.id);
         });
     }
+
+    $("closeDispensePanel")?.addEventListener("click", () => {
+        if ($("prescriptionDispensePanel")) $("prescriptionDispensePanel").hidden = true;
+        dispensingId = null;
+    });
+
+    $("prescriptionDispenseForm")?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (busy || !dispensingId || !canDispense()) return;
+        const msgEl = $("dispenseMessage");
+        const submitBtn = $("confirmDispenseBtn");
+        const itemRows = $("dispenseItemRows");
+        const payloadItems = [];
+        let invalid = false;
+        [...(itemRows?.rows || [])].forEach((tr) => {
+            const medSelect = tr.querySelector(".dispense-medicine-select");
+            const qtyInput = tr.querySelector(".dispense-qty-input");
+            const medId = Number(medSelect?.value);
+            const qty = Number(qtyInput?.value);
+            if (!Number.isInteger(medId) || medId < 1 || !Number.isInteger(qty) || qty < 1) {
+                invalid = true;
+                return;
+            }
+            const avail = stockByMedicineId.get(String(medId));
+            if (avail !== undefined && qty > avail) {
+                invalid = true;
+                if (msgEl) {
+                    msgEl.textContent = `Requested quantity (${qty}) exceeds available non-expired stock (${avail}).`;
+                    msgEl.className = "auth-feedback error";
+                }
+                return;
+            }
+            payloadItems.push({ medicine_id: medId, quantity: qty });
+        });
+        if (invalid || !payloadItems.length) {
+            if (msgEl && !msgEl.textContent) {
+                msgEl.textContent = "Select a valid catalog medicine and positive quantity for every item.";
+                msgEl.className = "auth-feedback error";
+            }
+            return;
+        }
+        busy = true;
+        CP.setLoading(submitBtn, true, "Dispensing…");
+        try {
+            const res = await CP.post(`${CP.API.PRESCRIPTIONS}/${encodeURIComponent(dispensingId)}/dispense`, {
+                items: payloadItems
+            });
+            CP.showMessage?.(res?.message || "Prescription dispensed.", "success");
+            showMessage(res?.message || "Prescription dispensed.");
+            if ($("prescriptionDispensePanel")) $("prescriptionDispensePanel").hidden = true;
+            dispensingId = null;
+            await loadPrescriptions();
+        } catch (error) {
+            if (msgEl) {
+                msgEl.textContent = error?.message || "Could not dispense prescription.";
+                msgEl.className = "auth-feedback error";
+            }
+        } finally {
+            busy = false;
+            CP.setLoading(submitBtn, false);
+        }
+    });
 
     if ($("closePrescriptionDetail")) {
         $("closePrescriptionDetail").addEventListener("click", () => {

@@ -907,15 +907,21 @@ const updateAppointment = async (req, res) => {
 
         if (req.auth.role === "patient") {
             const requestedFields = Object.keys(req.body);
+            const isCancelOnly =
+                requestedFields.length === 1 &&
+                requestedFields[0] === "status" &&
+                typeof status === "string" &&
+                status.trim().toLowerCase() === "cancelled";
+            const allowedRescheduleFields = new Set(["appointment_date", "appointment_time", "reason"]);
+            const isValidReschedule =
+                requestedFields.length > 0 &&
+                requestedFields.every((field) => allowedRescheduleFields.has(field)) &&
+                (appointment_date !== undefined || appointment_time !== undefined);
 
-            if (
-                requestedFields.some(field => field !== "status") ||
-                typeof status !== "string" ||
-                status.trim().toLowerCase() !== "cancelled"
-            ) {
+            if (!isCancelOnly && !isValidReschedule) {
                 return res.status(403).json({
                     success: false,
-                    message: "Patients may only cancel their own appointments."
+                    message: "Patients may only cancel or reschedule their own appointments."
                 });
             }
 
@@ -926,54 +932,58 @@ const updateAppointment = async (req, res) => {
             ) {
                 return res.status(409).json({
                     success: false,
-                    message: "This appointment can no longer be cancelled."
+                    message: isCancelOnly
+                        ? "This appointment can no longer be cancelled."
+                        : "This appointment can no longer be rescheduled."
                 });
             }
 
-            const { data: cancelledAppointment, error: cancelError } =
-                await req.supabase
-                    .from("appointments")
-                    .update({ status: "cancelled" })
-                    .eq("appointment_id", id)
-                    .eq("patient_id", req.auth.patientId)
-                    .select("*")
-                    .maybeSingle();
+            if (isCancelOnly) {
+                const { data: cancelledAppointment, error: cancelError } =
+                    await req.supabase
+                        .from("appointments")
+                        .update({ status: "cancelled" })
+                        .eq("appointment_id", id)
+                        .eq("patient_id", req.auth.patientId)
+                        .select("*")
+                        .maybeSingle();
 
-            if (cancelError) throw cancelError;
+                if (cancelError) throw cancelError;
 
-            if (!cancelledAppointment) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Appointment not found."
+                if (!cancelledAppointment) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Appointment not found."
+                    });
+                }
+
+                const cancelDoctorUserId = await resolveDoctorUserId(cancelledAppointment.doctor_id);
+                const cancelTag = `APT-${cancelledAppointment.appointment_id}`;
+                await Promise.all([
+                    req.auth?.profile?.user_id != null
+                        ? emitNotification({
+                            userId: req.auth.profile.user_id,
+                            title: "Appointment Cancelled",
+                            message: `Your appointment ${cancelTag} on ${cancelledAppointment.appointment_date} at ${cancelledAppointment.appointment_time} has been cancelled.`,
+                            type: "appointment"
+                        })
+                        : Promise.resolve(false),
+                    cancelDoctorUserId != null
+                        ? emitNotification({
+                            userId: cancelDoctorUserId,
+                            title: "Appointment Cancelled by Patient",
+                            message: `Appointment ${cancelTag} for ${cancelledAppointment.appointment_date} at ${cancelledAppointment.appointment_time} was cancelled by the patient.`,
+                            type: "appointment"
+                        })
+                        : Promise.resolve(false)
+                ]);
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Appointment cancelled successfully.",
+                    appointment: cancelledAppointment
                 });
             }
-
-            const cancelDoctorUserId = await resolveDoctorUserId(cancelledAppointment.doctor_id);
-            const cancelTag = `APT-${cancelledAppointment.appointment_id}`;
-            await Promise.all([
-                req.auth?.profile?.user_id != null
-                    ? emitNotification({
-                        userId: req.auth.profile.user_id,
-                        title: "Appointment Cancelled",
-                        message: `Your appointment ${cancelTag} on ${cancelledAppointment.appointment_date} at ${cancelledAppointment.appointment_time} has been cancelled.`,
-                        type: "appointment"
-                    })
-                    : Promise.resolve(false),
-                cancelDoctorUserId != null
-                    ? emitNotification({
-                        userId: cancelDoctorUserId,
-                        title: "Appointment Cancelled by Patient",
-                        message: `Appointment ${cancelTag} for ${cancelledAppointment.appointment_date} at ${cancelledAppointment.appointment_time} was cancelled by the patient.`,
-                        type: "appointment"
-                    })
-                    : Promise.resolve(false)
-            ]);
-
-            return res.status(200).json({
-                success: true,
-                message: "Appointment cancelled successfully.",
-                appointment: cancelledAppointment
-            });
         }
 
         if (
@@ -1236,6 +1246,8 @@ const updateAppointment = async (req, res) => {
 
         if (req.auth.role === "doctor") {
             updateQuery = updateQuery.eq("doctor_id", currentDoctorId);
+        } else if (req.auth.role === "patient") {
+            updateQuery = updateQuery.eq("patient_id", req.auth.patientId);
         }
 
         const { data: updatedAppointment, error: updateError } =

@@ -87,3 +87,33 @@
     .cp-skeleton-line::after,
     .cp-chart-skeleton::after { animation: none; }
 }
+.cp-header-hms {
+    display: inline-block;
+    margin-left: 8px;
+    padding-left: 8px;
+    border-left: 1px solid #d5e2ea;
+    color: #526775;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+@media (max-width: 720px) {
+    .cp-header-hms { display: none; }
+}
+@media print {
+    .sidebar, .dashboard-header, .cp-dashboard-toolbar, .welcome-banner, .no-print, .sidebar-backdrop, #toastContainer {
+        display: none !important;
+    }
+    .dashboard-layout, .main-content, .dashboard-content {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background: #fff !important;
+    }
+    .dashboard-panel {
+        box-shadow: none !important;
+        border: 1px solid #dce5ec !important;
+        break-inside: avoid;
+    }
+}

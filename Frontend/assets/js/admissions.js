@@ -64,7 +64,10 @@
                 CP.formatDate(record.admission_date), record.reason || "—", record.status || "—"]
                 .forEach((value) => { row.insertCell().textContent = String(value ?? "—"); });
             const actions = row.insertCell();
-            [["Details", "view"], ...(role === "doctor" ? [["Edit reason", "edit"]] : [["Edit", "edit"]])].forEach(([label, action]) => {
+            const actionList = role === "patient"
+                ? [["Details", "view"]]
+                : [["Details", "view"], ...(role === "doctor" ? [["Edit reason", "edit"]] : [["Edit", "edit"]])];
+            actionList.forEach(([label, action]) => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "btn btn-outline";
@@ -244,8 +247,9 @@
         if (!role) return;
         const canCreate = ["administrator", "admin", "receptionist", "doctor"].includes(role);
         $("addAdmissionButton").hidden = !canCreate;
+        if (!canCreate && $("admissionFormPanel")) $("admissionFormPanel").hidden = true;
         $("admissionStatusGroup").hidden = role === "doctor";
-        await loadOptions();
+        if (canCreate) await loadOptions();
         await loadAdmissions();
     };
 })();

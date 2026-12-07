@@ -275,11 +275,17 @@
                 }
             );
 
-            const successMessage = result.message || (result.pendingApproval
+            const generatedId = result.entityId
+                || result.user?.entity_id
+                || (result.user?.patient_id != null ? `PAT-${result.user.patient_id}` : (result.user?.user_id != null ? `STF-${result.user.user_id}` : ""));
+            const baseMessage = result.message || (result.pendingApproval
                 ? "Your registration request has been submitted successfully. Your account is awaiting administrator approval. You will be able to log in once your registration is approved."
                 : result.emailConfirmationRequired
                     ? "Registration successful. Check your email to verify your account."
                     : "Registration successful.");
+            const successMessage = generatedId
+                ? `${baseMessage} Your CurePulse ID is ${generatedId}.`
+                : baseMessage;
             showMessage(
                 successMessage,
                 "success"
@@ -294,7 +300,7 @@
             // the login page so they can sign in (after approval/verification).
             setTimeout(() => {
                 window.location.href = "../login.html";
-            }, result.pendingApproval ? 2500 : 1500);
+            }, result.pendingApproval || generatedId ? 3000 : 1500);
 
         } catch (error) {
             const fieldMap = {

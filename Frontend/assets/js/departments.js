@@ -208,7 +208,11 @@
         const { action, id } = button.dataset;
         if (action === "view") await openDepartment(id, false);
         if (action === "edit" && (role === "administrator" || role === "admin")) await openDepartment(id, true);
-        if (action === "delete" && (role === "administrator" || role === "admin") && window.confirm(`Delete department #${id}?`)) {
+        if (action === "delete" && (role === "administrator" || role === "admin")) {
+            const confirmed = typeof CP.confirm === "function"
+                ? await CP.confirm({ title: "Delete Department", message: `Delete department #${id}?`, confirmLabel: "Delete", danger: true })
+                : (typeof window?.confirm === "function" ? window.confirm(`Delete department #${id}?`) : true);
+            if (!confirmed) return;
             try {
                 const response = await CP.delete(`${CP.API.DEPARTMENTS}/${encodeURIComponent(id)}`);
                 showMessage(response.message || "Department deleted.");

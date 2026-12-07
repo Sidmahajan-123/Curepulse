@@ -66,25 +66,26 @@ npm test --prefix backend
 ## Production Deployment Instructions
 
 ### 1. Supabase Configuration
-- Review and verify migrations in `supabase/migrations/` (apply `202612020001`, `202612030001`, `202612040001`, `202612050001`, `202612060001`, `202612070001`, `202612080001` in that order via the Supabase SQL Editor; each file has a `SET LOCAL curepulse.allow_*` guard that must be uncommented deliberately, so `supabase db push` will intentionally refuse them).
-- Configure **Supabase Auth → URL Configuration** (`Site URL` and `Redirect URLs`) to your HTTPS production domain and `https://<your-domain>/pages/reset-password.html`.
+- Review and verify migrations in `supabase/migrations/` (apply `202612020001`, `202612030001`, `202612040001`, `202612050001`, `202612060001`, `202612070001`, `202612080001`, and `202612090001` in that order via the Supabase SQL Editor; each file has a `SET LOCAL curepulse.allow_*` guard that must be uncommented deliberately, so `supabase db push` will intentionally refuse them).
+- Configure **Supabase Auth → URL Configuration** (`Site URL`: `https://hms.curepulse.org` and `Redirect URLs`: `https://hms.curepulse.org/pages/reset-password.html`).
 - Configure a **custom SMTP provider** in Supabase Auth to avoid built-in email rate limits (`429 over_email_send_rate_limit`) during user signups and password resets.
 
-### 2. Backend Hosting (Node.js Service)
+### 2. Backend Hosting (Node.js Service / Render)
+- Blueprint configuration is provided in `render.yaml` (`backend/Dockerfile`).
 - Working directory: `backend/`
 - Install & start command: `npm install && npm start` (runs `node src/server.js`)
 - Set secret environment variables in the host secret manager:
   - `NODE_ENV=production` *(disables loopback CORS origins automatically)*
   - `PORT` (e.g., `5000` or platform-injected port)
   - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-  - `FRONTEND_URL=https://<your-frontend-domain>` *(comma-separated if multiple)*
-  - `PASSWORD_RESET_REDIRECT_URL=https://<your-frontend-domain>/pages/reset-password.html`
+  - `FRONTEND_URL=https://hms.curepulse.org` *(comma-separated if multiple)*
+  - `PASSWORD_RESET_REDIRECT_URL=https://hms.curepulse.org/pages/reset-password.html`
 - Terminate TLS/HTTPS at your reverse proxy or load balancer forwarding `X-Forwarded-*` headers (`trust proxy = 1` is preconfigured).
 - Health probe endpoint: `GET /api/health`
 
-### 3. Frontend Hosting (Static Assets)
-- Deploy `Frontend/` over HTTPS to your static host or CDN (or serve behind the same domain as `/api`).
-- If hosted on a separate origin from the backend, either set `<meta name="curepulse-api-base" content="https://<your-api-domain>/api">` on HTML pages or set `window.CUREPULSE_API_BASE_URL` before `app.js` / `auth.js` load; if reverse-proxied under the same origin (`/api`), `app.js` resolves `${window.location.origin}/api` automatically.
+### 3. Frontend Hosting (Netlify Static Hosting)
+- `netlify.toml` publishes `Frontend/` with production security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, and `Content-Security-Policy`).
+- `Frontend/assets/js/config.js` configures `PRODUCTION_API_BASE_URL` for split-origin hosting (`https://curepulsehms.onrender.com`); update it if your backend API domain changes, or leave empty when reverse-proxied under `/api` on `https://hms.curepulse.org`.
 
 
 ### 4. Container / one-click hosting (added)

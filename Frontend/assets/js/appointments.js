@@ -14,6 +14,13 @@
     let submitting = false;
     let editingId = null;
     let bookingDoctorId = null;
+    let portalRescheduling = false;
+
+    const confirmAction = async (options) => {
+        if (typeof CP.confirm === "function") return CP.confirm(options);
+        const msg = typeof options === "string" ? options : (options?.message || "Continue?");
+        return typeof window?.confirm === "function" ? Boolean(window.confirm(msg)) : true;
+    };
 
     const statusLabel = (status) => String(status || "").replaceAll("_", " ");
     const statusClass = (status) => ({
@@ -74,8 +81,16 @@
                 actions.appendChild(button);
             };
             addButton("Details", "view");
-            if (["administrator", "admin", "receptionist"].includes(role)) addButton("Edit", "edit");
+            if (["administrator", "admin", "receptionist"].includes(role)) {
+                addButton("Edit", "edit");
+                if (appointment.status === "scheduled") {
+                    addButton("Confirm", "confirm", "btn btn-primary");
+                } else if (appointment.status === "confirmed") {
+                    addButton("Complete", "complete", "btn btn-outline");
+                }
+            }
             if (role === "patient" && !["completed", "cancelled", "no_show"].includes(appointment.status)) {
+                addButton("Reschedule", "reschedule", "btn btn-outline");
                 addButton("Cancel", "cancel", "btn btn-outline btn-danger");
             }
             if (role === "doctor") {
@@ -135,11 +150,51 @@
         select.appendChild(option);
     };
 
+    const loadPortalSlots = async () => {
+        const host = $("portalSlotPicker");
+        if (!host) return;
+        const doctorId = bookingDoctorId || $("appointmentDoctorId")?.value;
+        const dateValue = $("appointmentDateInput")?.value;
+        if (!doctorId || !dateValue) {
+            host.textContent = "Select a doctor and date to preview live available slots.";
+            return;
+        }
+        host.textContent = "Loading available slots…";
+        try {
+            const baseEndpoint = CP.API.PUBLIC_APPOINTMENT_SLOTS || "/appointments/public/slots";
+            const res = await CP.get(`${baseEndpoint}?doctor_id=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(dateValue)}&only_available=true`);
+            const available = Array.isArray(res?.availableSlots)
+                ? res.availableSlots
+                : (Array.isArray(res?.slots) ? res.slots.filter((s) => s.status === "Available") : []);
+            host.replaceChildren();
+            if (res?.isDayAvailable === false || !available.length) {
+                host.textContent = "No open slots remain for this doctor on the chosen date.";
+                return;
+            }
+            const currentTime = String($("appointmentTimeInput")?.value || "").slice(0, 5);
+            available.forEach((slot) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `btn btn-outline${slot.time === currentTime ? " btn-primary" : ""}`;
+                btn.style.cssText = "padding:6px 10px;font-size:12px;";
+                btn.textContent = slot.label || slot.time;
+                btn.addEventListener("click", () => {
+                    if ($("appointmentTimeInput")) $("appointmentTimeInput").value = slot.time;
+                    host.querySelectorAll("button").forEach((b) => { b.className = "btn btn-outline"; });
+                    btn.className = "btn btn-primary";
+                });
+                host.appendChild(btn);
+            });
+        } catch {
+            host.textContent = "Could not fetch slot list; enter time manually.";
+        }
+    };
+
     const loadBookingOptions = async (verifiedUser) => {
         if (!bookingForm) return;
         const canBook = ["administrator", "admin", "receptionist", "doctor"].includes(role);
         $("appointmentManagementPanel").hidden = !canBook;
-        $("patientBookingLink").hidden = role !== "patient";
+        if ($("patientBookingLink")) $("patientBookingLink").hidden = role !== "patient";
         if (!canBook) return;
 
         const [patientsResult, doctorsResult, departmentsResult] = await Promise.allSettled([
@@ -192,6 +247,7 @@
     const resetBookingForm = () => {
         if (!bookingForm) return;
         editingId = null;
+        portalRescheduling = false;
         bookingForm.reset();
         $("appointmentFormTitle").textContent = "Book Appointment";
         $("appointmentSubmitButton").textContent = "Book Appointment";
@@ -199,7 +255,13 @@
         $("cancelAppointmentEdit").hidden = true;
         if (role === "doctor" && bookingDoctorId) {
             $("appointmentDoctorId").value = String(bookingDoctorId);
+            $("appointmentDoctorId").disabled = true;
+        } else if ($("appointmentDoctorId")) {
+            $("appointmentDoctorId").disabled = false;
         }
+        if ($("appointmentDepartmentId")) $("appointmentDepartmentId").disabled = false;
+        if ($("portalSlotPicker")) $("portalSlotPicker").textContent = "Select a doctor and date to preview live available slots.";
+        if (role === "patient" && $("appointmentManagementPanel")) $("appointmentManagementPanel").hidden = true;
         showFormMessage("");
     };
 
@@ -210,19 +272,44 @@
             if (!appointment) throw new Error("Appointment details were unavailable.");
             if (edit && bookingForm) {
                 editingId = appointment.appointment_id;
-                $("appointmentPatientId").value = String(appointment.patient_id);
-                $("appointmentDoctorId").disabled = false;
-                $("appointmentDoctorId").value = String(appointment.doctor_id);
-                $("appointmentDepartmentId").value = appointment.department_id == null ? "" : String(appointment.department_id);
+                portalRescheduling = role === "patient";
+                if (portalRescheduling) {
+                    if ($("appointmentPatientGroup")) $("appointmentPatientGroup").hidden = true;
+                    if ($("appointmentPatientId")) {
+                        $("appointmentPatientId").required = false;
+                        $("appointmentPatientId").disabled = true;
+                    }
+                    const docSelect = $("appointmentDoctorId");
+                    if (docSelect) {
+                        docSelect.replaceChildren();
+                        addOption(docSelect, appointment.doctor_id, appointment.doctor?.full_name || `Doctor #${appointment.doctor_id}`);
+                        docSelect.value = String(appointment.doctor_id);
+                    }
+                    const deptSelect = $("appointmentDepartmentId");
+                    if (deptSelect) {
+                        deptSelect.replaceChildren();
+                        addOption(deptSelect, appointment.department_id ?? "", appointment.department?.department_name || "Assigned department");
+                        deptSelect.value = appointment.department_id == null ? "" : String(appointment.department_id);
+                    }
+                } else {
+                    if ($("appointmentPatientId")) $("appointmentPatientId").value = String(appointment.patient_id);
+                    $("appointmentDoctorId").value = String(appointment.doctor_id);
+                    $("appointmentDepartmentId").value = appointment.department_id == null ? "" : String(appointment.department_id);
+                }
+                $("appointmentDoctorId").disabled = portalRescheduling;
+                $("appointmentDepartmentId").disabled = portalRescheduling;
                 $("appointmentDateInput").value = appointment.appointment_date || "";
                 $("appointmentTimeInput").value = String(appointment.appointment_time || "").slice(0, 5);
                 $("appointmentReasonInput").value = appointment.reason || "";
-                $("appointmentFormTitle").textContent = `Update Appointment #${id}`;
-                $("appointmentSubmitButton").textContent = "Save Changes";
-                $("appointmentEditStatusGroup").hidden = false;
-                $("appointmentStatusInput").value = appointment.status;
+                $("appointmentFormTitle").textContent = portalRescheduling
+                    ? `Reschedule Appointment #${id}`
+                    : `Update Appointment #${id}`;
+                $("appointmentSubmitButton").textContent = portalRescheduling ? "Confirm Reschedule" : "Save Changes";
+                $("appointmentEditStatusGroup").hidden = portalRescheduling;
+                if (!portalRescheduling) $("appointmentStatusInput").value = appointment.status;
                 $("cancelAppointmentEdit").hidden = false;
                 $("appointmentManagementPanel").hidden = false;
+                void loadPortalSlots();
                 $("appointmentManagementPanel").scrollIntoView?.({ behavior: "smooth" });
                 return;
             }
@@ -248,8 +335,8 @@
 
     const saveAppointment = async (event) => {
         event.preventDefault();
-        if (submitting || !["administrator", "admin", "receptionist", "doctor"].includes(role)) return;
-        const patientId = $("appointmentPatientId").value;
+        if (submitting || !["administrator", "admin", "receptionist", "doctor", "patient"].includes(role)) return;
+        const patientId = role === "patient" ? "self" : $("appointmentPatientId").value;
         const doctorId = bookingDoctorId || $("appointmentDoctorId").value;
         const date = $("appointmentDateInput").value;
         const time = $("appointmentTimeInput").value;
@@ -257,14 +344,31 @@
             showFormMessage("Select a patient, doctor, current or future date, and appointment time.", true);
             return;
         }
-        const payload = {
-            patient_id: Number(patientId), doctor_id: Number(doctorId),
-            department_id: $("appointmentDepartmentId").value ? Number($("appointmentDepartmentId").value) : null,
-            appointment_date: date, appointment_time: time,
-            reason: $("appointmentReasonInput").value.trim() || null
-        };
-        if (editingId && $("appointmentStatusInput")) payload.status = $("appointmentStatusInput").value;
-        if (editingId && payload.status === "cancelled" && !window.confirm("Cancel this appointment?")) return;
+        let payload;
+        if (role === "patient" && editingId) {
+            payload = {
+                appointment_date: date,
+                appointment_time: time,
+                reason: $("appointmentReasonInput").value.trim() || null
+            };
+        } else if (role === "patient") {
+            payload = {
+                doctor_id: Number(doctorId),
+                department_id: $("appointmentDepartmentId").value ? Number($("appointmentDepartmentId").value) : null,
+                appointment_date: date,
+                appointment_time: time,
+                reason: $("appointmentReasonInput").value.trim() || null
+            };
+        } else {
+            payload = {
+                patient_id: Number(patientId), doctor_id: Number(doctorId),
+                department_id: $("appointmentDepartmentId").value ? Number($("appointmentDepartmentId").value) : null,
+                appointment_date: date, appointment_time: time,
+                reason: $("appointmentReasonInput").value.trim() || null
+            };
+            if (editingId && $("appointmentStatusInput")) payload.status = $("appointmentStatusInput").value;
+        }
+        if (editingId && payload.status === "cancelled" && !await confirmAction({ title: "Cancel Appointment", message: "Cancel this appointment?", confirmLabel: "Cancel Appointment", danger: true })) return;
         const button = $("appointmentSubmitButton");
         try {
             submitting = true;
@@ -273,6 +377,7 @@
                 ? await CP.put(`${CP.API.APPOINTMENTS}/${encodeURIComponent(editingId)}`, payload)
                 : await CP.post(CP.API.APPOINTMENTS, payload);
             showFormMessage(result.message || "Appointment saved.");
+            CP.showMessage?.(result.message || "Appointment saved.", "success");
             resetBookingForm();
             await loadAppointments();
         } catch (error) {
@@ -298,13 +403,16 @@
         const { action, id } = button.dataset;
         if (action === "view") return openDetails(id);
         if (action === "edit" && ["administrator", "admin", "receptionist"].includes(role)) return openDetails(id, true);
+        if (action === "confirm" && ["administrator", "admin", "receptionist"].includes(role)) return updateStatus(id, "confirmed");
+        if (action === "complete" && ["administrator", "admin", "receptionist"].includes(role)) return updateStatus(id, "completed");
+        if (action === "reschedule" && role === "patient") return openDetails(id, true);
         if (action === "status" && role === "doctor") {
             const select = [...appointmentsTable.querySelectorAll("select[data-status-for]")]
                 .find((item) => item.dataset.statusFor === id);
             return select && updateStatus(id, select.value);
         }
         if (action === "cancel" && role === "patient") {
-            if (!window.confirm("Cancel this appointment?")) return;
+            if (!await confirmAction({ title: "Cancel Appointment", message: "Cancel this appointment?", confirmLabel: "Cancel Appointment", danger: true })) return;
             try {
                 const result = await CP.put(`${CP.API.APPOINTMENTS}/${encodeURIComponent(id)}`, { status: "cancelled" });
                 CP.showMessage(result.message || "Appointment cancelled.");
@@ -312,7 +420,7 @@
             } catch (error) { CP.handleError(error); }
         }
         if (action === "delete" && ["administrator", "admin", "receptionist", "doctor"].includes(role)) {
-            if (!window.confirm(`Delete appointment #${id}? This cannot be undone.`)) return;
+            if (!await confirmAction({ title: "Delete Appointment", message: `Delete appointment #${id}? This cannot be undone.`, confirmLabel: "Delete", danger: true })) return;
             try {
                 const result = await CP.delete(`${CP.API.APPOINTMENTS}/${encodeURIComponent(id)}`);
                 CP.showMessage(result.message || "Appointment deleted.");
@@ -322,6 +430,8 @@
     };
 
     bookingForm?.addEventListener("submit", saveAppointment);
+    $("appointmentDoctorId")?.addEventListener("change", () => { void loadPortalSlots(); });
+    $("appointmentDateInput")?.addEventListener("change", () => { void loadPortalSlots(); });
     appointmentsTable?.addEventListener("click", handleAppointmentAction);
     $("appointmentSearch")?.addEventListener("input", applyFilter);
     $("appointmentStatusFilter")?.addEventListener("change", applyFilter);

@@ -41,6 +41,15 @@
 </section>
 <section class="dashboard-panel">
 <div class="section-heading"><h3>Billing Records</h3><button type="button" class="btn btn-outline" id="refreshBills">Refresh</button></div>
+<div class="staff-filters">
+<input type="search" id="billingSearch" placeholder="Search by Invoice ID or Patient...">
+<select id="paymentStatusFilter" aria-label="Filter by payment status">
+<option value="">All Statuses</option>
+<option value="unpaid">Unpaid</option>
+<option value="partial">Partial</option>
+<option value="paid">Paid</option>
+</select>
+</div>
 <div class="table-container">
 <table>
 <thead><tr><th>Invoice ID</th><th>Patient ID</th><th>Invoice Date</th><th>Total Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
@@ -48,16 +57,49 @@
 </table>
 </div>
 </section>
+<section class="dashboard-panel" id="paymentModalPanel" hidden>
+<div class="section-heading"><h3 id="paymentPanelTitle">Record Payment</h3><button type="button" class="btn btn-outline" id="closePaymentPanel">Close</button></div>
+<form id="recordPaymentForm" class="form-grid" novalidate>
+<input type="hidden" id="payInvoiceId">
+<div class="form-group"><label for="payAmount">Payment Amount (₹)</label><input id="payAmount" type="number" min="0.01" step="0.01" required></div>
+<div class="form-group"><label for="payMethod">Payment Method</label><select id="payMethod" required><option value="cash">Cash</option><option value="card">Card</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="insurance">Insurance</option><option value="other">Other</option></select></div>
+<div class="form-group" style="grid-column:1/-1"><label for="payReference">Transaction Reference (Optional)</label><input id="payReference" type="text" maxlength="150" placeholder="UPI ref, receipt number, or card auth code"></div>
+<p id="paymentBalanceHint" class="text-muted" style="grid-column:1/-1"></p>
+<div class="form-actions" style="grid-column:1/-1"><button type="submit" class="btn btn-primary" id="submitPaymentBtn">Confirm Payment</button></div>
+</form>
+</section>
+<section class="dashboard-panel" id="adjustInvoicePanel" data-roles="administrator,billing_staff" hidden>
+<div class="section-heading"><h3 id="adjustPanelTitle">Adjust Invoice</h3><button type="button" class="btn btn-outline" id="closeAdjustPanel">Close</button></div>
+<form id="adjustInvoiceForm" class="form-grid" novalidate>
+<input type="hidden" id="adjustInvoiceId">
+<div class="form-group"><label for="adjustDiscountInput">Discount (₹)</label><input id="adjustDiscountInput" type="number" min="0" step="0.01" required></div>
+<div class="form-group"><label for="adjustTaxInput">Tax (₹)</label><input id="adjustTaxInput" type="number" min="0" step="0.01" required></div>
+<div class="form-group" style="grid-column:1/-1"><label for="adjustReasonInput">Adjustment Reason</label><input id="adjustReasonInput" type="text" maxlength="500" placeholder="Authorized billing adjustment or concession note"></div>
+<div class="form-actions" style="grid-column:1/-1"><button type="submit" class="btn btn-primary" id="submitAdjustBtn">Save Adjustment</button></div>
+</form>
+</section>
+<section class="dashboard-panel" id="invoicePrintPanel" hidden>
+<div class="section-heading">
+<h3 id="invoicePrintHeading">Invoice Summary</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+<button type="button" class="btn btn-primary" id="printInvoiceBtn">Print / Save PDF</button>
+<button type="button" class="btn btn-outline" id="closeInvoicePrintBtn">Close</button>
+</div>
+</div>
+<div id="invoicePrintBody"></div>
+</section>
 <section class="dashboard-panel" data-roles="administrator,billing_staff">
 <h3>Create New Bill</h3>
 <form id="createBillForm">
 <div class="form-grid">
 <div class="form-group"><label for="billPatientId">Patient ID</label><input id="billPatientId" name="patient_id" required placeholder="Enter patient ID"></div>
-<div class="form-group"><label for="consultationCharge">Consultation Charge</label><input id="consultationCharge" type="number" min="0" value="0"></div>
-<div class="form-group"><label for="laboratoryCharge">Laboratory Charge</label><input id="laboratoryCharge" type="number" min="0" value="0"></div>
-<div class="form-group"><label for="medicineCharge">Medicine Charge</label><input id="medicineCharge" type="number" min="0" value="0"></div>
-<div class="form-group"><label for="otherCharge">Other Charges</label><input id="otherCharge" type="number" min="0" value="0"></div>
-<div class="form-group"><label for="discountAmount">Discount</label><input id="discountAmount" type="number" min="0" value="0"></div>
+<div class="form-group"><label for="consultationCharge">Consultation Charge</label><input id="consultationCharge" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="laboratoryCharge">Laboratory Charge</label><input id="laboratoryCharge" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="medicineCharge">Medicine Charge</label><input id="medicineCharge" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="admissionCharge">Admission Charge</label><input id="admissionCharge" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="otherCharge">Other Charges</label><input id="otherCharge" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="discountAmount">Discount</label><input id="discountAmount" type="number" min="0" step="0.01" value="0"></div>
+<div class="form-group"><label for="taxAmount">Tax</label><input id="taxAmount" type="number" min="0" step="0.01" value="0"></div>
 </div>
 <div class="card" style="margin-bottom:18px;background:#f4f9fc;box-shadow:none">
 <p>Subtotal: <strong id="billSubtotal">0.00</strong></p>
@@ -71,7 +113,7 @@
 </section>
 <section class="dashboard-panel">
 <h3>Recent Transactions</h3>
-<div class="table-container"><table><thead><tr><th>Transaction</th><th>Bill</th><th>Amount</th><th>Payment Date</th><th>Method</th></tr></thead><tbody id="recentTransactionsTable"><tr><td colspan="5">Transaction records will appear here.</td></tr></tbody></table></div>
+<div class="table-container"><table><thead><tr><th>Transaction</th><th>Bill</th><th>Amount</th><th>Payment Date</th><th>Method / Status</th><th>Action</th></tr></thead><tbody id="recentTransactionsTable"><tr><td colspan="6">Transaction records will appear here.</td></tr></tbody></table></div>
 </section>
 </div>
 </main>
