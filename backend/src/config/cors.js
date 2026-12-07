@@ -19,12 +19,36 @@ const createCorsOptions = (environment = process.env) => {
         ? []
         : [...developmentOrigins];
 
-    const configuredFrontendOrigins = String(environment.FRONTEND_URL || "")
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter(Boolean);
+    
+const configuredFrontendOrigins = String(environment.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .map((origin) => {
+        try {
+            const parsed = new URL(origin);
 
-    allowedOrigins.push(...configuredFrontendOrigins);
+            if (!["http:", "https:"].includes(parsed.protocol)) {
+                throw new Error("Invalid frontend origin protocol");
+            }
+
+            if (parsed.pathname !== "/" || parsed.search || parsed.hash) {
+                throw new Error("FRONTEND_URL must contain only an origin");
+            }
+
+            return parsed.origin;
+        } catch (error) {
+            throw new Error(
+                `Invalid FRONTEND_URL entry: ${origin}. ${error.message}`
+            );
+        }
+    });
+
+allowedOrigins.push(...configuredFrontendOrigins);
+
+console.log("CORS environment:", isProduction ? "production" : "development");
+console.log("CORS allowed origins:", allowedOrigins);
+
 
     return {
         origin: (origin, callback) => {
