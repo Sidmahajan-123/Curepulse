@@ -6,6 +6,7 @@ const {
     resolveDoctorUserId
 } = require("./notificationController");
 const ALLOWED_ROLES = new Set(["administrator", "receptionist", "doctor"]);
+const READ_ADMISSION_ROLES = new Set(["administrator", "receptionist", "doctor", "patient"]);
 const DOCTOR_ASSIGNMENT_APPOINTMENT_STATUSES = Object.freeze([
     "scheduled",
     "confirmed",
@@ -18,7 +19,7 @@ const SUPPORTED_ADMISSION_STATUSES = new Set(["admitted", "discharged"]);
 const isValidId = (id) => /^[1-9]\d*$/.test(String(id)) &&
     Number.isSafeInteger(Number(id));
 
-const requireAdmissionRole = (req, res) => {
+const requireAdmissionRole = (req, res, allowedRoles = ALLOWED_ROLES) => {
     if (!req.auth?.profile) {
         res.status(401).json({
             success: false,
@@ -28,7 +29,7 @@ const requireAdmissionRole = (req, res) => {
     }
 
     const role = normalizeRole(req.auth.role);
-    if (!ALLOWED_ROLES.has(role)) {
+    if (!allowedRoles.has(role)) {
         res.status(403).json({
             success: false,
             message: "You do not have permission to manage admissions."
@@ -304,13 +305,24 @@ const createAdmission = async (req, res) => {
 // API 28 - Get All Admissions
 const getAdmissions = async (req, res) => {
     try {
-        const role = requireAdmissionRole(req, res);
+        const role = requireAdmissionRole(req, res, READ_ADMISSION_ROLES);
         if (!role) return;
 
         let doctorId = null;
         if (role === "doctor") {
             doctorId = await getDoctorIdOrReject(req, res);
             if (doctorId === null) return;
+        }
+
+        let patientId = null;
+        if (role === "patient") {
+            patientId = req.auth?.patientId ?? null;
+            if (patientId === null) {
+                return res.status(403).json({
+                    success: false,
+                    message: "A linked patient profile is required."
+                });
+            }
         }
 
         let query = req.supabase
@@ -320,6 +332,8 @@ const getAdmissions = async (req, res) => {
 
         if (doctorId !== null) {
             query = query.eq("doctor_id", doctorId);
+        } else if (patientId !== null) {
+            query = query.eq("patient_id", patientId);
         }
 
         const { data, error } = await query;
@@ -361,7 +375,7 @@ const getAdmissions = async (req, res) => {
 // API 29 - Get Admission by ID
 const getAdmissionById = async (req, res) => {
     try {
-        const role = requireAdmissionRole(req, res);
+        const role = requireAdmissionRole(req, res, READ_ADMISSION_ROLES);
         if (!role) return;
 
         const { id } = req.params;
@@ -378,6 +392,17 @@ const getAdmissionById = async (req, res) => {
             if (doctorId === null) return;
         }
 
+        let patientId = null;
+        if (role === "patient") {
+            patientId = req.auth?.patientId ?? null;
+            if (patientId === null) {
+                return res.status(403).json({
+                    success: false,
+                    message: "A linked patient profile is required."
+                });
+            }
+        }
+
         let query = req.supabase
             .from("admissions")
             .select("*")
@@ -385,6 +410,8 @@ const getAdmissionById = async (req, res) => {
 
         if (doctorId !== null) {
             query = query.eq("doctor_id", doctorId);
+        } else if (patientId !== null) {
+            query = query.eq("patient_id", patientId);
         }
 
         const { data, error } = await query.maybeSingle();

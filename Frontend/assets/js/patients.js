@@ -233,7 +233,11 @@
         const { action, id } = button.dataset;
         if (action === "view") await openPatient(id, false);
         if (action === "edit") await openPatient(id, true);
-        if (action === "delete" && (role === "administrator" || role === "admin") && window.confirm(`Delete patient profile #${id}? This cannot be undone.`)) {
+        if (action === "delete" && (role === "administrator" || role === "admin")) {
+            const confirmed = typeof CP.confirm === "function"
+                ? await CP.confirm({ title: "Delete Patient Profile", message: `Delete patient profile #${id}? This cannot be undone.`, confirmLabel: "Delete", danger: true })
+                : (typeof window?.confirm === "function" ? window.confirm(`Delete patient profile #${id}? This cannot be undone.`) : true);
+            if (!confirmed) return;
             try {
                 const response = await CP.delete(`${CP.API.PATIENTS}/${encodeURIComponent(id)}`);
                 showDirectoryMessage(response.message || "Patient profile deleted.");

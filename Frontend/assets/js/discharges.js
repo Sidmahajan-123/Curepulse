@@ -50,7 +50,9 @@
                 actions.appendChild(button);
             };
             addButton("Details", "view");
-            addButton("Edit", "edit");
+            if (["administrator", "admin", "receptionist", "doctor"].includes(role)) {
+                addButton("Edit", "edit");
+            }
             if (role === "administrator" || role === "admin") addButton("Delete", "delete", true);
         });
     };
@@ -168,8 +170,17 @@
         if (!button) return;
         const { action, id } = button.dataset;
         if (action === "view") return openDischarge(id);
-        if (action === "edit") return openDischarge(id, true);
-        if (action === "delete" && (role === "administrator" || role === "admin") && window.confirm(`Delete discharge record #${id}? This cannot be undone.`)) {
+        if (action === "edit" && ["administrator", "admin", "receptionist", "doctor"].includes(role)) return openDischarge(id, true);
+        if (action === "delete" && (role === "administrator" || role === "admin")) {
+            const confirmed = typeof CP.confirm === "function"
+                ? await CP.confirm({
+                    title: "Delete Discharge Record",
+                    message: `Delete discharge record #${id}? This cannot be undone.`,
+                    confirmLabel: "Delete",
+                    danger: true
+                })
+                : (typeof window?.confirm === "function" ? window.confirm(`Delete discharge record #${id}? This cannot be undone.`) : true);
+            if (!confirmed) return;
             try {
                 const result = await CP.delete(`${CP.API.DISCHARGES}/${encodeURIComponent(id)}`);
                 showMessage(result.message || "Discharge record deleted.");
@@ -191,11 +202,18 @@
 
     CP.loadManagementPage = async (verifiedUser) => {
         role = CP.normalizeRole(verifiedUser?.role);
-        if (!["administrator", "admin", "receptionist"].includes(role)) {
+        if (!["administrator", "admin", "receptionist", "doctor", "patient"].includes(role)) {
             render([]);
-            showMessage("Discharge management workspace is restricted to administrators and receptionists.", true);
+            showMessage("Discharge workspace is restricted to authorized hospital users.", true);
             return;
         }
-        await Promise.all([loadAdmissionOptions(), loadDischarges()]);
+        const canWrite = ["administrator", "admin", "receptionist", "doctor"].includes(role);
+        if ($("addDischargeButton")) $("addDischargeButton").hidden = !canWrite;
+        if (!canWrite && $("dischargeFormPanel")) $("dischargeFormPanel").hidden = true;
+        if (canWrite) {
+            await Promise.all([loadAdmissionOptions(), loadDischarges()]);
+        } else {
+            await loadDischarges();
+        }
     };
 })();

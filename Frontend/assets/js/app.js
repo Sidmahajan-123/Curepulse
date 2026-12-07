@@ -654,6 +654,113 @@
         }, 3500);
     };
 
+    CP.confirm = function (options) {
+        const opts = typeof options === "string" ? { message: options } : (options || {});
+        const title = opts.title || "Confirm Action";
+        const message = opts.message || "Are you sure you want to continue?";
+        const confirmLabel = opts.confirmLabel || "Confirm";
+        const cancelLabel = opts.cancelLabel || "Cancel";
+        const danger = Boolean(opts.danger);
+
+        const canRenderModal =
+            typeof document !== "undefined" &&
+            typeof document.createElement === "function" &&
+            document.body &&
+            typeof document.body.appendChild === "function" &&
+            typeof Promise !== "undefined" &&
+            typeof document.getElementById === "function";
+
+        if (!canRenderModal || (typeof window !== "undefined" && typeof window.confirm === "function" && window.__CUREPULSE_TEST_MODE__)) {
+            return Promise.resolve(
+                typeof window?.confirm === "function" ? Boolean(window.confirm(message)) : true
+            );
+        }
+
+        // If running inside a lightweight test DOM where overlay elements have no addEventListener/style, fall back cleanly.
+        const probe = document.createElement("div");
+        if (!probe || typeof probe.addEventListener !== "function" || !probe.style) {
+            return Promise.resolve(
+                typeof window?.confirm === "function" ? Boolean(window.confirm(message)) : true
+            );
+        }
+
+        return new Promise((resolve) => {
+            document.getElementById("cp-confirm-backdrop")?.remove?.();
+
+            const backdrop = document.createElement("div");
+            backdrop.id = "cp-confirm-backdrop";
+            backdrop.setAttribute("role", "dialog");
+            backdrop.setAttribute("aria-modal", "true");
+            backdrop.setAttribute("aria-labelledby", "cpConfirmTitle");
+            Object.assign(backdrop.style, {
+                position: "fixed",
+                inset: "0",
+                zIndex: "100000",
+                background: "rgba(15, 23, 42, 0.56)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "20px"
+            });
+
+            const dialog = document.createElement("div");
+            Object.assign(dialog.style, {
+                width: "100%",
+                maxWidth: "420px",
+                background: "#ffffff",
+                color: "#0f2744",
+                borderRadius: "14px",
+                padding: "22px",
+                boxShadow: "0 20px 50px rgba(15, 23, 42, 0.25)",
+                fontFamily: "inherit"
+            });
+
+            const h3 = document.createElement("h3");
+            h3.id = "cpConfirmTitle";
+            h3.textContent = title;
+            Object.assign(h3.style, { margin: "0 0 8px", fontSize: "1.1rem" });
+
+            const p = document.createElement("p");
+            p.textContent = message;
+            Object.assign(p.style, { margin: "0 0 18px", color: "#475569", lineHeight: "1.55", fontSize: "0.95rem" });
+
+            const actions = document.createElement("div");
+            Object.assign(actions.style, { display: "flex", justifyContent: "flex-end", gap: "10px", flexWrap: "wrap" });
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "btn btn-outline";
+            cancelBtn.textContent = cancelLabel;
+
+            const confirmBtn = document.createElement("button");
+            confirmBtn.type = "button";
+            confirmBtn.className = danger ? "btn btn-outline btn-danger" : "btn btn-primary";
+            confirmBtn.textContent = confirmLabel;
+
+            const finish = (answer) => {
+                document.removeEventListener("keydown", onKeyDown);
+                backdrop.remove();
+                resolve(answer);
+            };
+            const onKeyDown = (event) => {
+                if (event.key === "Escape") finish(false);
+            };
+
+            cancelBtn.addEventListener("click", () => finish(false));
+            confirmBtn.addEventListener("click", () => finish(true));
+            backdrop.addEventListener("click", (event) => {
+                if (event.target === backdrop) finish(false);
+            });
+            document.addEventListener("keydown", onKeyDown);
+
+            actions.append(cancelBtn, confirmBtn);
+            dialog.append(h3, p, actions);
+            backdrop.appendChild(dialog);
+            document.body.appendChild(backdrop);
+            confirmBtn.focus?.();
+        });
+    };
+
     /* ------------------------------------------------------
        9. FORMATTING HELPERS
     ------------------------------------------------------ */

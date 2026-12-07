@@ -283,7 +283,7 @@ test("discharge creation uses an existing admission reference and ignores duplic
     assert.equal(creates[0].body.admission_id, 10);
 });
 
-test("receptionist may update discharges but has no delete control; doctor page is gated", async () => {
+test("receptionist and doctor may update discharges without delete control; non-clinical roles are gated", async () => {
     const receptionist = setup({ file: "discharges.js", role: "receptionist", responses: {
         "/admissions": { data: [] }, "/discharges": { data: [{ discharge_id: 6, admission_id: 10 }] }
     }});
@@ -292,9 +292,17 @@ test("receptionist may update discharges but has no delete control; doctor page 
     assert.equal(buttons.some((button) => button.dataset.action === "edit"), true);
     assert.equal(buttons.some((button) => button.dataset.action === "delete"), false);
 
-    const doctor = setup({ file: "discharges.js", role: "doctor" });
+    const doctor = setup({ file: "discharges.js", role: "doctor", responses: {
+        "/admissions": { data: [] }, "/discharges": { data: [{ discharge_id: 6, admission_id: 10 }] }
+    }});
     await doctor.load();
-    assert.equal(doctor.calls.length, 0);
+    const docButtons = doctor.get("dischargesTableBody").rows[0].cells[5].children;
+    assert.equal(docButtons.some((button) => button.dataset.action === "edit"), true);
+    assert.equal(docButtons.some((button) => button.dataset.action === "delete"), false);
+
+    const pharmacist = setup({ file: "discharges.js", role: "pharmacist" });
+    await pharmacist.load();
+    assert.equal(pharmacist.calls.length, 0);
 });
 
 test("discharge validation, empty state and API errors are surfaced", async () => {

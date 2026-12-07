@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: curepulse-hms-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: FRONTEND_URL
+        value: https://hms.curepulse.org
+      - key: PASSWORD_RESET_REDIRECT_URL
+        value: https://hms.curepulse.org/pages/reset-password.html
+      - key: ADMIN_REGISTRATION_KEY
+        sync: false
+      - key: CAPTCHA_SECRET
+        sync: false

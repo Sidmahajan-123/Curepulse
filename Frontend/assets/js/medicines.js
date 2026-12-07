@@ -246,7 +246,11 @@
             $("medicineFormPanel").hidden = false;
             return;
         }
-        if (button.dataset.action === "delete" && (role === "administrator" || role === "admin") && window.confirm(`Delete ${item.medicine_name}?`)) {
+        if (button.dataset.action === "delete" && (role === "administrator" || role === "admin")) {
+            const confirmed = typeof CP.confirm === "function"
+                ? await CP.confirm({ title: "Delete Medicine", message: `Delete ${item.medicine_name}?`, confirmLabel: "Delete", danger: true })
+                : (typeof window?.confirm === "function" ? window.confirm(`Delete ${item.medicine_name}?`) : true);
+            if (!confirmed) return;
             try {
                 await CP.delete(`${CP.API.MEDICINES}/${encodeURIComponent(item.medicine_id)}`);
                 message("Medicine deleted.");

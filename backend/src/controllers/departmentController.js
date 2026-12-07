@@ -12,6 +12,16 @@ const {
     mapPostgresErrorStatus
 } = require("../utils/validation");
 
+const invalidatePublicBookingCacheSafely = () => {
+    try {
+        require("./appointmentController").invalidatePublicBookingCache?.();
+    } catch (cacheError) {
+        if (cacheError?.code !== "MODULE_NOT_FOUND") {
+            console.warn("Public booking cache invalidation warning:", cacheError?.message || "unknown");
+        }
+    }
+};
+
 
 // ==========================================
 // API 17 - GET ALL DEPARTMENTS
@@ -198,7 +208,7 @@ const createDepartment = async (req, res) => {
                 .single();
 
         if (insertError) throw insertError;
-        try { require("./appointmentController").invalidatePublicBookingCache?.(); } catch {}
+        invalidatePublicBookingCacheSafely();
 
         return res.status(201).json({
             success: true,
@@ -348,7 +358,7 @@ const updateDepartment = async (req, res) => {
                 .single();
 
         if (updateError) throw updateError;
-        try { require("./appointmentController").invalidatePublicBookingCache?.(); } catch {}
+        invalidatePublicBookingCacheSafely();
 
         return res.status(200).json({
             success: true,
@@ -445,7 +455,7 @@ const deleteDepartment = async (req, res) => {
             }
             throw deleteError;
         }
-        try { require("./appointmentController").invalidatePublicBookingCache?.(); } catch {}
+        invalidatePublicBookingCacheSafely();
 
         return res.status(200).json({
             success: true,

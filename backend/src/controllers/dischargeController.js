@@ -14,6 +14,7 @@ const {
     resolveDoctorUserId
 } = require("./notificationController");
 const DISCHARGE_ROLES = new Set(["administrator", "receptionist", "doctor"]);
+const READ_DISCHARGE_ROLES = new Set(["administrator", "receptionist", "doctor", "patient"]);
 
 const isValidId = (id) => {
     return /^[1-9]\d*$/.test(String(id)) &&
@@ -376,14 +377,37 @@ const createDischarge = async (req, res) => {
 // API 32 - Get All Discharges
 const getAllDischarges = async (req, res) => {
     try {
-        const role = requireDischargeRole(req, res);
+        const role = requireDischargeRole(req, res, READ_DISCHARGE_ROLES);
         if (!role) return;
 
         let query = req.supabase
             .from("discharges")
             .select("*");
 
-        if (role === "doctor") {
+        if (role === "patient") {
+            const patientId = req.auth?.patientId ?? null;
+            if (patientId === null) {
+                return res.status(403).json({
+                    success: false,
+                    message: "A linked patient profile is required."
+                });
+            }
+            const { data: patientAdmissions, error: admErr } = await req.supabase
+                .from("admissions")
+                .select("admission_id")
+                .eq("patient_id", patientId);
+            if (admErr) throw admErr;
+            const admissionIds = (patientAdmissions || []).map((a) => a.admission_id);
+            if (!admissionIds.length) {
+                return res.status(200).json({
+                    success: true,
+                    message: "No discharge records found.",
+                    count: 0,
+                    data: []
+                });
+            }
+            query = query.in("admission_id", admissionIds);
+        } else if (role === "doctor") {
             const doctorId = await getAuthenticatedDoctorId(req);
             if (doctorId === null) {
                 return res.status(403).json({
@@ -437,7 +461,7 @@ const getAllDischarges = async (req, res) => {
 // API 33 - Get Discharge by ID
 const getDischargeById = async (req, res) => {
     try {
-        const role = requireDischargeRole(req, res);
+        const role = requireDischargeRole(req, res, READ_DISCHARGE_ROLES);
         if (!role) return;
 
         const { id } = req.params;
@@ -471,7 +495,28 @@ const getDischargeById = async (req, res) => {
             });
         }
 
-        if (role === "doctor") {
+        if (role === "patient") {
+            const patientId = req.auth?.patientId ?? null;
+            if (patientId === null) {
+                return res.status(403).json({
+                    success: false,
+                    message: "A linked patient profile is required."
+                });
+            }
+            const { data: patientAdm, error: admErr } = await req.supabase
+                .from("admissions")
+                .select("admission_id")
+                .eq("admission_id", data.admission_id)
+                .eq("patient_id", patientId)
+                .maybeSingle();
+            if (admErr) throw admErr;
+            if (!patientAdm) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Discharge record not found."
+                });
+            }
+        } else if (role === "doctor") {
             const doctorId = await getAuthenticatedDoctorId(req);
             if (doctorId === null) {
                 return res.status(403).json({

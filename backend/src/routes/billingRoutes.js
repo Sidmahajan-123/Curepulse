@@ -33,6 +33,18 @@ router.put(
     authorizeRoles("billing_staff", "admin"),
     billingController.updateInvoice
 );
+router.post(
+    "/invoices/:id/adjust",
+    authMiddleware,
+    authorizeRoles("billing_staff", "admin"),
+    billingController.adjustInvoice
+);
+router.post(
+    "/invoices/:id/remind",
+    authMiddleware,
+    authorizeRoles("billing_staff", "admin"),
+    billingController.remindPendingInvoice
+);
 router.delete(
     "/invoices/:id",
     authMiddleware,
@@ -90,6 +102,12 @@ router.post(
     authMiddleware,
     authorizeRoles("billing_staff", "admin"),
     billingController.createPayment
+);
+router.post(
+    "/payments/:id/refund",
+    authMiddleware,
+    authorizeRoles("billing_staff", "admin"),
+    billingController.refundPayment
 );
 
 module.exports = router;

@@ -567,6 +567,23 @@
                 setText("patientBloodGroupDisplay", profile.blood_group || "Not set");
             }
         }
+        if (CP.API.ADMISSIONS && document.getElementById("patientAdmissionStatusDisplay")) {
+            try {
+                const admRes = await cachedGet(CP.API.ADMISSIONS);
+                const admList = rows(admRes, "data");
+                const activeAdm = admList.find((a) => String(a.status || "").toLowerCase() === "admitted");
+                const latestAdm = admList[0];
+                if (activeAdm) {
+                    setText("patientAdmissionStatusDisplay", `Admitted (Bed #${activeAdm.bed_id ?? "—"}, ADM-${activeAdm.admission_id})`);
+                } else if (latestAdm) {
+                    setText("patientAdmissionStatusDisplay", `${String(latestAdm.status || "Discharged").replace(/^\w/, (c) => c.toUpperCase())} (ADM-${latestAdm.admission_id})`);
+                } else {
+                    setText("patientAdmissionStatusDisplay", "Outpatient");
+                }
+            } catch {
+                // Keep default Outpatient label if admissions endpoint is restricted pre-migration.
+            }
+        }
         if (output.appointments) {
             const allAppts = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
             const upcoming = allAppts.filter(isUpcoming);

@@ -38,6 +38,15 @@
 <p id="prescriptionMessage" role="status" aria-live="polite"></p>
 </section>
 <section class="dashboard-panel" id="prescriptionDetailPanel" hidden><div class="section-heading"><h3>Prescription details</h3><button class="btn btn-outline" id="closePrescriptionDetail" type="button">Close</button></div><div id="prescriptionDetail"></div></section>
+<section class="dashboard-panel" id="prescriptionDispensePanel" hidden>
+<div class="section-heading"><h3 id="dispensePanelTitle">Dispense prescription</h3><button class="btn btn-outline" id="closeDispensePanel" type="button">Close</button></div>
+<p class="workspace-note">Verify non-expired pharmacy stock before dispensing. Stock deductions follow earliest-expiry-first (FEFO) order.</p>
+<form id="prescriptionDispenseForm" novalidate>
+<div class="table-container"><table><thead><tr><th>Prescribed Item</th><th>Catalog Medicine &amp; Stock</th><th>Quantity</th></tr></thead><tbody id="dispenseItemRows"></tbody></table></div>
+<p id="dispenseMessage" role="status" aria-live="polite"></p>
+<div class="form-actions" style="margin-top:12px;"><button class="btn btn-primary" id="confirmDispenseBtn" type="submit">Confirm &amp; Dispense</button></div>
+</form>
+</section>
 <section class="dashboard-panel" data-roles="doctor,administrator">
 <div class="section-heading"><h3 id="prescriptionFormTitle">Write a prescription</h3></div>
 <p class="workspace-note">Add medication items using the fields below or edit the JSON items array directly.</p>
@@ -49,6 +58,7 @@
 <div class="form-group"><label for="rxDosage">Dosage</label><input id="rxDosage" type="text" placeholder="e.g. 1 capsule"></div>
 <div class="form-group"><label for="rxFrequency">Frequency</label><input id="rxFrequency" type="text" placeholder="e.g. Twice daily"></div>
 <div class="form-group"><label for="rxDuration">Duration</label><input id="rxDuration" type="text" placeholder="e.g. 5 days"></div>
+<div class="form-group"><label for="rxQuantity">Quantity</label><input id="rxQuantity" type="number" min="1" step="1" value="1"></div>
 <div class="form-group" style="grid-column:1/-1"><label for="rxInstructions">Instructions</label><input id="rxInstructions" type="text" placeholder="e.g. After meals"></div>
 <div class="form-actions" style="grid-column:1/-1"><button class="btn btn-outline" id="rxAddItem" type="button">Add medication item</button></div>
 <div class="form-group" style="grid-column:1/-1"><label for="rxItems">Items (JSON array)</label><textarea id="rxItems" rows="4" required placeholder='[{"medicine_name":"Med","dosage":"1 tab","frequency":"OD","duration":"5 days","instructions":"After food"}]'></textarea></div>

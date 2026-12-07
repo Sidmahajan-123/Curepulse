@@ -11,6 +11,7 @@ const {
     normalizeRole
 } = require("../middleware/roles");
 const { recordAuditLog } = require("../services/auditLogService");
+const { emitRoleNotifications } = require("./notificationController");
 const {
     createCaptchaChallenge,
     extractCaptchaFields,
@@ -833,6 +834,7 @@ const register = async (req, res) => {
         }
 
         appUserId = profile.user_id;
+        let registeredPatientId = null;
 
         if (requestedRole === "patient") {
             const { data: existingPatient, error: lookupPatientError } = (linkedExistingGuest || triggeredProfileSync)
@@ -861,7 +863,9 @@ const register = async (req, res) => {
                 });
             }
 
-            if (!existingPatient) {
+            if (existingPatient?.patient_id != null) {
+                registeredPatientId = existingPatient.patient_id;
+            } else {
                 const { data: patient, error: patientError } = await serviceClient
                     .from("patients")
                     .insert({
@@ -896,6 +900,7 @@ const register = async (req, res) => {
                             : "Registration could not be completed. Contact support."
                     });
                 }
+                registeredPatientId = patient.patient_id ?? null;
             }
         }
 
@@ -916,15 +921,25 @@ const register = async (req, res) => {
                 }
             });
 
+            await emitRoleNotifications({
+                roles: ["administrator"],
+                title: "New Staff Registration Request",
+                message: `${name.trim()} (${requestedRole.replaceAll("_", " ")}, STF-${profile.user_id}) registered and is awaiting administrator approval.`,
+                type: "announcement"
+            });
+
             return res.status(201).json({
                 success: true,
                 message: "Your registration request has been submitted successfully. Your account is awaiting administrator approval. You will be able to log in once your registration is approved.",
                 pendingApproval: true,
                 approvalStatus: "pending",
                 emailConfirmationRequired: !data.session,
+                entityId: `STF-${profile.user_id}`,
                 user: data.user
                     ? {
                         id: data.user.id,
+                        user_id: profile.user_id,
+                        entity_id: `STF-${profile.user_id}`,
                         email: data.user.email,
                         role: requestedRole,
                         status: "pending",
@@ -952,9 +967,12 @@ const register = async (req, res) => {
                     : "Administrator account created. Verify your email.",
                 pendingApproval: false,
                 emailConfirmationRequired: !data.session,
+                entityId: `STF-${profile.user_id}`,
                 user: data.user
                     ? {
                         id: data.user.id,
+                        user_id: profile.user_id,
+                        entity_id: `STF-${profile.user_id}`,
                         email: data.user.email,
                         role: "administrator",
                         status: "active"
@@ -976,6 +994,10 @@ const register = async (req, res) => {
             }
         });
 
+        const patientEntityId = registeredPatientId != null
+            ? `PAT-${registeredPatientId}`
+            : `STF-${profile.user_id}`;
+
         return res.status(201).json({
             success: true,
             message: linkedExistingGuest
@@ -988,9 +1010,13 @@ const register = async (req, res) => {
             pendingApproval: false,
             emailConfirmationRequired: !data.session,
             linkedExistingAppointments: linkedExistingGuest,
+            entityId: patientEntityId,
             user: data.user
                 ? {
                     id: data.user.id,
+                    user_id: profile.user_id,
+                    ...(registeredPatientId != null ? { patient_id: registeredPatientId } : {}),
+                    entity_id: patientEntityId,
                     email: data.user.email,
                     role: "patient",
                     status: "active"

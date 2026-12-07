@@ -1047,3 +1047,238 @@ exports.createPayment = async (req, res) => {
         return handleError(res, error);
     }
 };
+
+// API 63: ADJUST invoice (discount, tax, or adjustment reason)
+exports.adjustInvoice = async (req, res) => {
+    try {
+        const { id } = req.params;
+        validateId(id);
+
+        if (!isPlainObject(req.body)) {
+            return res.status(400).json({
+                success: false,
+                message: "Request body must be a JSON object."
+            });
+        }
+
+        const { discount, tax, reason } = req.body;
+        if (discount === undefined && tax === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "Provide discount or tax to adjust."
+            });
+        }
+        if (reason !== undefined && reason !== null && (typeof reason !== "string" || reason.trim().length > 500)) {
+            return res.status(400).json({
+                success: false,
+                message: "Adjustment reason must be a string up to 500 characters."
+            });
+        }
+
+        const updates = {};
+        if (discount !== undefined) updates.discount = centsToMoney(moneyToCents(discount));
+        if (tax !== undefined) updates.tax = centsToMoney(moneyToCents(tax));
+
+        const { error: updateErr } = await req.supabase
+            .from("invoices")
+            .update(updates)
+            .eq("invoice_id", id);
+        if (updateErr) throw updateErr;
+
+        const adjustedInvoice = await recalculateInvoice(req.supabase, id);
+
+        await recordAuditLog({
+            req,
+            action: "INVOICE_ADJUSTED",
+            resource: "invoices",
+            resourceId: id,
+            metadata: {
+                discount: adjustedInvoice.discount,
+                tax: adjustedInvoice.tax,
+                grand_total: adjustedInvoice.grand_total,
+                reason: typeof reason === "string" ? reason.trim() || null : null
+            }
+        });
+
+        const adjPatientUserId = await resolvePatientUserId(adjustedInvoice.patient_id);
+        if (adjPatientUserId != null) {
+            await emitNotification({
+                userId: adjPatientUserId,
+                title: "Invoice Adjusted",
+                message: `Invoice INV-${id} has been adjusted. Updated total: ₹${adjustedInvoice.grand_total} (Status: ${adjustedInvoice.payment_status}).`,
+                type: "billing"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Invoice adjusted successfully.",
+            data: adjustedInvoice
+        });
+    } catch (error) {
+        return handleError(res, error);
+    }
+};
+
+// API 64: REFUND payment
+exports.refundPayment = async (req, res) => {
+    try {
+        const { id } = req.params;
+        validateId(id);
+
+        const body = req.body == null ? {} : req.body;
+        if (!isPlainObject(body)) {
+            return res.status(400).json({
+                success: false,
+                message: "Request body must be a JSON object."
+            });
+        }
+        const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+
+        const { data: payment, error: lookupError } = await req.supabase
+            .from("payments")
+            .select("*")
+            .eq("payment_id", id)
+            .maybeSingle();
+
+        if (lookupError) throw lookupError;
+        if (!payment) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment not found."
+            });
+        }
+
+        if (String(payment.payment_status || "").toLowerCase() === "refunded") {
+            return res.status(409).json({
+                success: false,
+                message: "This payment has already been refunded."
+            });
+        }
+
+        const { data: refundedPayment, error: updateError } = await req.supabase
+            .from("payments")
+            .update({ payment_status: "refunded" })
+            .eq("payment_id", id)
+            .select("*")
+            .maybeSingle();
+
+        if (updateError) {
+            if (updateError.code === "42501") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Payment refund requires migration 202612090001."
+                });
+            }
+            throw updateError;
+        }
+
+        const updatedInvoice = await recalculateInvoice(req.supabase, payment.invoice_id);
+
+        await recordAuditLog({
+            req,
+            action: "PAYMENT_REFUNDED",
+            resource: "payments",
+            resourceId: id,
+            metadata: {
+                invoice_id: payment.invoice_id,
+                amount: payment.amount,
+                reason: reason || null
+            }
+        });
+
+        const patientUserId = await resolvePatientUserId(updatedInvoice?.patient_id);
+        await Promise.all([
+            patientUserId != null
+                ? emitNotification({
+                    userId: patientUserId,
+                    title: "Payment Refunded",
+                    message: `Payment PAY-${id} of ₹${payment.amount} for INV-${payment.invoice_id} has been refunded.`,
+                    type: "billing"
+                })
+                : Promise.resolve(false),
+            emitRoleNotifications({
+                roles: ["billing_staff"],
+                title: "Payment Refunded",
+                message: `Payment PAY-${id} (₹${payment.amount}) on INV-${payment.invoice_id} was marked refunded.`,
+                type: "billing"
+            })
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            message: "Payment refunded and invoice updated.",
+            data: {
+                payment: refundedPayment || { ...payment, payment_status: "refunded" },
+                invoice: updatedInvoice
+            }
+        });
+    } catch (error) {
+        return handleError(res, error);
+    }
+};
+
+// API 65: SEND pending payment reminder
+exports.remindPendingInvoice = async (req, res) => {
+    try {
+        const { id } = req.params;
+        validateId(id);
+
+        const invoice = await recalculateInvoice(req.supabase, id);
+        if (String(invoice.payment_status || "").toLowerCase() === "paid") {
+            return res.status(400).json({
+                success: false,
+                message: "This invoice is already fully paid."
+            });
+        }
+
+        const { data: payments, error: payErr } = await req.supabase
+            .from("payments")
+            .select("amount, payment_status")
+            .eq("invoice_id", id);
+        if (payErr) throw payErr;
+
+        const paidCents = (payments || [])
+            .filter((p) => p.payment_status === "completed")
+            .reduce((sum, p) => sum + moneyToCents(p.amount), 0);
+        const dueCents = Math.max(0, moneyToCents(invoice.grand_total) - paidCents);
+
+        let patientUserId = await resolvePatientUserId(invoice.patient_id);
+        if (patientUserId == null && invoice.patient_id != null) {
+            const { data: patientRow } = await req.supabase
+                .from("patients")
+                .select("user_id")
+                .eq("patient_id", invoice.patient_id)
+                .maybeSingle();
+            patientUserId = patientRow?.user_id ?? null;
+        }
+        if (patientUserId == null) {
+            return res.status(404).json({
+                success: false,
+                message: "Patient user account not found for notification."
+            });
+        }
+
+        await emitNotification({
+            userId: patientUserId,
+            title: "Pending Payment Reminder",
+            message: `Invoice INV-${id} has an outstanding balance of ₹${centsToMoney(dueCents)}. Please settle payment at the billing desk.`,
+            type: "billing"
+        });
+
+        await recordAuditLog({
+            req,
+            action: "PAYMENT_REMINDER_SENT",
+            resource: "invoices",
+            resourceId: id,
+            metadata: { due_amount: centsToMoney(dueCents) }
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Payment reminder sent to patient."
+        });
+    } catch (error) {
+        return handleError(res, error);
+    }
+};
