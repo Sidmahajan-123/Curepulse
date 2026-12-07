@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-   
+   const DEFAULT_LOCAL_ORIGIN = "http://localhost:5000";
     // PRODUCTION: if the API is hosted on a different origin than this frontend,
     // set it here once (no trailing slash, with or without "/api"), e.g.
     // "https://api.your-hospital-domain.com". Leave empty when the API is served
