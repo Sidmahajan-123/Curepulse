@@ -181,7 +181,6 @@ test("public-appointment frontend works without redirects for logged-out visitor
                         headers: { get: () => "application/json" },
                         json: async () => ({
                             success: true,
-                            canCreateAccount: true,
                             message: "Appointment request submitted successfully.",
                             appointment: {
                                 appointment_id: 55,
@@ -452,7 +451,7 @@ test("backend /api/appointments/public routes allow unauthenticated booking whil
         assert.equal(bookRes.status, 201);
         const bookJson = await bookRes.json();
         assert.equal(bookJson.appointment.status, "scheduled");
-        assert.equal(bookJson.canCreateAccount, true);
+        assert.equal("canCreateAccount" in bookJson, false);
         assert.equal(db.appointments.length, 1);
 
         // Slots endpoint reflects 11:00 as Booked immediately after booking

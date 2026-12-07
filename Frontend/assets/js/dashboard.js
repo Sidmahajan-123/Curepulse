@@ -8,6 +8,11 @@
         return;
     }
 
+    const responseCache = new Map();
+    let selectedPeriod = "today";
+    let activeDashboardUser = null;
+    const requestPathByKey = new Map();
+
     const normalizeRole = (role) => {
         const normalized = CP.normalizeRole
             ? CP.normalizeRole(role)
@@ -59,14 +64,117 @@
         notice.style.color = isError ? "#8b1e16" : "#344054";
     };
 
+    const localDateKey = (value) => {
+        if (typeof value === "string") {
+            const dateOnly = /^(\d{4}-\d{2}-\d{2})$/.exec(value.trim());
+            if (dateOnly) return dateOnly[1];
+        }
+        return CP.toIsoDate?.(value) || "";
+    };
+
+    const getSelectedRange = () => {
+        const today = CP.today();
+        const [year, month, day] = today.split("-").map(Number);
+        const end = new Date(year, month - 1, day);
+        const start = new Date(end);
+        if (selectedPeriod === "week") {
+            const daysSinceMonday = (start.getDay() + 6) % 7;
+            start.setDate(start.getDate() - daysSinceMonday);
+        } else if (selectedPeriod === "month") {
+            start.setDate(1);
+        }
+        const toKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        return { start: toKey(start), end: toKey(end) };
+    };
+
+    const isInSelectedRange = (value) => {
+        const date = localDateKey(value);
+        if (!date) return false;
+        const range = getSelectedRange();
+        return date >= range.start && date <= range.end;
+    };
+
+    const filterBySelectedRange = (items, dateSelector) =>
+        items.filter((item) => isInSelectedRange(dateSelector(item)));
+
+    const dateOf = (item, ...keys) => {
+        for (const key of keys) {
+            if (item?.[key]) return item[key];
+        }
+        return "";
+    };
+
+    const installDateFilter = () => {
+        const content = document.querySelector(".dashboard-content");
+        if (!content || document.getElementById("dashboardDateFilter")) return;
+        if (typeof document.createElement !== "function") return;
+        const section = document.createElement("section");
+        section.className = "cp-dashboard-toolbar";
+        section.setAttribute("aria-label", "Dashboard date range");
+        section.innerHTML = `<label for="dashboardDateFilter">Show activity</label>
+            <select id="dashboardDateFilter" aria-label="Filter dashboard data by date">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+            </select>
+            <span id="dashboardDateRangeLabel" class="cp-date-range-label"></span>`;
+        if (typeof section.querySelector !== "function" || typeof content.insertBefore !== "function") return;
+        const welcome = content.querySelector(".welcome-banner");
+        if (welcome?.nextSibling) content.insertBefore(section, welcome.nextSibling);
+        else content.prepend(section);
+        const control = section.querySelector("#dashboardDateFilter");
+        control.value = selectedPeriod;
+        control.addEventListener("change", () => {
+            selectedPeriod = control.value;
+            updateDateRangeLabel();
+            return CP.loadDashboard(activeDashboardUser);
+        });
+        updateDateRangeLabel();
+    };
+
+    const updateDateRangeLabel = () => {
+        const label = document.getElementById("dashboardDateRangeLabel");
+        if (!label) return;
+        const range = getSelectedRange();
+        const format = (key) => CP.formatDate(key);
+        label.textContent = range.start === range.end
+            ? format(range.start)
+            : `${format(range.start)} – ${format(range.end)}`;
+        const metricLabels = {
+            todayLabReportsCount: "Lab reports in selected period",
+            todayCollection: "Collections in selected period"
+        };
+        Object.entries(metricLabels).forEach(([id, text]) => {
+            const metric = document.getElementById(id);
+            const labelElement = metric?.parentElement?.querySelector("p");
+            if (labelElement) labelElement.textContent = text;
+        });
+    };
+
+    const cachedGet = async (path) => {
+        if (responseCache.has(path)) return responseCache.get(path);
+        const pending = CP.get(path).then((response) => {
+            responseCache.set(path, response);
+            return response;
+        }).catch((error) => {
+            responseCache.delete(path);
+            throw error;
+        });
+        responseCache.set(path, pending);
+        return pending;
+    };
+
     const renderTable = (id, items, columns, emptyMessage, colspan = columns.length) => {
         const tbody = document.getElementById(id);
         if (!tbody) return;
         tbody.replaceChildren();
+        tbody.removeAttribute("aria-busy");
         if (!items.length) {
             const row = tbody.insertRow();
             const cell = row.insertCell();
             cell.colSpan = colspan;
+            cell.className = "empty-state";
+            cell.setAttribute?.("role", "status");
             cell.textContent = emptyMessage;
             return;
         }
@@ -83,7 +191,7 @@
     const status = (item) => String(item?.status || "").trim().toLowerCase();
     const appointmentDate = (item) => item?.appointment_date || item?.date || "";
     const appointmentTime = (item) => item?.appointment_time || item?.time || "";
-    const dateIsToday = (item) => String(appointmentDate(item)).slice(0, 10) === CP.today();
+    const dateIsToday = (item) => localDateKey(appointmentDate(item)) === CP.today();
     const isUpcoming = (item) => {
         const date = String(appointmentDate(item)).slice(0, 10);
         return date >= CP.today() && ["scheduled", "confirmed"].includes(status(item));
@@ -105,7 +213,8 @@
 
     const runJobs = async (jobs) => {
         const entries = Object.entries(jobs);
-        const results = await Promise.allSettled(entries.map(([, path]) => CP.get(path)));
+        entries.forEach(([key, path]) => requestPathByKey.set(key, path));
+        const results = await Promise.allSettled(entries.map(([, path]) => cachedGet(path)));
         const output = {};
         const failures = [];
         const failureReasons = {};
@@ -129,6 +238,7 @@
     const showLoadResult = (failures, labels, failureReasons = {}) => {
         if (!failures.length) {
             setNotice("");
+            document.querySelectorAll(".cp-panel-error").forEach((state) => state.remove());
             return;
         }
         const descriptions = failures.map((key) => {
@@ -138,26 +248,67 @@
             if (err?.status) return `${base} (HTTP ${err.status})`;
             return base;
         });
-        setNotice(`Some dashboard information could not be loaded: ${descriptions.join(", ")}. Retry after checking your connection or access.`, true);
+        document.querySelectorAll(".cp-panel-error").forEach((state) => state.remove());
+        setNotice(`Some dashboard information could not be loaded: ${descriptions.join(", ")}. Retry the affected section below.`, true);
+        const targetsByRequest = {
+            patients: ["#receptionRecentPatientsTableBody", "#totalPatients", "#adminOperationsChart"],
+            doctors: ["#deptDoctorsTableBody", "#totalDoctors", "#availableDoctorsCount", "#adminOperationsChart"],
+            appointments: ["#appointmentsTableBody", "#deptAppointmentsTableBody", "#adminAppointmentChart", "#doctorAppointmentChart"],
+            departments: ["#departmentTableBody", "#totalDepartments"],
+            admissions: ["#activeAdmissions", "#doctorAdmissionCount", "#adminOperationsChart"],
+            discharges: ["#totalDischarges", "#adminOperationsChart"],
+            staff: ["#totalStaff", "#adminOperationsChart"],
+            pendingStaff: ["#adminPendingStaffTableBody"],
+            wards: ["#availableBeds", "#availableBedsCount"],
+            availableBedsData: ["#availableBeds", "#availableBedsCount"],
+            invoices: ["#billingTableBody", "#totalBills", "#pendingBills"],
+            payments: ["#recentTransactionsTableBody", "#totalRevenue", "#totalPayments"],
+            medicines: ["#medicineInventoryPreview", "#dashboardMedicineCount", "#pharmacyStockChart"],
+            batches: ["#pharmacyExpiryAlertsList", "#lowStockMedicinesCount", "#pharmacyStockChart"],
+            movements: ["#pharmacyMovementsTableBody"],
+            prescriptions: ["#pharmacyPrescriptionsTableBody", "#patientPrescriptionsTableBody", "#activePrescriptions"],
+            labReports: ["#patientLabReportsTableBody", "#adminPendingLabReports", "#totalLabReports"],
+            reports: ["#labReportsTableBody", "#dashboardLabReportCount"],
+            tests: ["#labTestsCatalogBody", "#dashboardLabTestCount"],
+            records: ["#doctorRecentRecordsTableBody", "#totalMedicalRecords"],
+            profile: ["#patientNameDisplay"],
+            notifications: ["#patientNotificationsList"],
+            deptRevenue: ["#departmentRevenueStat"]
+        };
+        failures.forEach((key) => {
+            const targets = (targetsByRequest[key] || []).map((selector) => document.querySelector(selector)).filter(Boolean);
+            const panel = targets
+                .filter((target) => typeof target.closest === "function")
+                .map((target) => target.closest(".dashboard-panel, .stats-grid"))
+                .find(Boolean);
+            if (!panel) return;
+            const state = document.createElement("div");
+            state.className = "cp-panel-error";
+            state.setAttribute("role", "alert");
+            const message = document.createElement("span");
+            message.textContent = `${labels[key] || key} could not be loaded.`;
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "btn btn-outline";
+            retry.textContent = "Retry";
+            retry.addEventListener("click", async () => {
+                retry.disabled = true;
+                const requestPath = requestPathByKey.get(key);
+                if (requestPath) responseCache.delete(requestPath);
+                await CP.loadDashboard(activeDashboardUser);
+            });
+            state.append(message, retry);
+            panel.appendChild(state);
+        });
     };
 
-    const countAvailableBedsFromWards = async (wardsRes) => {
-        const wardList = rows(wardsRes, "wards");
-        const actualWards = wardList.length ? wardList : rows(wardsRes, "data");
-        if (!actualWards.length) return 0;
-        const bedResults = await Promise.allSettled(
-            actualWards.map((w) => CP.get(`${CP.API.WARDS}/${encodeURIComponent(w.ward_id)}/beds`))
-        );
-        let available = 0;
-        bedResults.forEach((res) => {
-            if (res.status !== "fulfilled") return;
-            const bedList = Array.isArray(res.value?.beds) ? res.value.beds : rows(res.value, "data");
-            available += bedList.filter((b) => {
-                const st = String(b.status || "").toLowerCase();
-                return st === "available" || b.is_available === true;
-            }).length;
-        });
-        return available;
+    const countAvailableBeds = (bedsResponse) => {
+        const beds = rows(bedsResponse, "beds");
+        const list = beds.length ? beds : rows(bedsResponse, "data");
+        return list.filter((bed) => {
+            const bedStatus = String(bed.status || "").toLowerCase();
+            return bedStatus === "available" || bed.is_available === true;
+        }).length;
     };
 
     const loadAdmin = async () => {
@@ -172,7 +323,7 @@
         const count = (response, key) => rows(response, key).length;
         const patientList = rows(output.patients, "patients");
         const doctorList = rows(output.doctors, "doctors");
-        const apptItems = rows(output.appointments, "appointments");
+        const apptItems = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
         const admissionList = rows(output.admissions, "data");
         const dischargeList = rows(output.discharges, "data");
 
@@ -208,7 +359,10 @@
             extJobs.staff = CP.API.STAFF;
             extJobs.pendingStaff = `${CP.API.STAFF}/pending`;
         }
-        if (CP.API.WARDS) extJobs.wards = CP.API.WARDS;
+        if (CP.API.WARDS) {
+            extJobs.wards = CP.API.WARDS;
+            extJobs.availableBedsData = `${CP.API.WARDS}/beds`;
+        }
         if (CP.API.STAFF || CP.API.WARDS || CP.API.MEDICINES) {
             if (CP.API.BILLS) extJobs.invoices = CP.API.BILLS;
             if (CP.API.PAYMENTS) extJobs.payments = CP.API.PAYMENTS;
@@ -219,6 +373,8 @@
 
         if (Object.keys(extJobs).length) {
             const ext = await runJobs(extJobs);
+            failures.push(...ext.failures);
+            Object.assign(failureReasons, ext.failureReasons);
             if (ext.output.staff) {
                 const staffList = rows(ext.output.staff, "data");
                 setText("totalStaff", ext.output.staff.pagination?.total ?? staffList.length);
@@ -233,16 +389,22 @@
                     { value: (u) => u.status || "pending" }
                 ], "No pending staff registration requests.", 5);
             }
-            if (ext.output.wards) {
-                setText("availableBeds", await countAvailableBedsFromWards(ext.output.wards));
+            if (ext.output.availableBedsData) {
+                setText("availableBeds", countAvailableBeds(ext.output.availableBedsData));
             }
             if (ext.output.payments) {
-                const payList = rows(ext.output.payments, "data").filter((p) => String(p.payment_status || "").toLowerCase() === "completed");
+                const payList = filterBySelectedRange(
+                    rows(ext.output.payments, "data").filter((p) => String(p.payment_status || "").toLowerCase() === "completed"),
+                    (p) => dateOf(p, "payment_date", "created_at")
+                );
                 const rev = payList.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
                 setText("adminTotalRevenue", CP.formatCurrency(rev));
             }
             if (ext.output.invoices) {
-                const invList = rows(ext.output.invoices, "data");
+                const invList = filterBySelectedRange(
+                    rows(ext.output.invoices, "data"),
+                    (invoice) => dateOf(invoice, "invoice_date", "bill_date", "created_at")
+                );
                 const openInvoices = invList.filter((i) => ["unpaid", "partial"].includes(String(i.payment_status || "").toLowerCase()));
                 setText("adminPendingPayments", openInvoices.length);
             }
@@ -265,18 +427,33 @@
                 const pendingReps = reps.filter((r) => ["pending", "requested", "in_progress", "awaiting_verification"].includes(String(r.status || r.report_status || "").toLowerCase()));
                 setText("adminPendingLabReports", pendingReps.length);
             }
-            CP.renderSvgBarChart?.("adminOperationsChart", [
-                { label: "Patients", value: patientList.length },
-                { label: "Doctors", value: doctorList.length },
-                { label: "Staff", value: ext.output.staff ? (ext.output.staff.pagination?.total ?? rows(ext.output.staff, "data").length) : 0 },
-                { label: "Admissions", value: admissionList.length },
-                { label: "Discharges", value: dischargeList.length }
-            ]);
+            if (output.patients && output.doctors && output.admissions && output.discharges) {
+                const operations = [
+                    { label: "Patients", value: patientList.length },
+                    { label: "Doctors", value: doctorList.length },
+                    { label: "Admissions", value: admissionList.length },
+                    { label: "Discharges", value: dischargeList.length }
+                ];
+                if (ext.output.staff) {
+                    operations.splice(2, 0, {
+                        label: "Staff",
+                        value: ext.output.staff.pagination?.total ?? rows(ext.output.staff, "data").length
+                    });
+                }
+                CP.renderSvgBarChart?.("adminOperationsChart", operations);
+            } else {
+                const chart = document.getElementById("adminOperationsChart");
+                if (chart) chart.textContent = "Operations chart unavailable until source data loads.";
+            }
         }
 
         showLoadResult(failures, {
             patients: "patient statistics", doctors: "doctor statistics", appointments: "appointments",
-            departments: "departments", admissions: "admission statistics", discharges: "discharge statistics"
+            departments: "departments", admissions: "admission statistics", discharges: "discharge statistics",
+            staff: "staff statistics", pendingStaff: "staff approvals", wards: "ward catalog",
+            availableBedsData: "available bed statistics", invoices: "pending payments",
+            payments: "revenue", medicines: "medicine catalog", batches: "medicine batch stock",
+            labReports: "pending laboratory reports"
         }, failureReasons);
     };
 
@@ -289,7 +466,7 @@
             reports: CP.API.LABORATORY.REPORTS,
             doctors: CP.API.DOCTORS
         });
-        const appointments = rows(output.appointments, "appointments");
+        const appointments = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
         if (output.appointments) {
             const todays = appointments.filter(dateIsToday);
             const upcoming = appointments.filter(isUpcoming);
@@ -311,14 +488,20 @@
                 { label: "Cancelled/No Show", value: appointments.filter((a) => ["cancelled", "no_show"].includes(status(a))).length, color: "#c93b3b" }
             ], { emptyText: "No assigned appointments yet." });
         } else renderTable("appointmentsTableBody", [], reportColumns, "Appointments could not be loaded.");
-        if (output.patients) setText("totalPatients", rows(output.patients, "patients").length);
+        if (output.patients) {
+            const periodPatientIds = new Set(appointments.map((item) => item.patient_id).filter((id) => id != null).map(String));
+            setText("totalPatients", periodPatientIds.size);
+        }
         if (output.admissions) {
             const admissions = rows(output.admissions, "data");
             const activeCount = admissions.filter((a) => String(a.status || "").toLowerCase() === "admitted").length;
             setText("doctorAdmissionCount", activeCount || admissions.length);
         }
         if (output.records) {
-            const recs = rows(output.records, "data");
+            const recs = filterBySelectedRange(
+                rows(output.records, "data"),
+                (record) => dateOf(record, "record_date", "created_at")
+            );
             setText("doctorRecordCount", recs.length);
             renderTable("doctorRecentRecordsTableBody", recs.slice(0, 6), [
                 { value: (r) => fmtId("REC", r.record_id) },
@@ -327,7 +510,13 @@
                 { value: (r) => CP.formatDate(r.record_date || r.created_at) }
             ], "No medical records available.");
         }
-        if (output.reports) setText("doctorLabReportCount", rows(output.reports, "data").length);
+        if (output.reports) {
+            const reports = filterBySelectedRange(
+                rows(output.reports, "data"),
+                (report) => dateOf(report, "test_date", "report_date", "created_at")
+            );
+            setText("doctorLabReportCount", reports.length);
+        }
         const doctorProfiles = rows(output.doctors, "doctors");
         const matchedDoctor = doctorProfiles.find((doc) => String(doc.user_id) === String(user?.user_id));
         const resolvedDoctorId = matchedDoctor?.doctor_id ?? user?.doctor_id ?? null;
@@ -379,7 +568,7 @@
             }
         }
         if (output.appointments) {
-            const allAppts = rows(output.appointments, "appointments");
+            const allAppts = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
             const upcoming = allAppts.filter(isUpcoming);
             const previous = allAppts.filter((a) => !isUpcoming(a));
             setText("upcomingAppointments", upcoming.length);
@@ -392,9 +581,17 @@
                 { value: (item) => item.status }
             ], "No upcoming appointments.", 5);
         } else renderTable("appointmentsTableBody", [], reportColumns, "Appointments could not be loaded.", 5);
-        if (output.records) setText("totalMedicalRecords", rows(output.records, "data").length);
+        if (output.records) {
+            setText("totalMedicalRecords", filterBySelectedRange(
+                rows(output.records, "data"),
+                (record) => dateOf(record, "record_date", "created_at")
+            ).length);
+        }
         if (output.reports) {
-            const reps = rows(output.reports, "data");
+            const reps = filterBySelectedRange(
+                rows(output.reports, "data"),
+                (report) => dateOf(report, "report_date", "created_at", "test_date")
+            );
             setText("totalLabReports", reps.length);
             renderTable("patientLabReportsTableBody", reps.slice(0, 5), [
                 { value: (r) => fmtId("LAB", r.report_id) },
@@ -404,13 +601,24 @@
             ], "No released laboratory reports.");
         }
         if (output.invoices) {
-            const invoices = rows(output.invoices, "data");
+            const invoices = filterBySelectedRange(
+                rows(output.invoices, "data"),
+                (invoice) => dateOf(invoice, "invoice_date", "bill_date", "created_at")
+            );
             setText("pendingBills", invoices.filter((invoice) => String(invoice.payment_status || "").toLowerCase() !== "paid").length);
         }
-        if (output.payments) setText("totalPayments", rows(output.payments, "data").length);
+        if (output.payments) {
+            setText("totalPayments", filterBySelectedRange(
+                rows(output.payments, "data"),
+                (payment) => dateOf(payment, "payment_date", "created_at")
+            ).length);
+        }
         if (CP.API.PRESCRIPTIONS) {
             if (output.prescriptions) {
-                const rxs = rows(output.prescriptions, "data");
+                const rxs = filterBySelectedRange(
+                    rows(output.prescriptions, "data"),
+                    (prescription) => dateOf(prescription, "prescription_date", "created_at")
+                );
                 setText("activePrescriptions", rxs.length);
                 renderTable("patientPrescriptionsTableBody", rxs.slice(0, 5), [
                     { value: (rx) => fmtId("RX", rx.prescription_id) },
@@ -454,7 +662,7 @@
             patients: CP.API.PATIENTS
         });
         if (output.appointments) {
-            const appointments = rows(output.appointments, "appointments");
+            const appointments = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
             setText("todayAppointments", appointments.filter(dateIsToday).length);
             setText("upcomingAppointments", appointments.filter(isUpcoming).length);
             setText("pendingAppointments", appointments.filter((item) => status(item) === "scheduled").length);
@@ -469,7 +677,10 @@
             ], "No appointments scheduled.", 5);
         } else renderTable("appointmentsTableBody", [], reportColumns, "Appointments could not be loaded.", 5);
         if (output.patients) {
-            const patients = rows(output.patients, "patients");
+            const patients = filterBySelectedRange(
+                rows(output.patients, "patients"),
+                (patient) => dateOf(patient, "created_at", "registration_date", "registered_at")
+            );
             setText("totalPatients", patients.length);
             renderTable("receptionRecentPatientsTableBody", patients.slice(0, 6), [
                 { value: (p) => fmtId("PAT", p.patient_id) },
@@ -482,20 +693,32 @@
         if (CP.API.WARDS) {
             const extJobs = { wards: CP.API.WARDS };
             if (CP.API.DOCTORS) extJobs.doctors = CP.API.DOCTORS;
+            if (CP.API.WARDS) extJobs.availableBedsData = `${CP.API.WARDS}/beds`;
             const ext = await runJobs(extJobs);
+            failures.push(...ext.failures);
+            Object.assign(failureReasons, ext.failureReasons);
             if (ext.output.doctors) setText("availableDoctorsCount", rows(ext.output.doctors, "doctors").length);
-            if (ext.output.wards) {
-                setText("availableBedsCount", await countAvailableBedsFromWards(ext.output.wards));
+            if (ext.output.availableBedsData) {
+                setText("availableBedsCount", countAvailableBeds(ext.output.availableBedsData));
             }
         }
-        showLoadResult(failures, { appointments: "appointments", patients: "patient directory" }, failureReasons);
+        showLoadResult(failures, {
+            appointments: "appointments", patients: "patient directory", wards: "ward catalog",
+            doctors: "available doctors", availableBedsData: "available bed statistics"
+        }, failureReasons);
     };
 
     const loadBilling = async () => {
         const { output, failures, failureReasons } = await runJobs({ invoices: CP.API.BILLS, payments: CP.API.PAYMENTS });
-        const invoices = output.invoices ? rows(output.invoices, "data") : [];
+        const invoices = output.invoices
+            ? filterBySelectedRange(rows(output.invoices, "data"), (invoice) => dateOf(invoice, "invoice_date", "bill_date", "created_at"))
+            : [];
         const payments = output.payments ? rows(output.payments, "data") : [];
         const completed = payments.filter((item) => String(item.payment_status || "").toLowerCase() === "completed");
+        const periodCompleted = filterBySelectedRange(
+            completed,
+            (payment) => dateOf(payment, "payment_date", "created_at")
+        );
 
         if (output.invoices) {
             const paidInvoices = invoices.filter((item) => String(item.payment_status || "").toLowerCase() === "paid");
@@ -550,13 +773,11 @@
         }
 
         if (output.payments) {
-            const totalRev = completed.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-            const todayRev = completed
-                .filter((item) => String(item.payment_date || item.created_at || "").slice(0, 10) === CP.today())
-                .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const totalRev = periodCompleted.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const todayRev = totalRev;
             setText("totalRevenue", CP.formatCurrency(totalRev));
             setText("todayCollection", CP.formatCurrency(todayRev));
-            renderTable("recentTransactionsTableBody", completed.slice(-8).reverse(), [
+            renderTable("recentTransactionsTableBody", periodCompleted.slice(-8).reverse(), [
                 { value: (p) => fmtId("PAY", p.payment_id) },
                 { value: (p) => fmtId("INV", p.invoice_id) },
                 { value: (p) => p.payment_method || "—" },
@@ -564,7 +785,7 @@
             ], "No completed transactions found.");
 
             const methodTotals = new Map();
-            completed.forEach((p) => {
+            periodCompleted.forEach((p) => {
                 const m = String(p.payment_method || "Other").trim() || "Other";
                 methodTotals.set(m, (methodTotals.get(m) || 0) + (Number(p.amount) || 0));
             });
@@ -606,7 +827,10 @@
             appointments: CP.API.APPOINTMENTS
         };
         if (CP.API.STAFF) jobs.staff = CP.API.STAFF;
-        if (CP.API.REPORTS) jobs.deptRevenue = `${CP.API.REPORTS}/department-revenue`;
+        if (CP.API.REPORTS) {
+            const range = getSelectedRange();
+            jobs.deptRevenue = `${CP.API.REPORTS}/department-revenue?start_date=${encodeURIComponent(range.start)}&end_date=${encodeURIComponent(range.end)}`;
+        }
 
         const { output, failures, failureReasons } = await runJobs(jobs);
         if (output.departments) {
@@ -632,7 +856,7 @@
         }
         if (output.staff) setText("totalStaff", output.staff.pagination?.total ?? rows(output.staff, "data").length);
         if (output.appointments) {
-            const appts = rows(output.appointments, "appointments");
+            const appts = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
             setText("totalAppointments", appts.length);
             setText("todayAppointments", appts.filter(dateIsToday).length);
             setText("upcomingAppointments", appts.filter(isUpcoming).length);
@@ -669,7 +893,6 @@
     const loadPharmacist = async () => {
         const host = document.getElementById("medicineInventoryPreview");
         if (!host) return;
-        host.textContent = "Loading medicine catalog...";
         const jobs = {
             medicines: CP.API.MEDICINES,
             batches: CP.API.MEDICINE_BATCHES,
@@ -679,7 +902,9 @@
         const { output, failures, failureReasons } = await runJobs(jobs);
         const medicines = output.medicines ? rows(output.medicines, "data") : [];
         const batches = output.batches ? rows(output.batches, "data") : [];
-        const prescriptions = output.prescriptions ? rows(output.prescriptions, "data") : [];
+        const prescriptions = output.prescriptions
+            ? filterBySelectedRange(rows(output.prescriptions, "data"), (rx) => dateOf(rx, "prescription_date", "created_at"))
+            : [];
 
         if (output.medicines) {
             setText("dashboardMedicineCount", medicines.length);
@@ -720,17 +945,21 @@
                 return d >= today && d <= soonDate;
             });
 
-            setText("availableMedicinesCount", available);
-            setText("lowStockMedicinesCount", lowStock);
-            setText("outOfStockMedicinesCount", outOfStock);
+            if (output.medicines) {
+                setText("availableMedicinesCount", available);
+                setText("lowStockMedicinesCount", lowStock);
+                setText("outOfStockMedicinesCount", outOfStock);
+                CP.renderSvgDonutChart?.("pharmacyStockChart", [
+                    { label: "Healthy Stock", value: Math.max(0, available - lowStock), color: "#248B55" },
+                    { label: "Low Stock", value: lowStock, color: "#e08e26" },
+                    { label: "Out of Stock", value: outOfStock, color: "#c93b3b" }
+                ], { emptyText: "No medicine stock to summarize." });
+            } else {
+                const chart = document.getElementById("pharmacyStockChart");
+                if (chart) chart.textContent = "Stock summary unavailable until the medicine catalog loads.";
+            }
             setText("expiringMedicinesCount", expiringSoonBatches.length);
             setText("expiredBatchesCount", expiredBatches.length);
-
-            CP.renderSvgDonutChart?.("pharmacyStockChart", [
-                { label: "Healthy Stock", value: Math.max(0, available - lowStock), color: "#248B55" },
-                { label: "Low Stock", value: lowStock, color: "#e08e26" },
-                { label: "Out of Stock", value: outOfStock, color: "#c93b3b" }
-            ], { emptyText: "No medicine stock to summarize." });
 
             const alertHost = document.getElementById("pharmacyExpiryAlertsList");
             if (alertHost) {
@@ -764,7 +993,10 @@
             ], "No prescriptions awaiting review.");
         }
         if (output.movements) {
-            const movs = rows(output.movements, "data");
+            const movs = filterBySelectedRange(
+                rows(output.movements, "data"),
+                (movement) => dateOf(movement, "movement_date", "created_at")
+            );
             setText("stockMovementsCount", movs.length);
             renderTable("pharmacyMovementsTableBody", movs.slice(0, 6), [
                 { value: (m) => fmtId("MOV", m.movement_id) },
@@ -785,10 +1017,13 @@
         if (["laboratory_staff", "doctor", "administrator", "admin"].includes(role)) jobs.tests = CP.API.LABORATORY.TESTS;
         const { output, failures, failureReasons } = await runJobs(jobs);
         if (output.reports) {
-            const reports = rows(output.reports, "data");
+            const reports = filterBySelectedRange(
+                rows(output.reports, "data"),
+                (report) => dateOf(report, "test_date", "report_date", "created_at")
+            );
             setText("dashboardLabReportCount", reports.length);
             const norm = (r) => String(r.status || r.report_status || "recorded").toLowerCase();
-            setText("todayLabReportsCount", reports.filter((r) => String(r.test_date || r.report_date || r.created_at || "").slice(0, 10) === CP.today()).length);
+            setText("todayLabReportsCount", reports.length);
             setText("pendingLabReportsCount", reports.filter((r) => ["pending", "requested"].includes(norm(r))).length);
             setText("inProgressLabReportsCount", reports.filter((r) => ["in_progress", "processing", "sample_collected"].includes(norm(r))).length);
             setText("releasedLabReportsCount", reports.filter((r) => ["completed", "verified", "released", "recorded"].includes(norm(r))).length);
@@ -820,9 +1055,11 @@
         showLoadResult(failures, { reports: "laboratory reports", tests: "laboratory test catalog" }, failureReasons);
     };
 
-    const loadPrescriptionPage = async () => {
+    const loadPrescriptionPage = async (refresh = false) => {
         try {
-            const response = await CP.get(CP.API.PRESCRIPTIONS || "/prescriptions");
+            const path = CP.API.PRESCRIPTIONS || "/prescriptions";
+            if (refresh) responseCache.delete(path);
+            const response = await cachedGet(path);
             const items = rows(response, "data");
             renderTable("prescriptionsTableBody", items, [
                 { value: (item) => fmtId("RX", item.prescription_id) },
@@ -841,12 +1078,19 @@
         const refreshLab = document.getElementById("refreshLabReports");
         if (refreshLab && !refreshLab.dataset.dashboardBound) {
             refreshLab.dataset.dashboardBound = "true";
-            refreshLab.addEventListener("click", () => void loadLabReportsPage(role));
+            refreshLab.addEventListener("click", () => {
+                const paths = [CP.API.LABORATORY?.REPORTS];
+                if (["laboratory_staff", "doctor", "administrator", "admin"].includes(role)) {
+                    paths.push(CP.API.LABORATORY?.TESTS);
+                }
+                paths.filter(Boolean).forEach((path) => responseCache.delete(path));
+                void loadLabReportsPage(role);
+            });
         }
         const refreshRx = document.getElementById("refreshPrescriptions");
         if (refreshRx && !refreshRx.dataset.dashboardBound) {
             refreshRx.dataset.dashboardBound = "true";
-            refreshRx.addEventListener("click", loadPrescriptionPage);
+            refreshRx.addEventListener("click", () => loadPrescriptionPage(true));
         }
         for (const searchId of ["labReportSearch", "prescriptionSearch"]) {
             const search = document.getElementById(searchId);
@@ -864,19 +1108,58 @@
 
     const markLoading = () => {
         document.querySelectorAll(".stat-card h3").forEach((element) => {
-            element.textContent = "…";
+            element.textContent = "";
+            element.classList?.add("cp-skeleton");
             element.setAttribute("aria-busy", "true");
         });
+        document.querySelectorAll(".dashboard-panel").forEach((panel) => panel.setAttribute("aria-busy", "true"));
+        document.querySelectorAll(".dashboard-content tbody").forEach((tbody) => {
+            const columns = tbody.closest("table")?.querySelectorAll("thead th").length || 4;
+            tbody.replaceChildren();
+            tbody.setAttribute("aria-busy", "true");
+            for (let rowIndex = 0; rowIndex < 3; rowIndex++) {
+                const row = tbody.insertRow();
+                for (let columnIndex = 0; columnIndex < columns; columnIndex++) {
+                    const cell = row.insertCell();
+                    const placeholder = document.createElement("span");
+                    placeholder.className = "cp-skeleton-line";
+                    placeholder.setAttribute("aria-hidden", "true");
+                    cell.appendChild(placeholder);
+                }
+            }
+        });
+        document.querySelectorAll(".cp-alert-list, .workspace-list").forEach((list) => {
+            list.replaceChildren();
+            const item = document.createElement("li");
+            item.className = "cp-skeleton-line";
+            item.setAttribute("aria-hidden", "true");
+            list.appendChild(item);
+        });
+        document.querySelectorAll('[id$="Chart"]').forEach((chart) => {
+            chart.replaceChildren();
+            const placeholder = document.createElement("div");
+            placeholder.className = "cp-chart-skeleton";
+            placeholder.setAttribute("aria-hidden", "true");
+            chart.appendChild(placeholder);
+        });
+        document.querySelectorAll(".cp-panel-error").forEach((state) => state.remove());
     };
 
     const clearLoading = () => {
         document.querySelectorAll(".stat-card h3").forEach((element) => {
-            if (element.textContent === "…") {
+            if (element.classList?.contains("cp-skeleton") && !String(element.textContent || "").trim()) {
                 element.textContent = "N/A";
                 element.title = "No data was returned for this dashboard value.";
             }
+            element.classList?.remove("cp-skeleton");
             element.removeAttribute("aria-busy");
         });
+        document.querySelectorAll(".dashboard-panel").forEach((panel) => panel.removeAttribute("aria-busy"));
+        document.querySelectorAll(".dashboard-content tbody").forEach((tbody) => {
+            tbody.removeAttribute("aria-busy");
+            tbody.querySelectorAll(".cp-skeleton-line").forEach((placeholder) => placeholder.remove());
+        });
+        document.querySelectorAll(".cp-chart-skeleton").forEach((placeholder) => placeholder.remove());
     };
 
     CP.loadDashboard = async (verifiedUser = CP.getUser?.()) => {
@@ -888,6 +1171,13 @@
             setNotice("This dashboard is not available to the verified account role.", true);
             return;
         }
+        const rangeControl = document.getElementById("dashboardDateFilter");
+        if (["today", "week", "month"].includes(rangeControl?.value)) {
+            selectedPeriod = rangeControl.value;
+        }
+        activeDashboardUser = verifiedUser;
+        installDateFilter();
+        updateDateRangeLabel();
         markLoading();
         try {
             const path = String(window.location.pathname || "");
@@ -895,10 +1185,8 @@
                 bindLandingPageControls(role);
                 await loadLabReportsPage(role);
             } else if (path.includes("/pages/prescriptions")) {
-                if (!CP.API.PRESCRIPTIONS) {
-                    bindLandingPageControls(role);
-                    loadPrescriptionPage();
-                }
+                bindLandingPageControls(role);
+                await loadPrescriptionPage();
             }
             else if (role === "administrator" || role === "admin") await loadAdmin();
             else if (role === "doctor") await loadDoctor(verifiedUser);

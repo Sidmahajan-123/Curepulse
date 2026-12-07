@@ -1,0 +1,89 @@
+.cp-dashboard-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -4px 0 18px;
+    padding: 12px 15px;
+    border: 1px solid var(--cp-border);
+    border-radius: 13px;
+    background: #fff;
+    color: var(--cp-ink);
+}
+.cp-dashboard-toolbar label { font-size: 12px; font-weight: 700; }
+.cp-dashboard-toolbar select {
+    min-width: 145px;
+    min-height: 38px;
+    padding: 7px 32px 7px 10px;
+    border: 1px solid var(--cp-border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--cp-ink);
+    font: inherit;
+    font-size: 12px;
+}
+.cp-date-range-label { margin-left: auto; color: var(--cp-muted); font-size: 11px; }
+.cp-panel-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 13px;
+    padding: 11px 13px;
+    border: 1px solid #efd5d4;
+    border-radius: 10px;
+    background: #fff6f5;
+    color: #8b4541;
+    font-size: 12px;
+}
+.cp-panel-error .btn { min-height: 34px; padding: 5px 12px; }
+.cp-skeleton {
+    position: relative;
+    width: 76px;
+    height: 29px;
+    overflow: hidden;
+    color: transparent !important;
+    border-radius: 6px;
+    background: #edf2f4;
+}
+.cp-skeleton::after,
+.cp-skeleton-line::after,
+.cp-chart-skeleton::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent);
+    animation: cp-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.cp-skeleton-line {
+    position: relative;
+    display: block;
+    width: min(100%, 170px);
+    height: 12px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #edf2f4;
+}
+.cp-chart-skeleton {
+    position: relative;
+    height: 155px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f3f7f8, #eaf0f2);
+}
+.cp-dashboard-toolbar :focus-visible,
+.cp-panel-error button:focus-visible { outline: 3px solid rgba(8,127,140,.34); outline-offset: 2px; }
+@keyframes cp-skeleton-shimmer { to { transform: translateX(100%); } }
+@media (max-width: 620px) {
+    .cp-dashboard-toolbar { align-items: stretch; }
+    .cp-dashboard-toolbar label { width: 100%; }
+    .cp-dashboard-toolbar select { flex: 1; }
+    .cp-date-range-label { width: 100%; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cp-skeleton::after,
+    .cp-skeleton-line::after,
+    .cp-chart-skeleton::after { animation: none; }
+}

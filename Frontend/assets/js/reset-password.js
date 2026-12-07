@@ -22,12 +22,12 @@
     const tokenHash = getParam("token_hash");
     const recoveryType = getParam("type") || "recovery";
     const providerError = getParam("error") || getParam("error_code");
-    const providerErrorDescription = getParam("error_description");
     const authCode = getParam("code");
 
     const hasTokenPair = Boolean(accessToken && refreshToken);
     const hasTokenHash = Boolean(tokenHash && (!recoveryType || recoveryType.toLowerCase() === "recovery"));
     const hasResetCredentials = hasTokenPair || hasTokenHash;
+    let inviteVerified = recoveryType.toLowerCase() !== "invite";
 
     if (hasResetCredentials || providerError || authCode) {
         window.history?.replaceState?.(
@@ -49,13 +49,52 @@
     };
 
     if (providerError) {
-        const expired = /expired|otp_expired/i.test(`${providerError} ${providerErrorDescription || ""}`);
-        lockInvalidRecovery(
-            expired
-                ? "This password reset link is invalid or has expired. Please request a new password reset email."
-                : "This password reset link is invalid or has expired. Please request a new password reset email."
-        );
+        if (recoveryType.toLowerCase() === "invite") {
+            lockInvalidRecovery("This account invitation link is invalid or has expired. Please contact the hospital to request a new invitation.");
+        } else {
+            lockInvalidRecovery("This password reset link is invalid or has expired. Please request a new password reset email.");
+        }
         return;
+    }
+
+    if (recoveryType.toLowerCase() === "invite") {
+        if (!hasTokenPair) {
+            lockInvalidRecovery("This account invitation link is invalid or has expired. Please contact the hospital to request a new invitation.");
+            return;
+        }
+
+        if (formFieldsWrap) formFieldsWrap.hidden = true;
+        if (expiredPanel) expiredPanel.hidden = true;
+        if (submitButton) submitButton.disabled = true;
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), CP.config.REQUEST_TIMEOUT || 15000);
+        fetch(`${CP.config.API_BASE_URL}${CP.config.ENDPOINTS.PROFILE}`, {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${accessToken}`
+            },
+            signal: controller.signal
+        }).then(async (response) => {
+            const result = await response.json().catch(() => null);
+            if (!response.ok || result?.success !== true) {
+                throw new Error("Invitation verification failed.");
+            }
+            inviteVerified = true;
+            if (formFieldsWrap) formFieldsWrap.hidden = false;
+            if (expiredPanel) expiredPanel.hidden = true;
+            if (submitButton) submitButton.disabled = false;
+            CP.showMessage(
+                form,
+                "Your email is verified. Choose a password to finish setting up your patient account.",
+                "success"
+            );
+        }).catch(() => {
+            lockInvalidRecovery("We could not confirm this invitation. Check your connection and reopen the email link, or contact the hospital for help.");
+        }).finally(() => {
+            clearTimeout(timeout);
+        });
     }
 
     if (!hasResetCredentials) {
@@ -93,7 +132,7 @@
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (isSubmitting || resetSucceeded) return;
+        if (isSubmitting || resetSucceeded || !inviteVerified) return;
         CP.clearFieldErrors?.(form);
 
         const button = form.querySelector('button[type="submit"]');

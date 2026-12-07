@@ -21,22 +21,28 @@ const makeResponse = (status, value, json = true) => ({
     text: async () => String(value)
 });
 
-const createHarness = ({ fetchImpl = async () => makeResponse(500, { message: "Unexpected request" }), elements = {}, pathname = "/login.html", search = "", hash = "", hostname = "localhost", origin = "http://localhost:5500" } = {}) => {
+const createHarness = ({ fetchImpl = async () => makeResponse(500, { message: "Unexpected request" }), elements = {}, pathname = "/login.html", search = "", hash = "", hostname = "localhost", origin = "http://localhost:5500", authRoot = null } = {}) => {
     const localStorage = new MemoryStorage();
     const sessionStorage = new MemoryStorage();
     const documentListeners = {};
     const historyCalls = [];
+    const styles = [];
     const window = {
         location: { hostname, origin, pathname, search, hash, href: "" },
         history: { replaceState: (...args) => historyCalls.push(args) }
     };
     const document = {
         body: { dataset: {} },
+        head: { appendChild: (element) => styles.push(element) },
         addEventListener: (name, handler) => { documentListeners[name] = handler; },
         getElementById: (id) => elements[id] || null,
-        querySelector: () => null,
-        createElement: () => ({ className: "", setAttribute() {}, remove() {}, style: {} })
+        querySelector: (selector) => selector === ".auth-page" ? authRoot : null,
+        createElement: (tagName) => ({ tagName, dataset: {}, className: "", setAttribute() {}, remove() {}, style: {} })
     };
+    if (authRoot) {
+        authRoot.querySelector = () => null;
+        authRoot.insertBefore = (element) => { authRoot.navigation = element; };
+    }
     const context = {
         window, document, localStorage, sessionStorage, console,
         AbortController, FormData, URLSearchParams, setTimeout, clearTimeout,
@@ -45,7 +51,7 @@ const createHarness = ({ fetchImpl = async () => makeResponse(500, { message: "U
     const run = (filename) => vm.runInNewContext(fs.readFileSync(path.join(jsRoot, filename), "utf8"), context, { filename });
     run("app.js");
     run("auth.js");
-    return { context, window, document, localStorage, sessionStorage, documentListeners, historyCalls, run };
+    return { context, window, document, localStorage, sessionStorage, documentListeners, historyCalls, styles, authRoot, run };
 };
 
 const fakeForm = () => {
@@ -98,6 +104,30 @@ test("patient login stores the selected session and routes only after server pro
         password: "sample-password",
         captchaId: "cap-login-1",
         captchaAnswer: "ABC234"
+    });
+
+    test("auth pages share CurePulse navigation with paths relative to their page depth", () => {
+        const loginRoot = {};
+        const login = createHarness({ pathname: "/login.html", authRoot: loginRoot });
+        assert.match(loginRoot.navigation.innerHTML, /CurePulse/);
+        assert.match(loginRoot.navigation.innerHTML, /src="assets\/images\/branding\/curepulse-logo\.png"/);
+        assert.match(loginRoot.navigation.innerHTML, /href="pages\/register\.html"/);
+        assert.ok(login.styles.some((style) => style.href === "assets/css/auth-navigation.css"));
+        assert.equal(login.styles.some((style) => style.href === "assets/css/auth-pages.css"), false);
+
+        const registerRoot = {};
+        const registration = createHarness({ pathname: "/pages/register.html", authRoot: registerRoot });
+        assert.match(registerRoot.navigation.innerHTML, /src="\.\.\/assets\/images\/branding\/curepulse-logo\.png"/);
+        assert.match(registerRoot.navigation.innerHTML, /href="\.\.\/pages\/register\.html"/);
+        assert.ok(registration.styles.some((style) => style.href === "../assets/css/auth-navigation.css"));
+        assert.ok(registration.styles.some((style) => style.href === "../assets/css/auth-pages.css"));
+
+        for (const page of ["forgot-password", "reset-password"]) {
+            const recoveryRoot = {};
+            const recovery = createHarness({ pathname: `/pages/${page}.html`, authRoot: recoveryRoot });
+            assert.match(recoveryRoot.navigation.innerHTML, /CurePulse/);
+            assert.ok(recovery.styles.some((style) => style.href === "../assets/css/auth-navigation.css"));
+        }
     });
     assert.equal(profileCall.options.headers.Authorization, "Bearer access-test");
 });
@@ -173,7 +203,7 @@ test("login shows and clears its loading state around a failed request", async (
     assert.equal(h.sessionStorage.getItem("curepulse_token"), null);
 });
 
-test("login API URL resolves to the configured local backend for the frontend origin", () => {
+test("login API URL resolves to the configured Render backend for the production frontend", () => {
     const h = createHarness({
         hostname: "127.0.0.1",
         origin: "http://127.0.0.1:8080"
@@ -192,13 +222,17 @@ test("login API URL resolves to the configured local backend for the frontend or
     // Production origin never leaks localhost:5000 from config.js
     const prod = createHarness({
         pathname: "/login.html",
-        hostname: "curepulse.example.org",
-        origin: "https://curepulse.example.org"
+        hostname: "curepulse-hms199.netlify.app",
+        origin: "https://curepulse-hms199.netlify.app"
     });
     prod.run("config.js");
     prod.run("app.js");
     assert.equal(prod.context.window.API_BASE_URL, undefined);
-    assert.equal(prod.context.window.CurePulse.CONFIG.API_BASE_URL, "https://curepulse.example.org/api");
+    assert.equal(prod.context.window.CurePulse.CONFIG.API_BASE_URL, "https://curepulsehms.onrender.com/api");
+    assert.equal(
+        prod.context.window.CurePulse.buildURL("/auth/login"),
+        "https://curepulsehms.onrender.com/api/auth/login"
+    );
 });
 
 test("profile role mismatch prevents access and redirects to the server role dashboard", async () => {
@@ -394,6 +428,70 @@ test("reset page removes token parameters from the address bar and posts to rese
     assert.deepEqual(JSON.parse(calls[0].options.body), { accessToken: "one", refreshToken: "two", password: "new-password", captchaId: "", captchaAnswer: "" });
 });
 
+test("Supabase invite callback verifies email and submits a user-chosen password with the invite token pair", async () => {
+    const form = fakeForm();
+    const calls = [];
+    const h = createHarness({
+        pathname: "/pages/reset-password.html",
+        search: "?type=invite",
+        hash: "#access_token=invite-access&refresh_token=invite-refresh&type=invite",
+        elements: {
+            resetPasswordForm: form.form,
+            resetFormFields: { hidden: true },
+            newPassword: { value: "PatientChosen123!" },
+            confirmPassword: { value: "PatientChosen123!" }
+        },
+        fetchImpl: async (url, options) => {
+            calls.push({ url, options });
+            return makeResponse(200, { success: true, user: { user_id: 7, role: "patient" } });
+        }
+    });
+
+    h.run("reset-password.js");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.equal(h.historyCalls[0][2], "/pages/reset-password.html");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, "http://localhost:5000/api/auth/profile");
+    assert.equal(calls[0].options.headers.Authorization, "Bearer invite-access");
+    assert.match(form.feedback.textContent, /email is verified/i);
+    assert.doesNotMatch(form.feedback.textContent, /temporary password/i);
+    assert.equal(h.document.getElementById("resetFormFields").hidden, false);
+
+    await form.form.handlers.submit({ preventDefault() {} });
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].url, "http://localhost:5000/api/auth/reset-password");
+    assert.deepEqual(JSON.parse(calls[1].options.body), {
+        accessToken: "invite-access",
+        refreshToken: "invite-refresh",
+        password: "PatientChosen123!",
+        captchaId: "",
+        captchaAnswer: ""
+    });
+    assert.equal(h.localStorage.getItem("curepulse_token"), null);
+    assert.equal(h.sessionStorage.getItem("curepulse_token"), null);
+});
+
+test("expired invite callbacks show invitation-specific recovery guidance", () => {
+    const form = fakeForm();
+    const fields = {
+        resetPasswordForm: form.form,
+        resetFormFields: { hidden: false },
+        resetRecoveryExpiredPanel: { hidden: true }
+    };
+    const h = createHarness({
+        pathname: "/pages/reset-password.html",
+        search: "?type=invite&error=access_denied",
+        elements: fields
+    });
+
+    h.run("reset-password.js");
+
+    assert.match(form.feedback.textContent, /account invitation link is invalid or has expired/i);
+    assert.equal(fields.resetFormFields.hidden, true);
+    assert.equal(fields.resetRecoveryExpiredPanel.hidden, false);
+});
+
 test("backend or CORS outage returns an accurate network message and does not clear a remembered session", async () => {
     const h = createHarness({ fetchImpl: async () => { throw new TypeError("offline"); } });
     h.context.window.CurePulse.saveSession({ access_token: "a", refresh_token: "r" }, { role: "patient" }, true);
@@ -463,13 +561,17 @@ test("config.js sets API_BASE_URL and file protocol never produces file:///api",
     // Production origin never leaks localhost:5000 from config.js
     const prod = createHarness({
         pathname: "/login.html",
-        hostname: "curepulse.example.org",
-        origin: "https://curepulse.example.org"
+        hostname: "curepulse-hms199.netlify.app",
+        origin: "https://curepulse-hms199.netlify.app"
     });
     prod.run("config.js");
     prod.run("app.js");
     assert.equal(prod.context.window.API_BASE_URL, undefined);
-    assert.equal(prod.context.window.CurePulse.CONFIG.API_BASE_URL, "https://curepulse.example.org/api");
+    assert.equal(prod.context.window.CurePulse.CONFIG.API_BASE_URL, "https://curepulsehms.onrender.com/api");
+    assert.equal(
+        prod.context.window.CurePulse.buildURL("/auth/login"),
+        "https://curepulsehms.onrender.com/api/auth/login"
+    );
 });
 
 test("login and register validate inputs before calling fetch", async () => {

@@ -163,12 +163,15 @@
      */
     async function loadHeaderNotifications(listHost) {
         if (!listHost || !CP.isAuthenticated?.()) return;
+        if (listHost.dataset.loaded === "true" || listHost.dataset.loading === "true") return;
+        listHost.dataset.loading = "true";
         listHost.innerHTML = '<div class="cp-notif-empty">Loading notifications…</div>';
         try {
             const response = await CP.get(CP.API.NOTIFICATIONS);
             const items = CP.getArray ? CP.getArray(response) : (response?.data || []);
             if (!items.length) {
                 listHost.innerHTML = '<div class="cp-notif-empty">No notifications for your account yet.</div>';
+                listHost.dataset.loaded = "true";
                 return;
             }
             listHost.replaceChildren();
@@ -193,6 +196,7 @@
                             await CP.patch(`${CP.API.NOTIFICATIONS}/${encodeURIComponent(item.notification_id)}/read`, {});
                             const cur = Number(document.getElementById("notificationCount")?.textContent || 0);
                             if (cur > 0) updateNotificationCounter(cur - 1);
+                            delete listHost.dataset.loaded;
                             await Promise.all([loadHeaderNotifications(listHost), loadNotificationCount()]);
                         } catch (err) {
                             markBtn.disabled = false;
@@ -203,8 +207,20 @@
                 }
                 listHost.appendChild(row);
             });
+            listHost.dataset.loaded = "true";
         } catch (error) {
             listHost.innerHTML = `<div class="cp-notif-empty is-error">${escapeHtml(error?.message || "Unable to load notifications right now.")}</div>`;
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "cp-notif-mark-btn";
+            retry.textContent = "Retry";
+            retry.addEventListener("click", () => {
+                delete listHost.dataset.loaded;
+                void loadHeaderNotifications(listHost);
+            });
+            listHost.appendChild(retry);
+        } finally {
+            delete listHost.dataset.loading;
         }
     }
 
@@ -217,6 +233,11 @@
             link.href = `${getRootPrefix()}assets/css/workspace.css`;
             link.dataset.curepulseWorkspace = "true";
             document.head.appendChild(link);
+            const dashboardStates = document.createElement("link");
+            dashboardStates.rel = "stylesheet";
+            dashboardStates.href = `${getRootPrefix()}assets/css/dashboard-states.css`;
+            dashboardStates.dataset.curepulseDashboardStates = "true";
+            document.head.appendChild(dashboardStates);
             const visuals = document.createElement("script");
             visuals.src = `${getRootPrefix()}assets/js/visuals.js`;
             visuals.defer = true;
@@ -345,6 +366,7 @@
                 try {
                     await CP.patch(`${CP.API.NOTIFICATIONS}/read-all`, {});
                     updateNotificationCounter(0);
+                    delete listHost.dataset.loaded;
                     await Promise.all([loadHeaderNotifications(listHost), loadNotificationCount()]);
                 } catch (err) {
                     CP.handleError?.(err);

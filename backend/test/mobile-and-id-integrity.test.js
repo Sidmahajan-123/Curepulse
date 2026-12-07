@@ -21,7 +21,7 @@ test("formatPhoneForStorage normalizes supported Indian and E.164 numbers consis
     assert.equal(formatPhoneForStorage(""), null);
 });
 
-test("Public booking normalizes mobile number consistently, links existing patients without duplicates, and prevents post-booking password exposure", async () => {
+test("Public booking normalizes mobile number, links invited accounts without generating or exposing a password", async () => {
     const authCtrlPath = require.resolve("../src/controllers/authController");
     const apptCtrlPath = require.resolve("../src/controllers/appointmentController");
     const apptRoutesPath = require.resolve("../src/routes/appointmentRoutes");
@@ -51,6 +51,9 @@ test("Public booking normalizes mobile number consistently, links existing patie
         invites: [],
         resetEmails: [],
         authUsers: new Map(),
+        inviteFailure: false,
+        linkFailure: false,
+        passwordUpdateCalls: 0,
         users: [
             { user_id: 1, full_name: "Dr. Cardiologist", email: "doc@hospital.test", role: "doctor", status: "active" },
             { user_id: 2, full_name: "Legacy Unformatted Patient", email: "legacy@example.test", phone: null, role: "patient", status: "active", auth_user_id: "auth-legacy" }
@@ -67,12 +70,27 @@ test("Public booking normalizes mobile number consistently, links existing patie
         auth: {
             admin: {
                 async inviteUserByEmail(email, opts) {
+                    if (db.inviteFailure) return { data: { user: null }, error: { code: "email_delivery_failed", status: 500 } };
                     const clean = String(email).trim().toLowerCase();
                     if (db.authUsers.has(clean)) return { data: { user: null }, error: { code: "email_exists", status: 422 } };
                     const id = `auth-inv-${++db.nextId}`;
-                    db.authUsers.set(clean, { id, email: clean, ...opts });
+                    const user = {
+                        id,
+                        email: clean,
+                        user_metadata: opts.data,
+                        app_metadata: { provider: "email", providers: ["email"] },
+                        email_confirmed_at: null
+                    };
+                    db.authUsers.set(clean, user);
                     db.invites.push({ email: clean, opts });
-                    return { data: { user: { id, email: clean } }, error: null };
+                    return { data: { user }, error: null };
+                },
+                async updateUserById(id, updates) {
+                    db.passwordUpdateCalls++;
+                    const user = [...db.authUsers.values()].find((item) => item.id === id);
+                    if (!user) return { error: { message: "user missing" } };
+                    Object.assign(user, updates);
+                    return { data: { user }, error: null };
                 },
                 async createUser({ email, password, user_metadata, app_metadata }) {
                     const clean = String(email).trim().toLowerCase();
@@ -102,6 +120,9 @@ test("Public booking normalizes mobile number consistently, links existing patie
                 order() { return b; },
                 async maybeSingle() {
                     if (op === "update") {
+                        if (table === "users" && db.linkFailure) {
+                            return { data: null, error: { message: "patient account link failed" } };
+                        }
                         const list = db[table].filter((r) => filters.every((f) => f(r)));
                         list.forEach((r) => Object.assign(r, payload));
                         return { data: list[0] || null, error: null };
@@ -254,15 +275,13 @@ test("Public booking normalizes mobile number consistently, links existing patie
             assert.equal(legacyJson.appointment.patient_id, 22);
             assert.equal(db.users.find((u) => u.user_id === 2).phone, "+919123456789");
 
-            // 5. Post-booking activation email never exposes generated password and links guest cleanly
+            // 5. Post-booking account invitation links the existing guest without setting a password.
             const activateRes = await fetch(`${base}/api/appointments/public/create-account`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     appointment_id: newJson.appointment.appointment_id,
                     email: "aarav@example.test",
-                    phone: "9876543210",
-                    send_activation_email: true,
                     captchaId: "c1",
                     captchaAnswer: "OK"
                 })
@@ -271,8 +290,99 @@ test("Public booking normalizes mobile number consistently, links existing patie
             const activateJson = await activateRes.json();
             assert.equal(activateJson.accountCreated, true);
             assert.equal(activateJson.activationEmailSent, true);
+            assert.equal(activateJson.emailConfirmationRequired, true);
             assert.equal("temporaryPassword" in activateJson, false);
+            assert.equal("password" in activateJson, false);
             assert.equal(db.users.find((u) => u.email === "aarav@example.test").auth_user_id?.startsWith("auth-inv-"), true);
+            const invitedUser = db.authUsers.get("aarav@example.test");
+            assert.equal("password" in invitedUser, false);
+            assert.equal(invitedUser.email_confirmed_at, null);
+            assert.equal(invitedUser.app_metadata.provider, "email");
+            assert.equal(invitedUser.user_metadata.full_name, "Aarav Kulkarni");
+            assert.equal(invitedUser.user_metadata.phone, "+919876543210");
+            assert.equal(db.passwordUpdateCalls, 0);
+            assert.equal("password" in db.invites[0].opts, false);
+            assert.equal(db.patients.filter((p) => p.user_id === db.users.find((u) => u.email === "aarav@example.test").user_id).length, 1);
+            assert.equal("password" in db.users.find((u) => u.email === "aarav@example.test"), false);
+            assert.equal("password" in db.patients[0], false);
+
+            const duplicateAccountRes = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: newJson.appointment.appointment_id,
+                    email: "aarav@example.test",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            assert.equal(duplicateAccountRes.status, 409);
+            const duplicateAccountJson = await duplicateAccountRes.json();
+            assert.equal("temporaryPassword" in duplicateAccountJson, false);
+
+            const failedInviteBooking = await fetch(`${base}/api/appointments/public`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    patient_name: "Mira Shah",
+                    patient_email: "mira@example.test",
+                    patient_phone: "9876543211",
+                    department_id: 1,
+                    doctor_id: 11,
+                    appointment_date: nextMonday,
+                    appointment_time: "12:00"
+                })
+            });
+            assert.equal(failedInviteBooking.status, 201);
+            const failedInviteAppointment = await failedInviteBooking.json();
+            db.inviteFailure = true;
+            const failedInviteAccount = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: failedInviteAppointment.appointment.appointment_id,
+                    email: "mira@example.test",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            db.inviteFailure = false;
+            assert.equal(failedInviteAccount.status, 502);
+            assert.equal(db.authUsers.has("mira@example.test"), false);
+            assert.equal(db.users.find((u) => u.email === "mira@example.test").auth_user_id ?? null, null);
+            assert.ok(db.appointments.some((a) => a.appointment_id === failedInviteAppointment.appointment.appointment_id));
+
+            const failedLinkBooking = await fetch(`${base}/api/appointments/public`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    patient_name: "Riya Patel",
+                    patient_email: "riya@example.test",
+                    patient_phone: "9876543212",
+                    department_id: 1,
+                    doctor_id: 11,
+                    appointment_date: nextMonday,
+                    appointment_time: "12:30"
+                })
+            });
+            assert.equal(failedLinkBooking.status, 201);
+            const failedLinkAppointment = await failedLinkBooking.json();
+            db.linkFailure = true;
+            const failedLinkAccount = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: failedLinkAppointment.appointment.appointment_id,
+                    email: "riya@example.test",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            db.linkFailure = false;
+            assert.equal(failedLinkAccount.status, 500);
+            assert.equal(db.authUsers.has("riya@example.test"), false);
+            assert.equal(db.users.find((u) => u.email === "riya@example.test").auth_user_id ?? null, null);
+            assert.ok(db.appointments.some((a) => a.appointment_id === failedLinkAppointment.appointment.appointment_id));
         } finally {
             await new Promise((r) => server.close(r));
         }
@@ -387,5 +497,6 @@ test("Frontend confirmation card displays Mobile Number and dashboards display f
 
     const apptJs = fs.readFileSync(path.join(frontendRoot, "assets/js/appointments.js"), "utf8");
     assert.match(apptJs, /\["Mobile Number"/);
-    assert.doesNotMatch(apptJs, /temporaryPassword/);
+    assert.match(apptJs, /\$\("postBookingAccountEmail"\)/);
+    assert.doesNotMatch(apptJs, /temporaryPassword|copyPostBookingPasswordBtn/);
 });

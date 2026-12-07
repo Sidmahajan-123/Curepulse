@@ -35,7 +35,7 @@ const defaultPatient = (patient_id, user_id) => ({
 
 const createDatabase = ({
     patients = [defaultPatient(10, 20)],
-    users = [{ user_id: "20", full_name: "Patient One", email: "p@example.test", phone: "5550000", role: "patient", status: "active" }],
+    users = [{ user_id: "20", full_name: "Patient One", email: "p@example.test", phone: "5550000", role: "patient", status: "active", created_at: "2026-01-02T03:04:05.000Z" }],
     doctors = [{ doctor_id: "30", user_id: "20", department_id: "5" }],
     appointments = [{ appointment_id: "70", patient_id: "10", doctor_id: "30", status: "scheduled" }],
     errors = {}
@@ -265,6 +265,9 @@ test("doctor identity comes from the linked profile, not request parameters", as
     assert.equal(res.statusCode, 200);
     assert.deepEqual(res.body.patients.map((patient) => patient.patient_id), ["10"]);
     assert.equal(db.queries.find((query) => query.table === "doctors").filters.user_id, "20");
+    const userQuery = db.queries.find((query) => query.table === "users");
+    assert.equal(userQuery.selection, "user_id, full_name");
+    assert.equal("registered_at" in res.body.patients[0], false);
 });
 
 test("admin and receptionist patient directory workflows remain available with limited list fields", async () => {
@@ -276,8 +279,9 @@ test("admin and receptionist patient directory workflows remain available with l
 
         assert.equal(res.statusCode, 200);
         assert.deepEqual(Object.keys(res.body.patients[0]).sort(), [
-            "email", "full_name", "patient_id", "phone", "status"
+            "email", "full_name", "patient_id", "phone", "registered_at", "status"
         ]);
+        assert.equal(res.body.patients[0].registered_at, "2026-01-02T03:04:05.000Z");
     }
 });
 

@@ -9,8 +9,7 @@ const {
     isValidId,
     requireBodyObject,
     normalizeIndianMobile,
-    formatPhoneForStorage,
-    generateSecureTempPassword
+    formatPhoneForStorage
 } = require("../utils/validation");
 const { recordAuditLog } = require("../services/auditLogService");
 const {
@@ -2496,7 +2495,6 @@ const createPublicAppointment = async (req, res) => {
         }
 
         let patientId = null;
-        let hasExistingAuthAccount = false;
         let savedPatientPhone = normalizedPhone;
         if (existingUser) {
             if (String(existingUser.role || "").trim().toLowerCase() !== "patient") {
@@ -2525,8 +2523,6 @@ const createPublicAppointment = async (req, res) => {
                     .update({ phone: normalizedPhone })
                     .eq("user_id", existingUser.user_id);
             }
-            hasExistingAuthAccount = Boolean(existingUser.auth_user_id);
-
             const { data: existingPatient, error: patientLookupError } = await serviceClient
                 .from("patients")
                 .select("patient_id")
@@ -2693,7 +2689,6 @@ const createPublicAppointment = async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "Appointment request submitted successfully.",
-            canCreateAccount: !hasExistingAuthAccount,
             appointment: {
                 appointment_id: inserted.appointment_id,
                 appointment_code: `APT-${inserted.appointment_id}`,
@@ -2727,26 +2722,49 @@ const createPublicAppointment = async (req, res) => {
 const createPostBookingPatientAccount = async (req, res) => {
     let serviceClient = null;
     let createdAuthUserId = null;
+    const cleanupInvitedAuthUser = async (authUserId) => {
+        try {
+            const admin = serviceClient?.auth?.admin;
+            if (typeof admin?.deleteUser !== "function") return false;
+            const { error } = await admin.deleteUser(authUserId);
+            if (error) {
+                console.error("Post-booking invited account cleanup failed:", error?.code || "provider_error");
+                return false;
+            }
+            return true;
+        } catch (cleanupError) {
+            console.error("Post-booking invited account cleanup failed:", cleanupError?.code || "provider_error");
+            return false;
+        }
+    };
 
     try {
         const body = requireBodyObject(req, res);
         if (!body) return;
 
-        const {
-            appointment_id: rawAppointmentId,
-            email,
-            phone,
-            name,
-            password: customPassword,
-            send_activation_email: rawSendActivationEmail,
-            use_temporary_password: rawUseTempPassword
-        } = body;
+        const { appointment_id: rawAppointmentId, email } = body;
 
         const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
         if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
             return res.status(400).json({
                 success: false,
                 message: "Enter the email address used for your appointment."
+            });
+        }
+
+        if (!isValidId(rawAppointmentId)) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid appointment reference is required to create an account."
+            });
+        }
+        if (
+            Object.prototype.hasOwnProperty.call(body, "password") ||
+            Object.prototype.hasOwnProperty.call(body, "confirm_password")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords are generated securely for this account flow. Do not send a password."
             });
         }
 
@@ -2762,20 +2780,6 @@ const createPostBookingPatientAccount = async (req, res) => {
                 success: false,
                 message: captchaResult.message || "Enter the verification characters correctly."
             });
-        }
-
-        const useActivationWorkflow =
-            rawSendActivationEmail === true ||
-            rawUseTempPassword === true ||
-            (rawSendActivationEmail !== false && (customPassword === undefined || customPassword === null || String(customPassword) === ""));
-
-        if (!useActivationWorkflow) {
-            if (typeof customPassword !== "string" || customPassword.length < 8) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Password must contain at least 8 characters."
-                });
-            }
         }
 
         const { createServiceClient } = require("./authController");
@@ -2794,11 +2798,44 @@ const createPostBookingPatientAccount = async (req, res) => {
             });
         }
 
+        const appointmentNotVerified = () => res.status(403).json({
+            success: false,
+            message: "Appointment confirmation could not be verified for this email."
+        });
+
         if (!guestUser) {
-            return res.status(404).json({
+            return appointmentNotVerified();
+        }
+
+        const { data: patientRow, error: patientError } = await serviceClient
+            .from("patients")
+            .select("patient_id")
+            .eq("user_id", guestUser.user_id)
+            .maybeSingle();
+        if (patientError) {
+            return res.status(503).json({
                 success: false,
-                message: "No guest appointment booking found for this email address."
+                message: "Unable to verify the patient booking right now. Your appointment remains saved."
             });
+        }
+        if (!patientRow) {
+            return appointmentNotVerified();
+        }
+
+        const { data: apptRow, error: appointmentError } = await serviceClient
+            .from("appointments")
+            .select("appointment_id")
+            .eq("appointment_id", Number(rawAppointmentId))
+            .eq("patient_id", patientRow.patient_id)
+            .maybeSingle();
+        if (appointmentError) {
+            return res.status(503).json({
+                success: false,
+                message: "Unable to verify the appointment right now. Your appointment remains saved."
+            });
+        }
+        if (!apptRow) {
+            return appointmentNotVerified();
         }
 
         if (String(guestUser.role || "").trim().toLowerCase() !== "patient" || guestUser.auth_user_id) {
@@ -2808,63 +2845,14 @@ const createPostBookingPatientAccount = async (req, res) => {
             });
         }
 
-        if (rawAppointmentId !== undefined && rawAppointmentId !== null && String(rawAppointmentId).trim() !== "") {
-            if (!isValidId(rawAppointmentId)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid appointment reference."
-                });
-            }
-            const { data: patientRow } = await serviceClient
-                .from("patients")
-                .select("patient_id")
-                .eq("user_id", guestUser.user_id)
-                .maybeSingle();
-            if (!patientRow) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Patient booking record could not be verified."
-                });
-            }
-            const { data: apptRow } = await serviceClient
-                .from("appointments")
-                .select("appointment_id")
-                .eq("appointment_id", Number(rawAppointmentId))
-                .eq("patient_id", patientRow.patient_id)
-                .maybeSingle();
-            if (!apptRow) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Appointment confirmation could not be verified for this email."
-                });
-            }
-        }
-
-        const formattedSuppliedPhone = typeof phone === "string" && phone.trim() ? formatPhoneForStorage(phone) : null;
-        if (typeof phone === "string" && phone.trim() && !formattedSuppliedPhone) {
-            return res.status(400).json({
+        const accountName = String(guestUser.full_name || "").trim();
+        if (accountName.length < 2) {
+            return res.status(409).json({
                 success: false,
-                message: "Enter a valid 10-digit mobile number."
+                message: "Patient profile details could not be verified. Please contact the hospital."
             });
         }
-        if (formattedSuppliedPhone && guestUser.phone) {
-            const suppliedMob = normalizeIndianMobile(formattedSuppliedPhone);
-            const storedMob = normalizeIndianMobile(guestUser.phone);
-            const phonesMatch = suppliedMob && storedMob
-                ? suppliedMob.local10 === storedMob.local10
-                : formattedSuppliedPhone === formatPhoneForStorage(guestUser.phone);
-            if (!phonesMatch) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Mobile number does not match the booked appointment record."
-                });
-            }
-        }
-
-        const accountName = typeof name === "string" && name.trim().length >= 2
-            ? name.trim()
-            : guestUser.full_name;
-        const accountPhone = formattedSuppliedPhone || formatPhoneForStorage(guestUser.phone) || null;
+        const accountPhone = formatPhoneForStorage(guestUser.phone) || null;
 
         let setupRedirectUrl = null;
         const configuredRedirect = typeof process.env.PASSWORD_RESET_REDIRECT_URL === "string"
@@ -2881,78 +2869,40 @@ const createPostBookingPatientAccount = async (req, res) => {
             }
         }
 
-        let authUser = null;
-        let activationEmailSent = false;
-
-        if (useActivationWorkflow && typeof serviceClient.auth?.admin?.inviteUserByEmail === "function") {
-            const { data: inviteData, error: inviteError } = await serviceClient.auth.admin.inviteUserByEmail(
-                cleanEmail,
-                {
-                    data: {
-                        full_name: accountName,
-                        phone: accountPhone,
-                        role: "patient"
-                    },
-                    ...(setupRedirectUrl ? { redirectTo: setupRedirectUrl } : {})
-                }
-            );
-            if (!inviteError && inviteData?.user?.id) {
-                authUser = inviteData.user;
-                activationEmailSent = true;
-            }
-        }
-
-        if (!authUser && typeof serviceClient.auth?.admin?.createUser === "function") {
-            // Never return or log an internal secret; when activation workflow is used, trigger password-setup email.
-            const accountSecret = useActivationWorkflow ? generateSecureTempPassword(24) : customPassword;
-            const { data: adminAuthData, error: adminAuthError } = await serviceClient.auth.admin.createUser({
-                email: cleanEmail,
-                password: accountSecret,
-                email_confirm: true,
-                user_metadata: {
-                    full_name: accountName,
-                    phone: accountPhone,
-                    role: "patient"
-                },
-                app_metadata: {
-                    must_change_password: useActivationWorkflow
-                }
-            });
-
-            if (adminAuthError || !adminAuthData?.user?.id) {
-                const duplicate = adminAuthError?.code === "email_exists" || adminAuthError?.status === 422 || /already/i.test(adminAuthError?.message || "");
-                return res.status(duplicate ? 409 : 502).json({
-                    success: false,
-                    message: duplicate
-                        ? "An account with this email already exists. Please log in instead."
-                        : "Account could not be created right now. Your appointment remains confirmed."
-                });
-            }
-            authUser = adminAuthData.user;
-
-            if (useActivationWorkflow) {
-                try {
-                    const { supabase } = require("../config/supabase");
-                    if (supabase?.auth?.resetPasswordForEmail) {
-                        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
-                            cleanEmail,
-                            setupRedirectUrl ? { redirectTo: setupRedirectUrl } : {}
-                        );
-                        activationEmailSent = !resetErr;
-                    }
-                } catch {
-                    activationEmailSent = false;
-                }
-            }
-        } else if (!authUser) {
+        const admin = serviceClient.auth?.admin;
+        if (
+            typeof admin?.inviteUserByEmail !== "function" ||
+            typeof admin?.deleteUser !== "function"
+        ) {
             return res.status(503).json({
                 success: false,
                 message: "Account creation service is temporarily unavailable. Your appointment remains confirmed."
             });
         }
 
-        createdAuthUserId = authUser.id;
+        const { data: inviteData, error: inviteError } = await admin.inviteUserByEmail(
+            cleanEmail,
+            {
+                data: {
+                    full_name: accountName,
+                    phone: accountPhone,
+                    role: "patient"
+                },
+                ...(setupRedirectUrl ? { redirectTo: setupRedirectUrl } : {})
+            }
+        );
+        const authUser = inviteData?.user;
+        if (inviteError || !authUser?.id) {
+            const duplicate = inviteError?.code === "email_exists" || inviteError?.status === 422 || /already/i.test(inviteError?.message || "");
+            return res.status(duplicate ? 409 : 502).json({
+                success: false,
+                message: duplicate
+                    ? "An account with this email already exists. Please log in instead."
+                    : "Account could not be created right now. Your appointment remains confirmed."
+            });
+        }
 
+        createdAuthUserId = authUser.id;
         let { data: linkedUser, error: linkError } = await serviceClient
             .from("users")
             .update({
@@ -2977,11 +2927,13 @@ const createPostBookingPatientAccount = async (req, res) => {
         }
 
         if (linkError || !linkedUser || linkedUser.auth_user_id !== authUser.id) {
-            await serviceClient.auth.admin.deleteUser(authUser.id).catch(() => {});
+            const cleanupConfirmed = await cleanupInvitedAuthUser(authUser.id);
             createdAuthUserId = null;
             return res.status(500).json({
                 success: false,
-                message: "Could not link the new account cleanly, so no duplicate account was left behind. Your appointment remains confirmed."
+                message: cleanupConfirmed
+                    ? "Could not link the new account cleanly, so the invited account was removed. Your appointment remains confirmed."
+                    : "Could not link the new account cleanly and account cleanup could not be confirmed. Your appointment remains confirmed; please contact the hospital before retrying."
             });
         }
 
@@ -2993,23 +2945,18 @@ const createPostBookingPatientAccount = async (req, res) => {
             resource: "users",
             resourceId: guestUser.user_id,
             metadata: {
-                activation_email_workflow: useActivationWorkflow,
-                activation_email_sent: activationEmailSent,
-                appointment_id: rawAppointmentId ? Number(rawAppointmentId) : null
+                activation_email_workflow: true,
+                activation_email_sent: true,
+                appointment_id: Number(rawAppointmentId)
             }
         });
 
         return res.status(201).json({
             success: true,
             accountCreated: true,
-            activationEmailSent,
-            mustChangePassword: useActivationWorkflow,
-            message: useActivationWorkflow
-                ? (activationEmailSent
-                    ? "Patient account created. Check your email to activate your account and set your password."
-                    : "Patient account created. Use Forgot Password on the login page to complete your password setup.")
-                : "Patient account created and linked to your appointment. You can now log in.",
-            emailConfirmationRequired: false,
+            activationEmailSent: true,
+            emailConfirmationRequired: true,
+            message: "Patient account created. Check your email to verify your address and set a password before signing in.",
             user: {
                 id: authUser.id,
                 user_id: guestUser.user_id,
@@ -3021,7 +2968,7 @@ const createPostBookingPatientAccount = async (req, res) => {
         });
     } catch (error) {
         if (serviceClient && createdAuthUserId) {
-            await serviceClient.auth?.admin?.deleteUser?.(createdAuthUserId).catch(() => {});
+            await cleanupInvitedAuthUser(createdAuthUserId);
         }
         console.error("Post-booking account creation error:", error?.message || "unknown_error");
         return res.status(500).json({

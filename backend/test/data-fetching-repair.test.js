@@ -15,6 +15,8 @@ const { createPrescription, listPrescriptions, updatePrescription } = require(".
 const { getAllLabReports } = require("../src/controllers/laboratoryController");
 const { createBatch, stockIn, adjustStock, listMovements } = require("../src/controllers/inventoryController");
 const { getMyPatientProfile } = require("../src/controllers/patientController");
+const { getAllBeds } = require("../src/controllers/wardController");
+const authorizeRoles = require("../src/middleware/authorizeRoles");
 const { recordAuditLog } = require("../src/services/auditLogService");
 const { listAuditLogs } = require("../src/controllers/auditLogController");
 const { classifyResult } = require("../scripts/db-diagnostic");
@@ -39,6 +41,62 @@ test("GET /api/admissions and /api/admissions/:id succeed when req.body is undef
     await getAdmissionById(detailReq, detailRes);
     assert.equal(detailRes.statusCode, 200);
     assert.equal(detailRes.body.data.admission_id, 1);
+});
+
+test("GET /api/wards/beds returns the bulk bed list for dashboard summaries", async () => {
+    const sourceBeds = [
+        { bed_id: 1, ward_id: 2, status: "available", patient_id: null },
+        { bed_id: 2, ward_id: 2, status: "occupied", patient_id: 12 }
+    ];
+    let selectedColumns = null;
+    const query = {
+        select(columns) { selectedColumns = columns; return this; },
+        order() { return this; },
+        then(resolve, reject) {
+            const data = sourceBeds.map(({ bed_id, status }) => ({ bed_id, status }));
+            return Promise.resolve({ data, error: null }).then(resolve, reject);
+        }
+    };
+    const supabase = { from: (table) => {
+        assert.equal(table, "beds");
+        return query;
+    }};
+    const res = createResponse();
+
+    await getAllBeds(createRequest({ role: "admin", profile: { user_id: 1 }, supabase }), res);
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.count, 2);
+    assert.deepEqual(res.body.data.map((bed) => bed.bed_id), [1, 2]);
+    assert.equal(selectedColumns, "bed_id, status");
+    assert.equal("patient_id" in res.body.data[1], false);
+});
+
+test("GET /api/wards/beds requires authentication and only allows receptionist or admin", async () => {
+    const source = fs.readFileSync(path.resolve(__dirname, "../src/routes/wardRoutes.js"), "utf8");
+    const authenticationPosition = source.indexOf("router.use(authMiddleware)");
+    const bedsRoutePosition = source.indexOf('router.get("/beds", authorizeRoles("receptionist", "admin"), getAllBeds)');
+    assert.ok(authenticationPosition >= 0);
+    assert.ok(bedsRoutePosition > authenticationPosition);
+
+    const authorize = authorizeRoles("receptionist", "admin");
+    for (const role of ["admin", "receptionist"]) {
+        const req = { auth: { profile: { role } } };
+        const res = createResponse();
+        let nextCalled = false;
+        authorize(req, res, () => { nextCalled = true; });
+        assert.equal(nextCalled, true, role);
+        assert.equal(res.statusCode, null, role);
+    }
+
+    for (const role of ["patient", "doctor"]) {
+        const req = { auth: { profile: { role } } };
+        const res = createResponse();
+        let nextCalled = false;
+        authorize(req, res, () => { nextCalled = true; });
+        assert.equal(nextCalled, false, role);
+        assert.equal(res.statusCode, 403, role);
+    }
 });
 
 test("createPrescription writes live instructions and quantity=1 and serializes notes/created_at", async () => {
@@ -297,7 +355,8 @@ test("frontend dashboard.js renders live lab_reports test_date, result, remarks 
         },
         normalizeRole: (r) => String(r || "").toLowerCase(),
         formatDate: (v) => (v ? `FMT:${String(v).slice(0, 10)}` : "—"),
-        today: () => "2026-11-29",
+        toIsoDate: (v) => (v ? String(v).slice(0, 10) : ""),
+        today: () => "2026-11-25",
         async get(u) {
             if (u === "/laboratory/reports") {
                 return {

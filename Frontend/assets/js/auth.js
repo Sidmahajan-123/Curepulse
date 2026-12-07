@@ -7,16 +7,46 @@
         return;
     }
 
-    const authPage = window.location.pathname.match(/\/(register|forgot-password|reset-password)\.html$/)?.[1];
+    const authPage = window.location.pathname.match(/\/(login|register|forgot-password|reset-password)\.html$/)?.[1];
     if (authPage) {
-        document.body.dataset.authPage = authPage === "forgot-password" ? "forgot" : authPage === "reset-password" ? "reset" : "register";
-        if (typeof document.querySelector === "function" && !document.querySelector('link[data-curepulse-auth-style]')) {
+        if (document.body?.dataset) {
+            document.body.dataset.authPage = authPage === "forgot-password"
+                ? "forgot"
+                : authPage === "reset-password" ? "reset" : authPage;
+        }
+        const canAddStyles = typeof document.querySelector === "function" &&
+            typeof document.createElement === "function" &&
+            typeof document.head?.appendChild === "function";
+        if (authPage !== "login" && canAddStyles && !document.querySelector('link[data-curepulse-auth-style]')) {
             const style = document.createElement("link");
             style.rel = "stylesheet";
-            style.href = "../assets/css/auth-pages.css";
+            style.href = `${window.location.pathname.includes("/pages/") ? "../" : ""}assets/css/auth-pages.css`;
             if (style.dataset) style.dataset.curepulseAuthStyle = "true";
             else style.setAttribute?.("data-curepulse-auth-style", "true");
             document.head?.appendChild?.(style);
+        }
+        if (canAddStyles && !document.querySelector('link[data-curepulse-auth-navigation]')) {
+            const style = document.createElement("link");
+            style.rel = "stylesheet";
+            style.href = `${window.location.pathname.includes("/pages/") ? "../" : ""}assets/css/auth-navigation.css`;
+            if (style.dataset) style.dataset.curepulseAuthNavigation = "true";
+            else style.setAttribute?.("data-curepulse-auth-navigation", "true");
+            document.head?.appendChild?.(style);
+        }
+        const authRoot = document.querySelector?.(".auth-page");
+        if (authRoot && !authRoot.querySelector?.(".cp-auth-navbar")) {
+            const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
+            const currentPage = authPage === "forgot-password" ? "forgot" : authPage;
+            const nav = document.createElement("header");
+            nav.className = "cp-auth-navbar";
+            nav.setAttribute("aria-label", "CurePulse navigation");
+            nav.innerHTML = `<a class="cp-auth-brand" href="${prefix}index.html" aria-label="CurePulse home"><img src="${prefix}assets/images/branding/curepulse-logo.png" alt=""><span>Cure<span>Pulse</span></span></a>
+                <nav class="cp-auth-links" aria-label="Account navigation">
+                    <a href="${prefix}index.html">Home</a>
+                    <a href="${prefix}login.html"${currentPage === "login" ? ' aria-current="page"' : ""}>Login</a>
+                    <a href="${prefix}pages/register.html"${currentPage === "register" ? ' aria-current="page"' : ""}>Register</a>
+                </nav>`;
+            authRoot.insertBefore(nav, authRoot.firstChild);
         }
     }
 

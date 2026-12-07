@@ -50,6 +50,7 @@ const serializePatient = (patient, user, role, view = "detail") => {
             result.email = user?.email || null;
             result.phone = user?.phone || null;
             result.status = user?.status || null;
+            result.registered_at = user?.created_at || null;
         }
         return result;
     }
@@ -105,10 +106,15 @@ const getPatientListColumns = () => {
     return "patient_id, user_id";
 };
 
-const getPatientListUserColumns = (role) =>
-    role === "doctor"
-        ? "user_id, full_name"
-        : "user_id, full_name, email, phone, status";
+const getPatientListUserColumns = (role) => {
+    if (role === "doctor") return "user_id, full_name";
+
+    const columns = ["user_id", "full_name", "email", "phone", "status"];
+    if (["administrator", "admin", "receptionist"].includes(role)) {
+        columns.push("created_at");
+    }
+    return columns.join(", ");
+};
 
 const getPatientDetailColumns = (role) => {
     if (role === "doctor") {

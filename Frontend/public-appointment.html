@@ -163,6 +163,17 @@
         .post-booking-account-box h3 {
             font-size:18px; margin-bottom:6px; color:#102d40;
         }
+        .post-booking-account-choice,.post-booking-credentials {
+            margin-top:16px; padding:16px; border:1px solid #d5e7f3;
+            border-radius:12px; background:#fff;
+        }
+        .post-booking-credentials { background:#f7fbfe; }
+        .post-booking-credential-value {
+            display:block; margin-top:6px; padding:11px 12px; border-radius:8px;
+            background:#fff; border:1px solid #cbd5e1; color:#102d40;
+            font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+            overflow-wrap:anywhere; user-select:all;
+        }
         .post-booking-captcha-row {
             display:flex; align-items:center; gap:10px; margin:8px 0;
         }
@@ -326,48 +337,29 @@
                 <div class="confirmation-card-banner">
                     <span class="confirmation-badge">Confirmed</span>
                     <h2 style="margin-bottom:4px;">Appointment Booked Successfully</h2>
-                    <p style="margin:0;color:#145a32;font-size:14px;">Your appointment has been booked successfully. A CurePulse patient account can be created or linked to your booking below so you can activate your account and manage your care.</p>
+                    <p style="margin:0;color:#145a32;font-size:14px;">Your appointment has been booked successfully.</p>
                 </div>
 
                 <dl id="confirmedAppointmentDetails" class="confirmation-details"></dl>
 
                 <div id="postBookingAccountSection" class="post-booking-account-box">
-                    <h3>Activate Your CurePulse Patient Account</h3>
+                    <h3>Your appointment has been booked successfully. Would you like to create a patient account?</h3>
                     <p style="color:#526775;font-size:13.5px;margin-bottom:14px;">
-                        Create a patient account with your booked email &amp; mobile number to view upcoming visits, prescriptions, and lab reports—or skip for now.
+                        Creating an account is optional. We will use the contact details from your appointment and verify your email before enabling sign-in.
                     </p>
 
-                    <form id="postBookingRegisterForm" novalidate>
-                        <div class="appointment-form-grid">
-                            <div class="form-group">
-                                <label for="postBookingName">Patient Name</label>
-                                <input type="text" id="postBookingName" name="name" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="postBookingEmail">Email Address</label>
-                                <input type="email" id="postBookingEmail" name="email" readonly required>
-                            </div>
-                            <div class="form-group">
-                                <label for="postBookingPhone">Mobile Number</label>
-                                <input type="tel" id="postBookingPhone" name="phone" readonly>
-                            </div>
-                            <div class="form-group" style="display:flex;align-items:center;">
-                                <label style="margin:0;cursor:pointer;">
-                                    <input type="checkbox" id="postBookingSendActivationEmail">
-                                    Email me a password-setup link instead
-                                </label>
-                            </div>
+                    <div id="postBookingAccountChoice" class="post-booking-account-choice">
+                        <div class="confirmation-actions-row" style="margin-top:0;">
+                            <button type="button" class="btn btn-primary" id="acceptPostBookingAccountBtn">Create Account</button>
+                            <button type="button" class="btn btn-outline" id="skipAccountCreationBtn">Continue Without Account</button>
                         </div>
+                    </div>
 
-                        <div id="postBookingCustomPasswordFields" class="appointment-form-grid">
-                            <div class="form-group">
-                                <label for="postBookingPassword">Create Password *</label>
-                                <input type="password" id="postBookingPassword" name="password" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="postBookingConfirmPassword">Confirm Password *</label>
-                                <input type="password" id="postBookingConfirmPassword" name="confirm_password" placeholder="Re-enter password" autocomplete="new-password" required>
-                            </div>
+                    <form id="postBookingRegisterForm" novalidate hidden>
+                        <div class="form-group">
+                            <label for="postBookingEmail">Appointment email address</label>
+                            <input type="email" id="postBookingEmail" name="email" readonly required>
+                            <small class="text-muted">Your account profile will use the details already saved with this appointment.</small>
                         </div>
 
                         <div class="form-group" style="margin-top:8px;">
@@ -392,9 +384,18 @@
 
                         <div class="confirmation-actions-row">
                             <button type="submit" class="btn btn-primary" id="createPostBookingAccountBtn">Create Patient Account</button>
-                            <button type="button" class="btn btn-outline" id="skipAccountCreationBtn">Skip for Now</button>
+                            <button type="button" class="btn btn-outline" id="cancelPostBookingAccountBtn">Cancel</button>
                         </div>
                     </form>
+
+                    <div id="postBookingAccountCredentials" class="post-booking-credentials" hidden>
+                        <h3>Invitation sent</h3>
+                        <p style="color:#526775;font-size:13.5px;">Use the secure link sent to your email to verify your address and choose your own password. CurePulse does not display or send a temporary password.</p>
+                        <p><strong>Account email</strong><span id="postBookingAccountEmail" class="post-booking-credential-value"></span></p>
+                        <div class="confirmation-actions-row">
+                            <a href="login.html" class="btn btn-outline">Go to Login</a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="confirmation-actions-row">

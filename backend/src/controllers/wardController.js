@@ -40,6 +40,36 @@ const getAllWards = async (req, res) => {
     }
 };
 
+const getAllBeds = async (req, res) => {
+    try {
+        const { data, error } = await req.supabase
+            .from("beds")
+            .select("bed_id, status")
+            .order("bed_id", { ascending: true });
+
+        if (error) {
+            console.error("Get all beds error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Failed to fetch beds."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Beds fetched successfully.",
+            count: data.length,
+            data
+        });
+    } catch (error) {
+        console.error("Get all beds error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
+
 // API 37: Get Beds by Ward
 const getBedsByWard = async (req, res) => {
     try {
@@ -114,5 +144,6 @@ const getBedsByWard = async (req, res) => {
 
 module.exports = {
     getAllWards,
+    getAllBeds,
     getBedsByWard
 };

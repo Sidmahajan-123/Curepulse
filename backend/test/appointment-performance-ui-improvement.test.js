@@ -67,10 +67,13 @@ test("Public appointment HTML removes duplicate date strip and keeps blank patie
     assert.doesNotMatch(html, /id="publicDateStrip"/);
     assert.match(html, /id="appointmentDate"/);
     assert.match(html, /id="publicPatientName"[^>]*placeholder="Enter your full name"/);
-    assert.match(html, /id="postBookingSendActivationEmail"/);
-    assert.match(html, /id="postBookingPassword"/);
-    assert.match(html, /id="postBookingConfirmPassword"/);
-    assert.doesNotMatch(html, /id="postBookingTempPasswordValue"/);
+    assert.match(html, /Would you like to create a patient account/i);
+    assert.match(html, /id="acceptPostBookingAccountBtn"/);
+    assert.match(html, /id="postBookingAccountEmail"/);
+    assert.match(html, /does not display or send a temporary password/i);
+    assert.doesNotMatch(html, /id="copyPostBookingPasswordBtn"/);
+    assert.doesNotMatch(html, /id="postBookingPassword"/);
+    assert.doesNotMatch(html, /id="postBookingConfirmPassword"/);
 
     const registerHtml = fs.readFileSync(path.join(frontendRoot, "pages/register.html"), "utf8");
     assert.match(registerHtml, /id="registerDepartment"/);
@@ -80,7 +83,7 @@ test("Public appointment HTML removes duplicate date strip and keeps blank patie
     assert.match(loginHtml, /Email Address or Mobile Number/i);
 });
 
-test("Public booking endpoints hide empty departments, honor doctor schedules, prevent concurrent double booking, and support one-time temp password accounts", async () => {
+test("Public booking endpoints hide empty departments, honor schedules, prevent double booking, and invite patients safely", async () => {
     const authCtrlPath = require.resolve("../src/controllers/authController");
     const apptCtrlPath = require.resolve("../src/controllers/appointmentController");
     const apptRoutesPath = require.resolve("../src/routes/appointmentRoutes");
@@ -151,14 +154,27 @@ test("Public booking endpoints hide empty departments, honor doctor schedules, p
     const makeDbClient = () => ({
         auth: {
             admin: {
-                async createUser({ email, password, user_metadata, app_metadata }) {
+                async inviteUserByEmail(email, options) {
                     const clean = String(email).trim().toLowerCase();
                     if (db.authUsers.has(clean)) {
                         return { data: { user: null }, error: { code: "email_exists", status: 422 } };
                     }
                     const id = `auth-${++db.nextId}`;
-                    db.authUsers.set(clean, { id, email: clean, password, user_metadata, app_metadata });
-                    return { data: { user: { id, email: clean, user_metadata, app_metadata } }, error: null };
+                    const user = {
+                        id,
+                        email: clean,
+                        user_metadata: options.data,
+                        app_metadata: { provider: "email", providers: ["email"] },
+                        email_confirmed_at: null
+                    };
+                    db.authUsers.set(clean, user);
+                    return { data: { user }, error: null };
+                },
+                async updateUserById(id, updates) {
+                    const user = [...db.authUsers.values()].find((item) => item.id === id);
+                    if (!user) return { error: { message: "user missing" } };
+                    Object.assign(user, updates);
+                    return { data: { user }, error: null };
                 },
                 async deleteUser(id) {
                     for (const [k, v] of db.authUsers.entries()) {
@@ -300,6 +316,18 @@ test("Public booking endpoints hide empty departments, honor doctor schedules, p
                 })
             });
             assert.equal(breakBook.status, 409);
+            const failedBookingAccount = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: 999999,
+                    email: "guest1@cp.test",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            assert.notEqual(failedBookingAccount.status, 201);
+            assert.equal(db.authUsers.size, 0);
 
             // 7. Concurrent booking attempts for the exact same open slot (10:00) -> 1 succeeds (201), 1 conflicts (409)
             const [raceA, raceB] = await Promise.all([
@@ -333,21 +361,65 @@ test("Public booking endpoints hide empty departments, honor doctor schedules, p
             const statuses = [raceA.status, raceB.status].sort();
             assert.deepEqual(statuses, [201, 409]);
             const winnerBody = raceA.status === 201 ? await raceA.json() : await raceB.json();
+            assert.equal("canCreateAccount" in winnerBody, false);
 
             // 8. ?only_available=true hides booked 10:00 slot completely
             const postRaceSlots = await fetch(`${base}/api/appointments/public/slots?doctor_id=21&date=${nextMonday}&only_available=true`);
             const postRaceJson = await postRaceSlots.json();
             assert.equal(postRaceJson.slots.some((s) => s.time === "10:00"), false);
 
-            // 9. Post-booking patient account creation sets account up without exposing generated password in API response and prevents duplicates
+            // 9. Accounts require a real appointment reference and the matching patient booking.
+            const missingAppointmentRes = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: winnerBody.appointment.patient_email, captchaId: "c1", captchaAnswer: "OK" })
+            });
+            assert.equal(missingAppointmentRes.status, 400);
+            const mismatchedAppointmentRes = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: winnerBody.appointment.appointment_id + 9999,
+                    email: winnerBody.appointment.patient_email,
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            assert.equal(mismatchedAppointmentRes.status, 403);
+            const mismatchedAppointmentJson = await mismatchedAppointmentRes.json();
+            const unknownEmailRes = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: winnerBody.appointment.appointment_id,
+                    email: "not-booked@cp.test",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            assert.equal(unknownEmailRes.status, mismatchedAppointmentRes.status);
+            assert.deepEqual(await unknownEmailRes.json(), mismatchedAppointmentJson);
+            const clientPasswordRes = await fetch(`${base}/api/appointments/public/create-account`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    appointment_id: winnerBody.appointment.appointment_id,
+                    email: winnerBody.appointment.patient_email,
+                    password: "PersonalInfo123!",
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
+                })
+            });
+            assert.equal(clientPasswordRes.status, 400);
+            assert.equal(db.authUsers.size, 0);
+
+            // 10. Post-booking account uses an invite and existing patient profile; prevents duplicates.
             const acctRes = await fetch(`${base}/api/appointments/public/create-account`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     appointment_id: winnerBody.appointment.appointment_id,
                     email: winnerBody.appointment.patient_email,
-                    phone: winnerBody.appointment.patient_phone,
-                    send_activation_email: true,
                     captchaId: "c1",
                     captchaAnswer: "OK"
                 })
@@ -355,21 +427,33 @@ test("Public booking endpoints hide empty departments, honor doctor schedules, p
             assert.equal(acctRes.status, 201);
             const acctJson = await acctRes.json();
             assert.equal(acctJson.accountCreated, true);
-            assert.equal(acctJson.temporaryPassword, undefined);
+            assert.equal(acctJson.emailConfirmationRequired, true);
+            assert.equal("temporaryPassword" in acctJson, false);
+            assert.equal("password" in acctJson, false);
             const authRec = db.authUsers.get(winnerBody.appointment.patient_email);
-            assert.equal(authRec.app_metadata.must_change_password, true);
+            assert.equal(authRec.app_metadata.provider, "email");
+            assert.equal("password" in authRec, false);
+            assert.equal(authRec.email_confirmed_at, null);
+            assert.equal(authRec.user_metadata.full_name, winnerBody.appointment.patient_name);
+            assert.equal(authRec.user_metadata.phone, winnerBody.appointment.patient_phone);
+            assert.equal("password" in db.users.find((u) => u.email === winnerBody.appointment.patient_email), false);
+            assert.equal("password" in db.patients.find((p) => p.patient_id === winnerBody.appointment.patient_id), false);
 
-            // Second attempt rejects with 409 Conflict cleanly
+            // A linked account cannot be probed without its matching appointment.
             const dupAcctRes = await fetch(`${base}/api/appointments/public/create-account`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    appointment_id: winnerBody.appointment.appointment_id,
+                    appointment_id: winnerBody.appointment.appointment_id + 9999,
                     email: winnerBody.appointment.patient_email,
-                    send_activation_email: true
+                    captchaId: "c1",
+                    captchaAnswer: "OK"
                 })
             });
-            assert.equal(dupAcctRes.status, 409);
+            assert.equal(dupAcctRes.status, 403);
+            const dupAcctJson = await dupAcctRes.json();
+            assert.deepEqual(dupAcctJson, mismatchedAppointmentJson);
+            assert.equal("temporaryPassword" in dupAcctJson, false);
         } finally {
             await new Promise((r) => server.close(r));
         }
