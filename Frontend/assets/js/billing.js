@@ -600,7 +600,7 @@
 
             body.innerHTML = `
                 <div class="cp-printable-invoice">
-                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #d9e2ec;">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #DCE3E8;">
                         <div>
                             <h4 style="margin:0;">CurePulse Hospital</h4>
                             <p class="text-muted" style="margin:4px 0 0;">Official Patient Billing Statement</p>
@@ -619,7 +619,7 @@
                             <tbody>${itemRowsHtml}</tbody>
                         </table>
                     </div>
-                    <div style="margin:14px 0;padding:12px;background:#f4f9fc;border-radius:8px;">
+                    <div style="margin:14px 0;padding:12px;background:#F3F7FA;border-radius:8px;">
                         <p>Subtotal: <strong>${CP.formatCurrency(inv.total_amount)}</strong> · Discount: <strong>${CP.formatCurrency(inv.discount)}</strong> · Tax: <strong>${CP.formatCurrency(inv.tax)}</strong></p>
                         <p>Grand Total: <strong>${CP.formatCurrency(grandTotal)}</strong> · Paid: <strong>${CP.formatCurrency(paidTotal)}</strong> · Balance Due: <strong>${CP.formatCurrency(balanceDue)}</strong></p>
                     </div>

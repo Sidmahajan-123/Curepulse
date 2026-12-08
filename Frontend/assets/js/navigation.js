@@ -297,7 +297,7 @@
         brand.href = `${prefix}index.html`;
         brand.className = "cp-header-brand";
         brand.setAttribute("aria-label", "CurePulse Home");
-        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span><small class="cp-header-hms">Hospital Management System</small>`;
+        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo-white.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span><small class="cp-header-hms">Hospital Management System</small>`;
         const titleEl = left.querySelector("h1, h2");
         if (titleEl) left.insertBefore(brand, titleEl);
         else left.appendChild(brand);
@@ -589,6 +589,9 @@
         if (!sidebar) return;
 
         const toggle = document.getElementById("sidebarToggle");
+        if (toggle && !toggle.children.length && !toggle.textContent.trim()) {
+            toggle.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`;
+        }
         let backdrop = document.querySelector(".sidebar-backdrop");
 
         if (!backdrop) {

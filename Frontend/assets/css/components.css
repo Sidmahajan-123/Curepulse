@@ -64,8 +64,8 @@
 }
 
 .quick-action:hover {
-    background: #D9ECF8;
-    transform: translateY(-2px);
+    background: #DCEAF6;
+    transform: translateY(-1px);
 }
 
 .notification-item {

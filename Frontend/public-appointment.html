@@ -17,33 +17,33 @@
             min-height:80px; height:80px;
             display:flex; justify-content:space-between;
             align-items:center; gap:18px; padding:0 5%;
-            background:white; border-bottom:1px solid #e5edf4;
+            background:#FFFFFF; border-bottom:1px solid #DCE3E8;
             position:sticky; top:0; z-index:1000;
             flex-wrap:nowrap;
         }
         .appointment-header .curepulse-logo-text {
             font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            font-size:26px; font-weight:700; letter-spacing:-0.6px; color:#102d40; line-height:1.2;
+            font-size:26px; font-weight:700; letter-spacing:-0.6px; color:#000000; line-height:1.2;
             white-space:nowrap;
         }
-        .appointment-header .curepulse-logo-text span { color:#087f8c; }
+        .appointment-header .curepulse-logo-text span { color:#16A085; }
         .appointment-nav-links {
             display:flex; align-items:center; gap:20px; flex-wrap:wrap;
         }
         .appointment-nav-links a {
-            color:#2f4b63; font-size:14px; font-weight:500; text-decoration:none;
+            color:#555D66; font-size:14px; font-weight:500; text-decoration:none;
         }
-        .appointment-nav-links a:hover { color:#0b6fa4; }
+        .appointment-nav-links a:hover { color:#1769AA; }
         .appointment-hero {
-            background:linear-gradient(110deg,#e8f5fc,#eaf8ef);
+            background:#F3F7FA; border-bottom:1px solid #DCE3E8;
             padding:34px 7%; display:grid;
             grid-template-columns:1fr .8fr; align-items:center; gap:35px;
         }
         .appointment-hero h1 {
             font:700 36px/1.2 'Poppins', sans-serif;
-            color:#102d40; margin-bottom:12px;
+            color:#000000; margin-bottom:12px;
         }
-        .appointment-hero p { color:#526775; line-height:1.8; }
+        .appointment-hero p { color:#555D66; line-height:1.8; }
         .appointment-hero img {
             width:100%; height:230px; object-fit:cover; border-radius:18px;
         }
@@ -55,13 +55,13 @@
             display:grid; grid-template-columns:1.45fr .78fr; gap:22px; align-items:start;
         }
         .appointment-form-card,.appointment-info-card {
-            background:white; padding:28px; border-radius:17px;
-            border:1px solid #e5edf4; box-shadow:0 5px 22px #183e5e0b;
+            background:#FFFFFF; padding:28px; border-radius:17px;
+            border:1px solid #DCE3E8; box-shadow:0 2px 8px rgba(0,0,0,0.05);
         }
         .appointment-form-card h2 {
-            font:700 23px/1.3 'Poppins', sans-serif; margin-bottom:8px; color:#102d40;
+            font:700 23px/1.3 'Poppins', sans-serif; margin-bottom:8px; color:#000000;
         }
-        .appointment-form-card>p { color:#64748b; margin-bottom:22px; }
+        .appointment-form-card>p { color:#555D66; margin-bottom:22px; }
         .appointment-form-grid {
             display:grid; grid-template-columns:1fr 1fr; gap:0 16px;
         }
@@ -69,55 +69,55 @@
             display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; margin-bottom:8px;
         }
         .date-pill-btn {
-            border:1px solid #cbd5e1; background:#f8fbfd; color:#102d40;
+            border:1px solid #DCE3E8; background:#F3F7FA; color:#000000;
             padding:8px 12px; border-radius:10px; font-family:inherit;
             font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer;
             transition:all 0.15s ease;
         }
         .date-pill-btn:hover:not(:disabled) {
-            border-color:#0b6fa4; background:#eef7fc;
+            border-color:#1769AA; background:#EBF3FA;
         }
         .date-pill-btn.is-selected {
-            background:#0b6fa4; border-color:#0b6fa4; color:#ffffff; font-weight:600;
+            background:#1769AA; border-color:#1769AA; color:#FFFFFF; font-weight:600;
         }
         .date-pill-btn:disabled {
-            opacity:0.48; cursor:not-allowed; background:#f1f5f9; text-decoration:line-through;
+            opacity:0.48; cursor:not-allowed; background:#F3F7FA; text-decoration:line-through;
         }
         .slot-legend {
-            display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:#526775; margin:6px 0 10px;
+            display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:#555D66; margin:6px 0 10px;
         }
         .slot-legend-item { display:inline-flex; align-items:center; gap:6px; }
         .slot-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
-        .slot-dot-available { background:#0f9d58; }
-        .slot-dot-booked { background:#dc2626; }
-        .slot-dot-unavailable { background:#94a3b8; }
+        .slot-dot-available { background:#16A085; }
+        .slot-dot-booked { background:#C93B3B; }
+        .slot-dot-unavailable { background:#8A949E; }
         .slot-grid {
             display:grid; grid-template-columns:repeat(auto-fill, minmax(136px, 1fr));
             gap:10px; margin-top:6px;
         }
         .slot-btn {
-            border:1px solid #cde4d5; background:#f4fbf7; color:#0f5132;
+            border:1px solid #B6E3DA; background:#E8F7F4; color:#0E6B59;
             padding:10px 10px; border-radius:10px; text-align:left; cursor:pointer;
             font-family:inherit; transition:all 0.15s ease; display:flex;
             flex-direction:column; gap:3px;
         }
         .slot-btn:hover:not(:disabled) {
-            border-color:#0b6fa4; background:#eef7fc; color:#0b4f75;
+            border-color:#1769AA; background:#EBF3FA; color:#125388;
         }
         .slot-btn.is-selected {
-            background:#0b6fa4; border-color:#0b6fa4; color:#ffffff;
+            background:#1769AA; border-color:#1769AA; color:#FFFFFF;
         }
         .slot-btn.is-booked {
             background:#fef2f2; border-color:#fecaca; color:#991b1b; cursor:not-allowed;
         }
         .slot-btn.is-unavailable {
-            background:#f1f5f9; border-color:#cbd5e1; color:#64748b; cursor:not-allowed;
+            background:#F3F7FA; border-color:#DCE3E8; color:#555D66; cursor:not-allowed;
         }
         .slot-time { font-size:13.5px; font-weight:600; }
         .slot-state { font-size:11px; opacity:0.9; }
         .slot-empty-state {
             grid-column:1/-1; padding:14px; border-radius:10px;
-            background:#f8fafc; border:1px dashed #cbd5e1; color:#526775; font-size:13.5px;
+            background:#F3F7FA; border:1px dashed #DCE3E8; color:#555D66; font-size:13.5px;
         }
         .appointment-info-card img {
             width:100%; height:180px; object-fit:cover;
@@ -125,52 +125,52 @@
         }
         .appointment-info-card h3 { margin-bottom:13px; }
         .appointment-info-card p {
-            color:#64748b; line-height:1.8; margin-bottom:12px;
+            color:#555D66; line-height:1.8; margin-bottom:12px;
         }
         .appointment-info-item {
             display:flex; gap:10px; margin:15px 0;
-            color:#526477; font-size:13.5px;
+            color:#555D66; font-size:13.5px;
         }
         .appointment-status-box {
             margin-top:16px; padding:12px 14px;
             border-radius:10px; font-size:14px; line-height:1.5;
         }
         .appointment-status-box.is-success {
-            background:#eaf7ef; border:1px solid #b9e4c9; color:#145a32;
+            background:#E8F7F4; border:1px solid #B6E3DA; color:#0E6B59;
         }
         .appointment-status-box.is-error {
             background:#fdeeee; border:1px solid #f5c2c7; color:#842029;
         }
         .confirmation-card-banner {
-            padding:16px 18px; border-radius:12px; background:#eaf7ef;
-            border:1px solid #b9e4c9; margin-bottom:18px;
+            padding:16px 18px; border-radius:12px; background:#E8F7F4;
+            border:1px solid #B6E3DA; margin-bottom:18px;
         }
         .confirmation-badge {
-            display:inline-block; background:#0f9d58; color:#fff;
+            display:inline-block; background:#16A085; color:#FFFFFF;
             font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px;
             margin-bottom:8px;
         }
         .confirmation-details {
             display:grid; grid-template-columns:1fr 1fr; gap:12px 18px;
-            padding:16px; background:#f8fbfd; border:1px solid #e2ecf3;
+            padding:16px; background:#F3F7FA; border:1px solid #DCE3E8;
             border-radius:12px; margin-bottom:22px;
         }
-        .confirmation-details dt { font-size:12px; color:#64748b; margin-bottom:2px; }
-        .confirmation-details dd { margin:0; font-weight:600; color:#102d40; font-size:14px; }
+        .confirmation-details dt { font-size:12px; color:#555D66; margin-bottom:2px; }
+        .confirmation-details dd { margin:0; font-weight:600; color:#000000; font-size:14px; }
         .post-booking-account-box {
-            border:1px solid #d5e7f3; background:#f7fbfe; padding:20px; border-radius:14px;
+            border:1px solid #BDD6EB; background:#F3F7FA; padding:20px; border-radius:14px;
         }
         .post-booking-account-box h3 {
-            font-size:18px; margin-bottom:6px; color:#102d40;
+            font-size:18px; margin-bottom:6px; color:#000000;
         }
         .post-booking-account-choice,.post-booking-credentials {
-            margin-top:16px; padding:16px; border:1px solid #d5e7f3;
-            border-radius:12px; background:#fff;
+            margin-top:16px; padding:16px; border:1px solid #DCE3E8;
+            border-radius:12px; background:#FFFFFF;
         }
-        .post-booking-credentials { background:#f7fbfe; }
+        .post-booking-credentials { background:#F3F7FA; }
         .post-booking-credential-value {
             display:block; margin-top:6px; padding:11px 12px; border-radius:8px;
-            background:#fff; border:1px solid #cbd5e1; color:#102d40;
+            background:#FFFFFF; border:1px solid #DCE3E8; color:#000000;
             font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
             overflow-wrap:anywhere; user-select:all;
         }
@@ -179,7 +179,7 @@
         }
         .post-booking-captcha-img {
             width:220px; max-width:100%; height:68px; border-radius:8px;
-            border:1px solid #cbd5e1; background:#f0f7ff;
+            border:1px solid #DCE3E8; background:#FFFFFF;
         }
         .confirmation-actions-row {
             display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
@@ -337,14 +337,14 @@
                 <div class="confirmation-card-banner">
                     <span class="confirmation-badge">Confirmed</span>
                     <h2 style="margin-bottom:4px;">Appointment Booked Successfully</h2>
-                    <p style="margin:0;color:#145a32;font-size:14px;">Your appointment has been booked successfully.</p>
+                    <p style="margin:0;color:#0E6B59;font-size:14px;">Your appointment has been booked successfully.</p>
                 </div>
 
                 <dl id="confirmedAppointmentDetails" class="confirmation-details"></dl>
 
                 <div id="postBookingAccountSection" class="post-booking-account-box">
                     <h3>Your appointment has been booked successfully. Would you like to create a patient account?</h3>
-                    <p style="color:#526775;font-size:13.5px;margin-bottom:14px;">
+                    <p style="color:#555D66;font-size:13.5px;margin-bottom:14px;">
                         Creating an account is optional. We will use the contact details from your appointment and verify your email before enabling sign-in.
                     </p>
 
@@ -390,7 +390,7 @@
 
                     <div id="postBookingAccountCredentials" class="post-booking-credentials" hidden>
                         <h3>Invitation sent</h3>
-                        <p style="color:#526775;font-size:13.5px;">Use the secure link sent to your email to verify your address and choose your own password. CurePulse does not display or send a temporary password.</p>
+                        <p style="color:#555D66;font-size:13.5px;">Use the secure link sent to your email to verify your address and choose your own password. CurePulse does not display or send a temporary password.</p>
                         <p><strong>Account email</strong><span id="postBookingAccountEmail" class="post-booking-credential-value"></span></p>
                         <div class="confirmation-actions-row">
                             <a href="login.html" class="btn btn-outline">Go to Login</a>
@@ -443,7 +443,7 @@
     </div>
 </main>
 
-<footer style="text-align:center;padding:22px;background:#142f43;color:#dce8f0;">
+<footer style="text-align:center;padding:22px;background:#1769AA;color:#FFFFFF;">
     &copy; 2026 CurePulse. All rights reserved.
 </footer>
 

@@ -36,13 +36,15 @@
 
         Chart.defaults.font.family = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         Chart.defaults.font.size = 12;
+        Chart.defaults.color = "#CBD5E1";
+        Chart.defaults.borderColor = "rgba(255, 255, 255, 0.12)";
         Chart.defaults.responsive = true;
         Chart.defaults.maintainAspectRatio = false;
 
         return true;
     }
 
-    const PALETTE = ["#0b6fa4", "#248B55", "#e08e26", "#c93b3b", "#087f8c", "#6c757d"];
+    const PALETTE = ["#1769AA", "#16A085", "#4E95CE", "#5CB8A6", "#555D66", "#8FA8BF"];
 
     function escapeHtml(text) {
         return String(text ?? "")
@@ -71,10 +73,10 @@
             const y = 8 + idx * (barH + gap);
             const color = row.color || PALETTE[idx % PALETTE.length];
             const displayVal = `${valuePrefix}${Number.isInteger(val) ? val : val.toFixed(2)}`;
-            return `<text x="4" y="${y + 17}" font-size="12" fill="#334f5b" font-family="Poppins, sans-serif">${escapeHtml(String(row.label).slice(0, 20))}</text>
-                <rect x="148" y="${y + 3}" width="230" height="20" rx="6" fill="#edf4f7"/>
+            return `<text x="4" y="${y + 17}" font-size="12" fill="#B8C7D4" font-family="Poppins, sans-serif">${escapeHtml(String(row.label).slice(0, 20))}</text>
+                <rect x="148" y="${y + 3}" width="230" height="20" rx="6" fill="#1C2B3A"/>
                 <rect x="148" y="${y + 3}" width="${pct}" height="20" rx="6" fill="${color}"/>
-                <text x="386" y="${y + 17}" font-size="12" font-weight="600" fill="#102d40" font-family="Poppins, sans-serif">${escapeHtml(displayVal)}</text>`;
+                <text x="386" y="${y + 17}" font-size="12" font-weight="600" fill="#FFFFFF" font-family="Poppins, sans-serif">${escapeHtml(displayVal)}</text>`;
         }).join("");
         host.innerHTML = `<svg class="cp-svg-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Analytics bar chart">${bars}</svg>`;
     }
@@ -105,9 +107,9 @@
         }).join("");
         host.innerHTML = `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
             <svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Distribution chart">
-                <circle cx="64" cy="64" r="${radius}" fill="transparent" stroke="#edf4f7" stroke-width="18"/>
+                <circle cx="64" cy="64" r="${radius}" fill="transparent" stroke="#1C2B3A" stroke-width="18"/>
                 ${segments}
-                <text x="64" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#102d40" font-family="Poppins, sans-serif">${total}</text>
+                <text x="64" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF" font-family="Poppins, sans-serif">${total}</text>
             </svg>
             <div class="cp-chart-legend" style="flex-direction:column;gap:8px;">${legend}</div>
         </div>`;
@@ -148,8 +150,8 @@
                     borderWidth: 2,
                     tension: 0.35,
                     fill: false,
-                    borderColor: dataset.borderColor || "#0877B9",
-                    backgroundColor: dataset.backgroundColor || "#A8E6BE"
+                    borderColor: dataset.borderColor || "#1769AA",
+                    backgroundColor: dataset.backgroundColor || "#E8F7F4"
                 }))
             },
 
@@ -165,8 +167,14 @@
                 },
 
                 scales: {
+                    x: {
+                        grid: { color: "rgba(255, 255, 255, 0.08)" },
+                        ticks: { color: "#CBD5E1" }
+                    },
                     y: {
-                        beginAtZero: true
+                        beginAtZero: true,
+                        grid: { color: "rgba(255, 255, 255, 0.10)" },
+                        ticks: { color: "#CBD5E1" }
                     }
                 }
             }
@@ -196,12 +204,12 @@
                     label,
                     data: values,
                     backgroundColor: [
-                        "#0877B9",
-                        "#A8E6BE",
-                        "#64B5F6",
-                        "#81C784",
-                        "#90CAF9",
-                        "#B2DFDB"
+                        "#1769AA",
+                        "#16A085",
+                        "#4E95CE",
+                        "#5CB8A6",
+                        "#8FA8BF",
+                        "#B6E3DA"
                     ],
                     borderRadius: 6
                 }]
@@ -218,8 +226,14 @@
                 },
 
                 scales: {
+                    x: {
+                        grid: { color: "rgba(255, 255, 255, 0.08)" },
+                        ticks: { color: "#CBD5E1" }
+                    },
                     y: {
-                        beginAtZero: true
+                        beginAtZero: true,
+                        grid: { color: "rgba(255, 255, 255, 0.10)" },
+                        ticks: { color: "#CBD5E1" }
                     }
                 }
             }
@@ -248,11 +262,11 @@
                 datasets: [{
                     data: values,
                     backgroundColor: [
-                        "#0877B9",
-                        "#A8E6BE",
-                        "#FFC107",
-                        "#DC3545",
-                        "#64B5F6"
+                        "#1769AA",
+                        "#16A085",
+                        "#4E95CE",
+                        "#C93B3B",
+                        "#8FA8BF"
                     ],
                     borderWidth: 2
                 }]
@@ -308,8 +322,8 @@
                 [{
                     label: "Revenue (₹)",
                     data: values,
-                    borderColor: "#0877B9",
-                    backgroundColor: "#A8E6BE"
+                    borderColor: "#1769AA",
+                    backgroundColor: "#E8F7F4"
                 }]
             );
 

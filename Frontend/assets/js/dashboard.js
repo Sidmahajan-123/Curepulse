@@ -53,15 +53,15 @@
             notice.setAttribute("aria-live", "polite");
             Object.assign(notice.style, {
                 padding: "12px 16px", marginBottom: "16px", borderRadius: "10px",
-                border: "1px solid #d9e2ec", background: isError ? "#fff4f2" : "#f4f8fb",
-                color: isError ? "#8b1e16" : "#344054"
+                border: "1px solid #243546", background: isError ? "rgba(201, 59, 59, 0.18)" : "#162635",
+                color: isError ? "#FECACA" : "#FFFFFF"
             });
             host.insertBefore(notice, host.firstChild);
         }
         notice.textContent = message;
         notice.style.display = message ? "block" : "none";
-        notice.style.background = isError ? "#fff4f2" : "#f4f8fb";
-        notice.style.color = isError ? "#8b1e16" : "#344054";
+        notice.style.background = isError ? "rgba(201, 59, 59, 0.18)" : "#162635";
+        notice.style.color = isError ? "#FECACA" : "#FFFFFF";
     };
 
     const localDateKey = (value) => {
@@ -482,10 +482,10 @@
                 { value: (item) => item.status || "—" }
             ], "No assigned appointments.", 5);
             CP.renderSvgDonutChart?.("doctorAppointmentChart", [
-                { label: "Scheduled", value: appointments.filter((a) => status(a) === "scheduled").length, color: "#e08e26" },
-                { label: "Confirmed", value: appointments.filter((a) => status(a) === "confirmed").length, color: "#0b6fa4" },
-                { label: "Completed", value: appointments.filter((a) => status(a) === "completed").length, color: "#248B55" },
-                { label: "Cancelled/No Show", value: appointments.filter((a) => ["cancelled", "no_show"].includes(status(a))).length, color: "#c93b3b" }
+                { label: "Scheduled", value: appointments.filter((a) => status(a) === "scheduled").length, color: "#4E95CE" },
+                { label: "Confirmed", value: appointments.filter((a) => status(a) === "confirmed").length, color: "#1769AA" },
+                { label: "Completed", value: appointments.filter((a) => status(a) === "completed").length, color: "#16A085" },
+                { label: "Cancelled/No Show", value: appointments.filter((a) => ["cancelled", "no_show"].includes(status(a))).length, color: "#C93B3B" }
             ], { emptyText: "No assigned appointments yet." });
         } else renderTable("appointmentsTableBody", [], reportColumns, "Appointments could not be loaded.");
         if (output.patients) {
@@ -781,9 +781,9 @@
                 searchEl.addEventListener("input", () => renderFilteredInvoices(searchEl.value));
             }
             CP.renderSvgDonutChart?.("billingStatusChart", [
-                { label: "Paid", value: paidInvoices.length, color: "#248B55" },
-                { label: "Unpaid", value: unpaidInvoices.length, color: "#c93b3b" },
-                { label: "Partial", value: partialInvoices.length, color: "#e08e26" }
+                { label: "Paid", value: paidInvoices.length, color: "#16A085" },
+                { label: "Unpaid", value: unpaidInvoices.length, color: "#C93B3B" },
+                { label: "Partial", value: partialInvoices.length, color: "#4E95CE" }
             ], { emptyText: "No invoices to summarize." });
         } else {
             renderTable("billingTableBody", [], reportColumns, "Invoices could not be loaded.");
@@ -886,10 +886,10 @@
                 { value: (a) => a.status || "—" }
             ], "No appointments in this department.", 5);
             CP.renderSvgDonutChart?.("deptAppointmentChart", [
-                { label: "Scheduled", value: appts.filter((a) => status(a) === "scheduled").length, color: "#e08e26" },
-                { label: "Confirmed", value: appts.filter((a) => status(a) === "confirmed").length, color: "#0b6fa4" },
-                { label: "Completed", value: appts.filter((a) => status(a) === "completed").length, color: "#248B55" },
-                { label: "Cancelled", value: appts.filter((a) => status(a) === "cancelled").length, color: "#c93b3b" }
+                { label: "Scheduled", value: appts.filter((a) => status(a) === "scheduled").length, color: "#4E95CE" },
+                { label: "Confirmed", value: appts.filter((a) => status(a) === "confirmed").length, color: "#1769AA" },
+                { label: "Completed", value: appts.filter((a) => status(a) === "completed").length, color: "#16A085" },
+                { label: "Cancelled", value: appts.filter((a) => status(a) === "cancelled").length, color: "#C93B3B" }
             ], { emptyText: "No department appointments recorded." });
         }
         if (output.deptRevenue) {
@@ -967,9 +967,9 @@
                 setText("lowStockMedicinesCount", lowStock);
                 setText("outOfStockMedicinesCount", outOfStock);
                 CP.renderSvgDonutChart?.("pharmacyStockChart", [
-                    { label: "Healthy Stock", value: Math.max(0, available - lowStock), color: "#248B55" },
-                    { label: "Low Stock", value: lowStock, color: "#e08e26" },
-                    { label: "Out of Stock", value: outOfStock, color: "#c93b3b" }
+                    { label: "Healthy Stock", value: Math.max(0, available - lowStock), color: "#16A085" },
+                    { label: "Low Stock", value: lowStock, color: "#4E95CE" },
+                    { label: "Out of Stock", value: outOfStock, color: "#C93B3B" }
                 ], { emptyText: "No medicine stock to summarize." });
             } else {
                 const chart = document.getElementById("pharmacyStockChart");
@@ -1045,9 +1045,9 @@
             setText("inProgressLabReportsCount", reports.filter((r) => ["in_progress", "processing", "sample_collected"].includes(norm(r))).length);
             setText("releasedLabReportsCount", reports.filter((r) => ["completed", "verified", "released", "recorded"].includes(norm(r))).length);
             CP.renderSvgDonutChart?.("labStatusChart", [
-                { label: "Pending", value: reports.filter((r) => ["pending", "requested"].includes(norm(r))).length, color: "#e08e26" },
-                { label: "In Progress", value: reports.filter((r) => ["in_progress", "processing"].includes(norm(r))).length, color: "#0b6fa4" },
-                { label: "Completed/Recorded", value: reports.filter((r) => ["completed", "verified", "released", "recorded"].includes(norm(r))).length, color: "#248B55" }
+                { label: "Pending", value: reports.filter((r) => ["pending", "requested"].includes(norm(r))).length, color: "#4E95CE" },
+                { label: "In Progress", value: reports.filter((r) => ["in_progress", "processing"].includes(norm(r))).length, color: "#1769AA" },
+                { label: "Completed/Recorded", value: reports.filter((r) => ["completed", "verified", "released", "recorded"].includes(norm(r))).length, color: "#16A085" }
             ], { emptyText: "No laboratory report statuses yet." });
             renderTable("labReportsTableBody", reports, [
                 { value: (item) => fmtId("LAB", item.report_id) },

@@ -59,7 +59,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 13px;
-    color: #64788B;
+    color: #555D66;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 500;
@@ -143,6 +143,10 @@
     border-radius: var(--radius);
     padding: 20px;
     box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
 }
 
 .stat-card .stat-icon {
@@ -153,16 +157,24 @@
     display: grid;
     place-items: center;
     font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.stat-card .stat-icon:empty {
+    display: none;
 }
 
 .stat-card h3 {
     font-size: 27px;
-    margin: 14px 0 5px;
+    margin: 0;
+    line-height: 1.2;
 }
 
 .stat-card p {
     color: var(--muted);
     font-size: 12px;
+    margin: 0;
+    line-height: 1.4;
 }
 
 .dashboard-grid {
@@ -190,7 +202,8 @@
     grid-template-columns: 1.1fr .9fr;
     gap: 25px;
     align-items: center;
-    background: linear-gradient(115deg, #E6F4FC, #EAF8EF);
+    background: var(--white);
+    border: 1px solid var(--border);
     padding: 25px;
     border-radius: 17px;
     margin-bottom: 25px;
@@ -199,12 +212,12 @@
 .welcome-banner h2 {
     font-family: 'Poppins', sans-serif;
     font-size: 25px;
-    color: var(--primary-dark);
+    color: var(--text);
     margin-bottom: 10px;
 }
 
 .welcome-banner p {
-    color: #627789;
+    color: var(--muted);
     line-height: 1.7;
     margin-bottom: 18px;
 }

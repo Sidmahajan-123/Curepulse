@@ -2,14 +2,14 @@
 /* Poppins loaded asynchronously without blocking initial page render */
 
 :root {
-    --primary: #0b6fa4;
-    --primary-dark: #075985;
-    --accent-green: #0f9d58;
-    --navy: #102d40;
-    --text: #526775;
-    --light: #f0f8fc;
-    --border: #d7e6ee;
-    --white: #ffffff;
+    --primary: #1769AA;
+    --primary-dark: #125388;
+    --accent-green: #16A085;
+    --navy: #000000;
+    --text: #555D66;
+    --light: #F3F7FA;
+    --border: #DCE3E8;
+    --white: #FFFFFF;
 }
 
 * {
@@ -21,7 +21,7 @@
 body {
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh;
-    background: #f2f8fb;
+    background: #F3F7FA;
     color: var(--navy);
 }
 
@@ -40,7 +40,7 @@ a {
     position: relative;
     min-height: 100vh;
     background:
-        linear-gradient(145deg, rgba(8, 55, 72, .82), rgba(8, 127, 140, .48)),
+        linear-gradient(145deg, rgba(23, 105, 170, .86), rgba(22, 160, 133, .60)),
         url('../images/authentication/login-indian-physician.jpg')
         center/cover no-repeat;
     display: flex;
@@ -81,7 +81,7 @@ a {
 }
 
 .brand span {
-    color: #70e0d0;
+    color: #BCEEE4;
 }
 
 .visual-content {
@@ -199,7 +199,7 @@ a {
     width: 100%;
     height: 48px;
     border: 1px solid var(--border);
-    background: #fbfdfd;
+    background: #FFFFFF;
     border-radius: 8px;
     padding: 0 14px;
     font: inherit;
@@ -211,11 +211,11 @@ a {
 
 .form-control:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(8,127,140,.10);
+    box-shadow: 0 0 0 3px rgba(23,105,170,.14);
 }
 
 .form-control::placeholder {
-    color: #9aabb4;
+    color: #7D8690;
 }
 
 select.form-control {
@@ -252,7 +252,7 @@ select.form-control {
     margin: 0 0 16px;
     padding: 11px 14px;
     border-radius: 8px;
-    background: #f5fafd;
+    background: #F3F7FA;
     border: 1px solid var(--border);
     font-size: 12px;
     color: var(--text);
@@ -311,8 +311,8 @@ select.form-control {
     font-size: 14px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 7px 17px rgba(8,127,140,.18);
-    transition: .25s;
+    box-shadow: none;
+    transition: .2s;
 }
 
 .auth-button:hover {
@@ -349,9 +349,9 @@ select.form-control {
 }
 
 .notice {
-    background: #eaf6f6;
-    border: 1px solid #d2e9e8;
-    color: #35676b;
+    background: #EBF3FA;
+    border: 1px solid #BDD6EB;
+    color: #125388;
     padding: 12px 14px;
     border-radius: 8px;
     font-size: 12px;
@@ -380,7 +380,7 @@ select.form-control {
     padding: 12px 14px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: #f8fbfd;
+    background: #F3F7FA;
 }
 
 .captcha-preview-row {
@@ -396,8 +396,8 @@ select.form-control {
     max-width: 100%;
     height: 68px;
     border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #f0f7ff;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
     object-fit: contain;
     display: block;
 }
@@ -441,7 +441,7 @@ select.form-control {
 }
 
 .captcha-status.is-verified {
-    color: #0f9d58;
+    color: #16A085;
     font-weight: 600;
 }
 
@@ -473,14 +473,14 @@ select.form-control {
     .auth-panel {
         min-height: 100vh;
         padding: 35px 7%;
-        background: #f5f9fa;
+        background: #F3F7FA;
     }
 
     .auth-card {
         background: white;
         padding: 30px;
         border-radius: 15px;
-        box-shadow: 0 10px 35px rgba(16,45,64,.07);
+        box-shadow: 0 4px 16px rgba(0,0,0,.06);
     }
 
     .mobile-brand {

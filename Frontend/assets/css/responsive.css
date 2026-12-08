@@ -41,7 +41,7 @@
     .sidebar {
         transform: translateX(-100%);
         transition: transform 0.2s ease;
-        box-shadow: 0 12px 35px rgba(16, 45, 64, 0.12);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
 
     .sidebar.sidebar-open {
@@ -78,16 +78,16 @@
     .auth-panel {
         min-height: 100vh;
         padding: 35px 20px;
-        background: #f2f7f8;
+        background: #F3F7FA;
     }
 
     .auth-card {
         max-width: 480px;
         margin: auto;
         padding: 32px;
-        background: #ffffff;
+        background: #FFFFFF;
         border-radius: 16px;
-        box-shadow: 0 12px 35px rgba(16, 45, 64, 0.07);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
 
     .mobile-brand {
@@ -231,9 +231,9 @@
 }
 
 .auth-feedback.info {
-    color: #285c79;
-    background: #edf7fc;
-    border: 1px solid #c9e4f1;
+    color: #1769AA;
+    background: #EBF3FA;
+    border: 1px solid #BDD6EB;
 }
 
 .field-error {
@@ -295,7 +295,7 @@ canvas {
     inset: 0;
     z-index: 90;
     border: 0;
-    background: rgba(10, 35, 48, 0.48);
+    background: rgba(0, 0, 0, 0.42);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -338,8 +338,14 @@ canvas {
 
     body:not(.auth-page) .dashboard-header > div:first-child {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: 2px 10px;
         min-width: 0;
+    }
+
+    body:not(.auth-page) .dashboard-header > div:first-child p {
+        flex-basis: 100%;
     }
 
     body:not(.auth-page) .dashboard-header > div:first-child > div {

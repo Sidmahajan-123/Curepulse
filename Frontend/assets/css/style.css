@@ -2,20 +2,20 @@
 /* Poppins loaded asynchronously without blocking initial page render */
 
 :root {
-    --primary: #0877B9;
-    --primary-dark: #075B91;
-    --primary-light: #EAF5FC;
-    --green: #248B55;
-    --green-light: #E9F8EF;
+    --primary: #1769AA;
+    --primary-dark: #125388;
+    --primary-light: #EBF3FA;
+    --green: #16A085;
+    --green-light: #E8F7F4;
     --white: #FFFFFF;
-    --background: #F4F8FC;
+    --background: #F3F7FA;
     --surface: #FFFFFF;
-    --text: #19364D;
-    --muted: #718096;
-    --border: #E5EDF4;
-    --danger: #DC5555;
-    --warning: #E9A23B;
-    --shadow: 0 5px 22px rgba(24, 62, 94, .07);
+    --text: #000000;
+    --muted: #555D66;
+    --border: #DCE3E8;
+    --danger: #C93B3B;
+    --warning: #B47B17;
+    --shadow: 0 2px 8px rgba(0, 0, 0, .05);
     --radius: 15px;
     --sidebar-width: 260px;
 }
@@ -134,7 +134,7 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(8,119,185,.10);
+    box-shadow: 0 0 0 3px rgba(23,105,170,.12);
 }
 
 .form-group {

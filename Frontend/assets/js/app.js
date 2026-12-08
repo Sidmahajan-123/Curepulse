@@ -631,10 +631,10 @@
         toast.textContent = message;
 
         const background = {
-            success: "#198754",
-            error: "#dc3545",
-            warning: "#d39e00",
-            info: "#0877B9"
+            success: "#16A085",
+            error: "#C93B3B",
+            warning: "#555D66",
+            info: "#1769AA"
         };
 
         Object.assign(toast.style, {
@@ -707,11 +707,12 @@
             Object.assign(dialog.style, {
                 width: "100%",
                 maxWidth: "420px",
-                background: "#ffffff",
-                color: "#0f2744",
+                background: "#131F2B",
+                color: "#FFFFFF",
+                border: "1px solid #243546",
                 borderRadius: "14px",
                 padding: "22px",
-                boxShadow: "0 20px 50px rgba(15, 23, 42, 0.25)",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
                 fontFamily: "inherit"
             });
 
@@ -722,7 +723,7 @@
 
             const p = document.createElement("p");
             p.textContent = message;
-            Object.assign(p.style, { margin: "0 0 18px", color: "#475569", lineHeight: "1.55", fontSize: "0.95rem" });
+            Object.assign(p.style, { margin: "0 0 18px", color: "#B8C7D4", lineHeight: "1.55", fontSize: "0.95rem" });
 
             const actions = document.createElement("div");
             Object.assign(actions.style, { display: "flex", justifyContent: "flex-end", gap: "10px", flexWrap: "wrap" });
@@ -948,11 +949,12 @@
             card.style.cssText = [
                 "max-width:440px",
                 "width:100%",
-                "background:#ffffff",
-                "color:#0f172a",
+                "background:#131F2B",
+                "color:#FFFFFF",
+                "border:1px solid #243546",
                 "border-radius:14px",
                 "padding:24px",
-                "box-shadow:0 20px 50px rgba(15,23,42,0.28)",
+                "box-shadow:0 12px 32px rgba(0,0,0,0.45)",
                 "font-family:inherit"
             ].join(";");
 
@@ -962,7 +964,7 @@
 
             const detail = document.createElement("p");
             detail.textContent = message;
-            detail.style.cssText = "margin:0 0 12px;color:#334155;line-height:1.5;";
+            detail.style.cssText = "margin:0 0 12px;color:#B8C7D4;line-height:1.5;";
 
             card.appendChild(heading);
             card.appendChild(detail);
@@ -970,7 +972,7 @@
             if (correlationId) {
                 const ref = document.createElement("p");
                 ref.textContent = `Reference ID: ${correlationId}`;
-                ref.style.cssText = "margin:0 0 16px;font-size:0.82rem;color:#64748b;";
+                ref.style.cssText = "margin:0 0 16px;font-size:0.82rem;color:#B8C7D4;";
                 card.appendChild(ref);
             }
 
