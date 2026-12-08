@@ -230,16 +230,21 @@
 
     function installWorkspaceStyles() {
         if (!document.querySelector('link[data-curepulse-workspace]')) {
+            const responsiveLink = document.querySelector('link[href*="responsive.css"]');
+            const insertStyle = (el) => {
+                if (responsiveLink?.parentNode) responsiveLink.parentNode.insertBefore(el, responsiveLink);
+                else document.head.appendChild(el);
+            };
             const link = document.createElement("link");
             link.rel = "stylesheet";
             link.href = `${getRootPrefix()}assets/css/workspace.css`;
             link.dataset.curepulseWorkspace = "true";
-            document.head.appendChild(link);
+            insertStyle(link);
             const dashboardStates = document.createElement("link");
             dashboardStates.rel = "stylesheet";
             dashboardStates.href = `${getRootPrefix()}assets/css/dashboard-states.css`;
             dashboardStates.dataset.curepulseDashboardStates = "true";
-            document.head.appendChild(dashboardStates);
+            insertStyle(dashboardStates);
             const visuals = document.createElement("script");
             visuals.src = `${getRootPrefix()}assets/js/visuals.js`;
             visuals.defer = true;
@@ -297,7 +302,7 @@
         brand.href = `${prefix}index.html`;
         brand.className = "cp-header-brand";
         brand.setAttribute("aria-label", "CurePulse Home");
-        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo-white.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span><small class="cp-header-hms">Hospital Management System</small>`;
+        brand.innerHTML = `<img src="${prefix}assets/images/branding/curepulse-logo.png" alt="CurePulse" width="24" height="24"><span class="cp-header-wordmark">Cure<span>Pulse</span></span><small class="cp-header-hms">Hospital Management System</small>`;
         const titleEl = left.querySelector("h1, h2");
         if (titleEl) left.insertBefore(brand, titleEl);
         else left.appendChild(brand);
@@ -499,10 +504,13 @@
     ------------------------------------------------------ */
 
     function highlightActiveLink() {
-        const currentPage = window.location.pathname
-            .split("/")
-            .filter(Boolean)
-            .pop();
+        const normalizeSlug = (value) => String(value || "").replace(/\.html$/i, "");
+        const currentPage = normalizeSlug(
+            window.location.pathname
+                .split("/")
+                .filter(Boolean)
+                .pop()
+        );
 
         document.querySelectorAll(".sidebar-nav .nav-link").forEach(link => {
             link.classList.remove("active");
@@ -511,13 +519,15 @@
 
             if (!href) return;
 
-            const targetPage = href
-                .split("?")[0]
-                .split("#")[0]
-                .split("/")
-                .pop();
+            const targetPage = normalizeSlug(
+                href
+                    .split("?")[0]
+                    .split("#")[0]
+                    .split("/")
+                    .pop()
+            );
 
-            if (targetPage === currentPage) {
+            if (targetPage && targetPage === currentPage) {
                 link.classList.add("active");
             }
         });
@@ -602,36 +612,52 @@
             document.body.appendChild(backdrop);
         }
 
+        const isCollapsibleViewport = () => window.innerWidth < 1024;
+
         const setSidebarOpen = (open) => {
-            sidebar.classList.toggle("sidebar-open", open);
-            backdrop.classList.toggle("visible", open);
-            document.body.classList.toggle("sidebar-open", open);
-            toggle?.setAttribute("aria-expanded", String(open));
-            sidebar.setAttribute("aria-hidden", String(!open && window.innerWidth <= 1024));
+            const collapsible = isCollapsibleViewport();
+            const isOpen = collapsible && Boolean(open);
+            sidebar.classList.toggle("sidebar-open", isOpen);
+            backdrop.classList.toggle("visible", isOpen);
+            document.body.classList.toggle("sidebar-open", isOpen);
+            toggle?.setAttribute("aria-expanded", String(isOpen));
+            sidebar.setAttribute("aria-hidden", String(collapsible && !isOpen));
         };
 
-        if (toggle) {
+        if (toggle && !toggle.dataset.sidebarBound) {
+            toggle.dataset.sidebarBound = "true";
             toggle.addEventListener("click", () => {
                 setSidebarOpen(!sidebar.classList.contains("sidebar-open"));
             });
         }
 
-        backdrop.addEventListener("click", () => setSidebarOpen(false));
+        if (!backdrop.dataset.sidebarBound) {
+            backdrop.dataset.sidebarBound = "true";
+            backdrop.addEventListener("click", () => setSidebarOpen(false));
+        }
 
-        document.querySelectorAll(".sidebar-nav .nav-link").forEach(link => {
+        document.querySelectorAll(".sidebar-nav .nav-link, .sidebar-footer [data-logout]").forEach(link => {
+            if (link.dataset.sidebarCloseBound) return;
+            link.dataset.sidebarCloseBound = "true";
             link.addEventListener("click", () => {
                 setSidebarOpen(false);
             });
         });
 
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") setSidebarOpen(false);
-        });
+        if (!document.body.dataset.sidebarEscBound) {
+            document.body.dataset.sidebarEscBound = "true";
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape" && sidebar.classList.contains("sidebar-open")) {
+                    setSidebarOpen(false);
+                    toggle?.focus?.();
+                }
+            });
 
-        window.addEventListener("resize", () => {
-            if (window.innerWidth > 1024) setSidebarOpen(false);
-            sidebar.setAttribute("aria-hidden", String(window.innerWidth <= 1024 && !sidebar.classList.contains("sidebar-open")));
-        });
+            window.addEventListener("resize", () => {
+                if (!isCollapsibleViewport()) setSidebarOpen(false);
+                else sidebar.setAttribute("aria-hidden", String(!sidebar.classList.contains("sidebar-open")));
+            });
+        }
 
         toggle?.setAttribute("aria-controls", "curepulse-sidebar");
         toggle?.setAttribute("aria-expanded", "false");
@@ -718,9 +744,10 @@
 
         setupMobileSidebar();
 
-        const pageName = window.location.pathname.split("/").pop();
+        const pageName = window.location.pathname.split("/").filter(Boolean).pop() || "";
+        const pageSlug = pageName.replace(/\.html$/i, "");
         const isDashboardPage = window.location.pathname.includes("/dashboards/");
-        const needsLandingData = ["lab-reports.html"].includes(pageName);
+        const needsLandingData = ["lab-reports"].includes(pageSlug);
         if (verifiedUser && typeof CP.loadDashboard === "function" && (isDashboardPage || needsLandingData)) {
             void CP.loadDashboard(verifiedUser);
         }

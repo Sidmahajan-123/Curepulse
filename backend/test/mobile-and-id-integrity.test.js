@@ -92,11 +92,19 @@ test("Public booking normalizes mobile number, links invited accounts without ge
                     Object.assign(user, updates);
                     return { data: { user }, error: null };
                 },
-                async createUser({ email, password, user_metadata, app_metadata }) {
+                async createUser({ email, password, email_confirm, user_metadata, app_metadata }) {
+                    if (db.inviteFailure) return { data: { user: null }, error: { code: "auth_create_failed", status: 500 } };
                     const clean = String(email).trim().toLowerCase();
                     if (db.authUsers.has(clean)) return { data: { user: null }, error: { code: "email_exists", status: 422 } };
                     const id = `auth-${++db.nextId}`;
-                    db.authUsers.set(clean, { id, email: clean, password, user_metadata, app_metadata });
+                    db.authUsers.set(clean, {
+                        id,
+                        email: clean,
+                        password,
+                        user_metadata,
+                        app_metadata: app_metadata || { provider: "email", providers: ["email"] },
+                        email_confirmed_at: email_confirm ? "2026-12-08T00:00:00.000Z" : null
+                    });
                     return { data: { user: { id, email: clean } }, error: null };
                 },
                 async deleteUser(id) {
@@ -275,7 +283,7 @@ test("Public booking normalizes mobile number, links invited accounts without ge
             assert.equal(legacyJson.appointment.patient_id, 22);
             assert.equal(db.users.find((u) => u.user_id === 2).phone, "+919123456789");
 
-            // 5. Post-booking account invitation links the existing guest without setting a password.
+            // 5. Post-booking account generates one-time strong password without emailing it and links existing guest.
             const activateRes = await fetch(`${base}/api/appointments/public/create-account`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -289,19 +297,20 @@ test("Public booking normalizes mobile number, links invited accounts without ge
             assert.equal(activateRes.status, 201);
             const activateJson = await activateRes.json();
             assert.equal(activateJson.accountCreated, true);
-            assert.equal(activateJson.activationEmailSent, true);
-            assert.equal(activateJson.emailConfirmationRequired, true);
-            assert.equal("temporaryPassword" in activateJson, false);
-            assert.equal("password" in activateJson, false);
-            assert.equal(db.users.find((u) => u.email === "aarav@example.test").auth_user_id?.startsWith("auth-inv-"), true);
-            const invitedUser = db.authUsers.get("aarav@example.test");
-            assert.equal("password" in invitedUser, false);
-            assert.equal(invitedUser.email_confirmed_at, null);
-            assert.equal(invitedUser.app_metadata.provider, "email");
-            assert.equal(invitedUser.user_metadata.full_name, "Aarav Kulkarni");
-            assert.equal(invitedUser.user_metadata.phone, "+919876543210");
+            assert.equal(activateJson.credentialsGenerated, true);
+            assert.equal(activateJson.passwordEmailed, false);
+            assert.equal(activateJson.emailConfirmationRequired, false);
+            assert.equal(activateJson.credentials.email, "aarav@example.test");
+            assert.ok(typeof activateJson.credentials.password === "string" && activateJson.credentials.password.length >= 12);
+            assert.equal(db.invites.length, 0);
+            assert.equal(db.users.find((u) => u.email === "aarav@example.test").auth_user_id?.startsWith("auth-"), true);
+            const createdUser = db.authUsers.get("aarav@example.test");
+            assert.equal(createdUser.password, activateJson.credentials.password);
+            assert.ok(createdUser.email_confirmed_at);
+            assert.equal(createdUser.app_metadata.must_change_password, true);
+            assert.equal(createdUser.user_metadata.full_name, "Aarav Kulkarni");
+            assert.equal(createdUser.user_metadata.phone, "+919876543210");
             assert.equal(db.passwordUpdateCalls, 0);
-            assert.equal("password" in db.invites[0].opts, false);
             assert.equal(db.patients.filter((p) => p.user_id === db.users.find((u) => u.email === "aarav@example.test").user_id).length, 1);
             assert.equal("password" in db.users.find((u) => u.email === "aarav@example.test"), false);
             assert.equal("password" in db.patients[0], false);
@@ -318,7 +327,8 @@ test("Public booking normalizes mobile number, links invited accounts without ge
             });
             assert.equal(duplicateAccountRes.status, 409);
             const duplicateAccountJson = await duplicateAccountRes.json();
-            assert.equal("temporaryPassword" in duplicateAccountJson, false);
+            assert.equal("credentials" in duplicateAccountJson, false);
+            assert.equal("password" in duplicateAccountJson, false);
 
             const failedInviteBooking = await fetch(`${base}/api/appointments/public`, {
                 method: "POST",
@@ -498,5 +508,7 @@ test("Frontend confirmation card displays Mobile Number and dashboards display f
     const apptJs = fs.readFileSync(path.join(frontendRoot, "assets/js/appointments.js"), "utf8");
     assert.match(apptJs, /\["Mobile Number"/);
     assert.match(apptJs, /\$\("postBookingAccountEmail"\)/);
-    assert.doesNotMatch(apptJs, /temporaryPassword|copyPostBookingPasswordBtn/);
+    assert.match(apptJs, /\$\("postBookingGeneratedPassword"\)/);
+    assert.match(apptJs, /\$\("copyPostBookingPasswordBtn"\)/);
+    assert.doesNotMatch(apptJs, /localStorage\.setItem|sessionStorage\.setItem/);
 });

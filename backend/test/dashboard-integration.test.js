@@ -480,7 +480,14 @@ test("date range changes refilter cached results and do not duplicate API reques
     h.elements.get("todayAppointments").parentElement = appointmentCard;
 
     await h.load();
+    assert.equal(h.elements.get("totalAppointments").textContent, "6");
+    assert.equal(h.elements.get("todayAppointments").textContent, "1");
+    assert.equal(h.elements.get("appointmentsTableBody").rows.length, 6);
+    h.dateFilter.value = "today";
+    await h.dateFilter.onchange();
     assert.equal(h.elements.get("totalAppointments").textContent, "1");
+    assert.equal(h.elements.get("todayAppointments").textContent, "1");
+    assert.equal(h.elements.get("appointmentsTableBody").rows.length, 1);
     h.dateFilter.value = "week";
     await h.dateFilter.onchange();
     assert.equal(h.elements.get("totalAppointments").textContent, "2");
@@ -565,6 +572,9 @@ test("date filters apply inclusive local-date boundaries across all eight role d
     for (const item of cases) {
         const h = createDashboard(item);
         await h.load(item.user || h.CP.getUser());
+        assert.equal(h.elements.get(item.metric).textContent, "6", `${item.role}: All Time default`);
+        h.dateFilter.value = "today";
+        await h.dateFilter.onchange();
         assert.equal(h.elements.get(item.metric).textContent, "1", `${item.role}: Today`);
         h.dateFilter.value = "week";
         await h.dateFilter.onchange();
@@ -606,4 +616,31 @@ test("dashboard responsive styles cover tablet and phone layouts", () => {
     assert.match(responsiveSource, /@media\s*\(max-width:\s*850px\)[\s\S]*?\.main-content[\s\S]*?width:\s*100%/);
     assert.match(responsiveSource, /@media\s*\(max-width:\s*600px\)[\s\S]*?\.table-container[\s\S]*?overflow-x:\s*auto/);
     assert.match(responsiveSource, /@media\s*\(max-width:\s*360px\)[\s\S]*?\.stats-grid[\s\S]*?grid-template-columns:\s*1fr/);
+});
+
+test("all 8 dashboards share viewport meta, collapsible drawer <1024px, visible sidebar >=1024px, and mobile header controls", () => {
+    const dashboardFiles = [
+        "patient.html",
+        "doctor.html",
+        "receptionist.html",
+        "pharmacist.html",
+        "laboratory.html",
+        "billing.html",
+        "department-head.html",
+        "admin.html"
+    ];
+    for (const file of dashboardFiles) {
+        const html = fs.readFileSync(path.resolve(__dirname, "../../Frontend/dashboards", file), "utf8");
+        assert.match(html, /<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1(\.0)?"/i, file);
+        assert.match(html, /id="sidebarToggle"/, file);
+        assert.match(html, /assets\/css\/responsive\.css/, file);
+    }
+
+    const navSource = fs.readFileSync(path.resolve(__dirname, "../../Frontend/assets/js/navigation.js"), "utf8");
+    const workspaceSource = fs.readFileSync(path.resolve(__dirname, "../../Frontend/assets/css/workspace.css"), "utf8");
+    assert.match(navSource, /window\.innerWidth\s*<\s*1024/);
+    assert.match(responsiveSource, /@media\s*\(max-width:\s*1023px\)[\s\S]*?\.sidebar\.sidebar-open/);
+    assert.match(responsiveSource, /@media\s*\(min-width:\s*1024px\)\s*and\s*\(max-width:\s*1279px\)[\s\S]*?\.sidebar[\s\S]*?transform:\s*none/);
+    assert.doesNotMatch(responsiveSource, /@media\s*\(max-width:\s*360px\)[\s\S]*?\.header-actions\s*\{\s*display:\s*none/i);
+    assert.match(workspaceSource, /\.dashboard-grid\s*>\s*\*\s*\{\s*min-width:\s*0;\s*\}/);
 });

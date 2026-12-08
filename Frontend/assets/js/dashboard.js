@@ -9,7 +9,7 @@
     }
 
     const responseCache = new Map();
-    let selectedPeriod = "today";
+    let selectedPeriod = "all";
     let activeDashboardUser = null;
     const requestPathByKey = new Map();
 
@@ -53,15 +53,15 @@
             notice.setAttribute("aria-live", "polite");
             Object.assign(notice.style, {
                 padding: "12px 16px", marginBottom: "16px", borderRadius: "10px",
-                border: "1px solid #243546", background: isError ? "rgba(201, 59, 59, 0.18)" : "#162635",
-                color: isError ? "#FECACA" : "#FFFFFF"
+                border: "1px solid #C5D4E2", background: isError ? "#FEF2F2" : "#EBF3FA",
+                color: isError ? "#991B1B" : "#125388"
             });
             host.insertBefore(notice, host.firstChild);
         }
         notice.textContent = message;
         notice.style.display = message ? "block" : "none";
-        notice.style.background = isError ? "rgba(201, 59, 59, 0.18)" : "#162635";
-        notice.style.color = isError ? "#FECACA" : "#FFFFFF";
+        notice.style.background = isError ? "#FEF2F2" : "#EBF3FA";
+        notice.style.color = isError ? "#991B1B" : "#125388";
     };
 
     const localDateKey = (value) => {
@@ -73,6 +73,7 @@
     };
 
     const getSelectedRange = () => {
+        if (selectedPeriod === "all") return { start: null, end: null };
         const today = CP.today();
         const [year, month, day] = today.split("-").map(Number);
         const end = new Date(year, month - 1, day);
@@ -88,9 +89,10 @@
     };
 
     const isInSelectedRange = (value) => {
+        const range = getSelectedRange();
+        if (!range.start || !range.end) return true;
         const date = localDateKey(value);
         if (!date) return false;
-        const range = getSelectedRange();
         return date >= range.start && date <= range.end;
     };
 
@@ -113,6 +115,7 @@
         section.setAttribute("aria-label", "Dashboard date range");
         section.innerHTML = `<label for="dashboardDateFilter">Show activity</label>
             <select id="dashboardDateFilter" aria-label="Filter dashboard data by date">
+                <option value="all">All Time</option>
                 <option value="today">Today</option>
                 <option value="week">This Week</option>
                 <option value="month">This Month</option>
@@ -134,16 +137,26 @@
 
     const updateDateRangeLabel = () => {
         const label = document.getElementById("dashboardDateRangeLabel");
-        if (!label) return;
-        const range = getSelectedRange();
-        const format = (key) => CP.formatDate(key);
-        label.textContent = range.start === range.end
-            ? format(range.start)
-            : `${format(range.start)} – ${format(range.end)}`;
-        const metricLabels = {
-            todayLabReportsCount: "Lab reports in selected period",
-            todayCollection: "Collections in selected period"
-        };
+        if (label) {
+            const range = getSelectedRange();
+            if (!range.start || !range.end) {
+                label.textContent = "All recorded activity";
+            } else {
+                const format = (key) => CP.formatDate(key);
+                label.textContent = range.start === range.end
+                    ? format(range.start)
+                    : `${format(range.start)} – ${format(range.end)}`;
+            }
+        }
+        const metricLabels = selectedPeriod === "all"
+            ? {
+                todayLabReportsCount: "Today's Records",
+                todayCollection: "Today's Collections"
+            }
+            : {
+                todayLabReportsCount: "Lab reports in selected period",
+                todayCollection: "Collections in selected period"
+            };
         Object.entries(metricLabels).forEach(([id, text]) => {
             const metric = document.getElementById(id);
             const labelElement = metric?.parentElement?.querySelector("p");
@@ -153,13 +166,22 @@
 
     const cachedGet = async (path) => {
         if (responseCache.has(path)) return responseCache.get(path);
-        const pending = CP.get(path).then((response) => {
-            responseCache.set(path, response);
-            return response;
-        }).catch((error) => {
-            responseCache.delete(path);
-            throw error;
-        });
+        const pending = CP.get(path)
+            .catch(async (error) => {
+                if ([502, 503, 504].includes(error?.status)) {
+                    await new Promise((resolve) => setTimeout(resolve, 150));
+                    return CP.get(path);
+                }
+                throw error;
+            })
+            .then((response) => {
+                responseCache.set(path, response);
+                return response;
+            })
+            .catch((error) => {
+                responseCache.delete(path);
+                throw error;
+            });
         responseCache.set(path, pending);
         return pending;
     };
@@ -323,7 +345,8 @@
         const count = (response, key) => rows(response, key).length;
         const patientList = rows(output.patients, "patients");
         const doctorList = rows(output.doctors, "doctors");
-        const apptItems = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
+        const rawAppts = rows(output.appointments, "appointments");
+        const apptItems = filterBySelectedRange(rawAppts, appointmentDate);
         const admissionList = rows(output.admissions, "data");
         const dischargeList = rows(output.discharges, "data");
 
@@ -331,7 +354,7 @@
         if (output.doctors) setText("totalDoctors", doctorList.length);
         if (output.appointments) {
             setText("totalAppointments", apptItems.length);
-            setText("todayAppointments", apptItems.filter(dateIsToday).length);
+            setText("todayAppointments", rawAppts.filter(dateIsToday).length);
             renderTable("appointmentsTableBody", apptItems.slice(-8).reverse(), [
                 { value: (item) => fmtId("APT", item.appointment_id) },
                 { value: (item) => fmtEntityLabel(item.patient?.full_name || item.patient_name, "PAT", item.patient_id) },
@@ -388,6 +411,8 @@
                     { value: (u) => String(u.role || "").replaceAll("_", " ") },
                     { value: (u) => u.status || "pending" }
                 ], "No pending staff registration requests.", 5);
+            } else if ("pendingStaff" in ext.output) {
+                renderTable("adminPendingStaffTableBody", [], [], "Pending staff approvals could not be loaded.", 5);
             }
             if (ext.output.availableBedsData) {
                 setText("availableBeds", countAvailableBeds(ext.output.availableBedsData));
@@ -466,9 +491,10 @@
             reports: CP.API.LABORATORY.REPORTS,
             doctors: CP.API.DOCTORS
         });
-        const appointments = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
+        const rawAppointments = rows(output.appointments, "appointments");
+        const appointments = filterBySelectedRange(rawAppointments, appointmentDate);
         if (output.appointments) {
-            const todays = appointments.filter(dateIsToday);
+            const todays = rawAppointments.filter(dateIsToday);
             const upcoming = appointments.filter(isUpcoming);
             setText("todayAppointments", todays.length);
             setText("upcomingAppointments", upcoming.length);
@@ -489,8 +515,12 @@
             ], { emptyText: "No assigned appointments yet." });
         } else renderTable("appointmentsTableBody", [], reportColumns, "Appointments could not be loaded.");
         if (output.patients) {
-            const periodPatientIds = new Set(appointments.map((item) => item.patient_id).filter((id) => id != null).map(String));
-            setText("totalPatients", periodPatientIds.size);
+            if (selectedPeriod === "all") {
+                setText("totalPatients", rows(output.patients, "patients").length);
+            } else {
+                const periodPatientIds = new Set(appointments.map((item) => item.patient_id).filter((id) => id != null).map(String));
+                setText("totalPatients", periodPatientIds.size);
+            }
         }
         if (output.admissions) {
             const admissions = rows(output.admissions, "data");
@@ -509,6 +539,8 @@
                 { value: (r) => r.diagnosis || r.symptoms || "—" },
                 { value: (r) => CP.formatDate(r.record_date || r.created_at) }
             ], "No medical records available.");
+        } else {
+            renderTable("doctorRecentRecordsTableBody", [], [], "Medical records could not be loaded.", 4);
         }
         if (output.reports) {
             const reports = filterBySelectedRange(
@@ -616,6 +648,8 @@
                 { value: (r) => CP.formatDate(r.report_date || r.created_at) },
                 { value: (r) => r.status || r.report_status || "Released" }
             ], "No released laboratory reports.");
+        } else {
+            renderTable("patientLabReportsTableBody", [], [], "Laboratory reports could not be loaded.", 4);
         }
         if (output.invoices) {
             const invoices = filterBySelectedRange(
@@ -643,9 +677,12 @@
                     { value: (rx) => CP.formatDate(rx.prescription_date || rx.created_at) },
                     { value: (rx) => rx.notes || rx.instructions || "Issued" }
                 ], "No prescriptions recorded.");
+            } else {
+                renderTable("patientPrescriptionsTableBody", [], [], "Prescriptions could not be loaded.", 4);
             }
         } else {
             setUnavailable("activePrescriptions", "The backend has no prescription-list API.");
+            renderTable("patientPrescriptionsTableBody", [], [], "Prescriptions are not available.", 4);
         }
         if (output.notifications) {
             const notifHost = document.getElementById("patientNotificationsList");
@@ -679,8 +716,9 @@
             patients: CP.API.PATIENTS
         });
         if (output.appointments) {
-            const appointments = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
-            setText("todayAppointments", appointments.filter(dateIsToday).length);
+            const rawAppts = rows(output.appointments, "appointments");
+            const appointments = filterBySelectedRange(rawAppts, appointmentDate);
+            setText("todayAppointments", rawAppts.filter(dateIsToday).length);
             setText("upcomingAppointments", appointments.filter(isUpcoming).length);
             setText("pendingAppointments", appointments.filter((item) => status(item) === "scheduled").length);
             setText("completedAppointments", appointments.filter((item) => status(item) === "confirmed").length);
@@ -705,6 +743,8 @@
                 { value: (p) => p.phone || "—" },
                 { value: (p) => p.status || "active" }
             ], "No patients registered.");
+        } else {
+            renderTable("receptionRecentPatientsTableBody", [], [], "Patients could not be loaded.", 4);
         }
 
         if (CP.API.WARDS) {
@@ -791,7 +831,10 @@
 
         if (output.payments) {
             const totalRev = periodCompleted.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-            const todayRev = totalRev;
+            const todayCompleted = selectedPeriod === "all"
+                ? completed.filter((payment) => localDateKey(dateOf(payment, "payment_date", "created_at")) === CP.today())
+                : periodCompleted;
+            const todayRev = todayCompleted.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
             setText("totalRevenue", CP.formatCurrency(totalRev));
             setText("todayCollection", CP.formatCurrency(todayRev));
             renderTable("recentTransactionsTableBody", periodCompleted.slice(-8).reverse(), [
@@ -811,6 +854,8 @@
                 [...methodTotals.entries()].map(([label, value]) => ({ label, value })),
                 { valuePrefix: "₹", emptyText: "No payment method totals yet." }
             );
+        } else {
+            renderTable("recentTransactionsTableBody", [], [], "Transactions could not be loaded.", 4);
         }
         showLoadResult(failures, { invoices: "invoices", payments: "payments" }, failureReasons);
     };
@@ -819,6 +864,7 @@
         setText("deptHeadUserIdDisplay", fmtId("STF", user?.user_id) || "—");
         const scopedDeptId = user?.department_id ?? null;
         if (scopedDeptId == null) {
+            setText("departmentNameBadge", "All Departments (Unassigned Scope)");
             const { output, failures, failureReasons } = await runJobs({ departments: CP.API.DEPARTMENTS });
             if (output.departments) {
                 const departments = rows(output.departments, "departments");
@@ -831,9 +877,21 @@
             } else {
                 renderTable("departmentTableBody", [], [], "Departments could not be loaded.", 3);
             }
-            for (const id of ["totalDoctors", "totalStaff", "totalAppointments"]) {
-                setUnavailable(id, "There is no department-scoped staff or appointment endpoint.");
+            for (const id of [
+                "totalDoctors",
+                "totalStaff",
+                "todayAppointments",
+                "upcomingAppointments",
+                "completedConsultations",
+                "totalAppointments",
+                "departmentRevenueStat"
+            ]) {
+                setUnavailable(id, "Assign a department to this account to unlock department-scoped metrics.");
             }
+            renderTable("deptDoctorsTableBody", [], [], "Assign a department to view department doctors.", 4);
+            renderTable("deptAppointmentsTableBody", [], [], "Assign a department to view department appointments.", 5);
+            const deptChart = document.getElementById("deptAppointmentChart");
+            if (deptChart) deptChart.textContent = "Assign a department to view department appointment analytics.";
             showLoadResult(failures, { departments: "department directory" }, failureReasons);
             return;
         }
@@ -846,7 +904,9 @@
         if (CP.API.STAFF) jobs.staff = CP.API.STAFF;
         if (CP.API.REPORTS) {
             const range = getSelectedRange();
-            jobs.deptRevenue = `${CP.API.REPORTS}/department-revenue?start_date=${encodeURIComponent(range.start)}&end_date=${encodeURIComponent(range.end)}`;
+            jobs.deptRevenue = range.start && range.end
+                ? `${CP.API.REPORTS}/department-revenue?start_date=${encodeURIComponent(range.start)}&end_date=${encodeURIComponent(range.end)}`
+                : `${CP.API.REPORTS}/department-revenue`;
         }
 
         const { output, failures, failureReasons } = await runJobs(jobs);
@@ -870,12 +930,15 @@
                 { value: (d) => d.specialization || "Specialist" },
                 { value: (d) => d.consultation_fee != null ? CP.formatCurrency(d.consultation_fee) : "—" }
             ], "No doctors assigned to this department.", 4);
+        } else {
+            renderTable("deptDoctorsTableBody", [], [], "Department doctors could not be loaded.", 4);
         }
         if (output.staff) setText("totalStaff", output.staff.pagination?.total ?? rows(output.staff, "data").length);
         if (output.appointments) {
-            const appts = filterBySelectedRange(rows(output.appointments, "appointments"), appointmentDate);
+            const rawAppts = rows(output.appointments, "appointments");
+            const appts = filterBySelectedRange(rawAppts, appointmentDate);
             setText("totalAppointments", appts.length);
-            setText("todayAppointments", appts.filter(dateIsToday).length);
+            setText("todayAppointments", rawAppts.filter(dateIsToday).length);
             setText("upcomingAppointments", appts.filter(isUpcoming).length);
             setText("completedConsultations", appts.filter((a) => status(a) === "completed").length);
             renderTable("deptAppointmentsTableBody", appts.slice(-8).reverse(), [
@@ -891,6 +954,8 @@
                 { label: "Completed", value: appts.filter((a) => status(a) === "completed").length, color: "#16A085" },
                 { label: "Cancelled", value: appts.filter((a) => status(a) === "cancelled").length, color: "#C93B3B" }
             ], { emptyText: "No department appointments recorded." });
+        } else {
+            renderTable("deptAppointmentsTableBody", [], [], "Department appointments could not be loaded.", 5);
         }
         if (output.deptRevenue) {
             const revRows = rows(output.deptRevenue, "data");
@@ -999,6 +1064,15 @@
                     });
                 }
             }
+        } else {
+            const alertHost = document.getElementById("pharmacyExpiryAlertsList");
+            if (alertHost) {
+                alertHost.replaceChildren();
+                const li = document.createElement("li");
+                li.className = "cp-alert-item";
+                li.textContent = "Batch stock and expiry alerts could not be loaded.";
+                alertHost.appendChild(li);
+            }
         }
         if (output.prescriptions) {
             setText("dashboardPrescriptionCount", prescriptions.length);
@@ -1008,6 +1082,8 @@
                 { value: (rx) => fmtEntityLabel(rx.doctor?.full_name || (rx.doctor_id == null ? null : `Doctor #${rx.doctor_id}`), "DOC", rx.doctor_id) },
                 { value: (rx) => rx.notes || rx.instructions || "Issued" }
             ], "No prescriptions awaiting review.");
+        } else {
+            renderTable("pharmacyPrescriptionsTableBody", [], [], "Prescriptions could not be loaded.", 4);
         }
         if (output.movements) {
             const movs = filterBySelectedRange(
@@ -1021,6 +1097,8 @@
                 { value: (m) => m.movement_type || "—" },
                 { value: (m) => m.quantity }
             ], "No stock movements recorded.");
+        } else if ("movements" in output) {
+            renderTable("pharmacyMovementsTableBody", [], [], "Stock movements could not be loaded.", 4);
         }
         showLoadResult(failures, {
             medicines: "medicine catalog",
@@ -1034,13 +1112,17 @@
         if (["laboratory_staff", "doctor", "administrator", "admin"].includes(role)) jobs.tests = CP.API.LABORATORY.TESTS;
         const { output, failures, failureReasons } = await runJobs(jobs);
         if (output.reports) {
+            const rawReports = rows(output.reports, "data");
             const reports = filterBySelectedRange(
-                rows(output.reports, "data"),
+                rawReports,
                 (report) => dateOf(report, "test_date", "report_date", "created_at")
             );
             setText("dashboardLabReportCount", reports.length);
             const norm = (r) => String(r.status || r.report_status || "recorded").toLowerCase();
-            setText("todayLabReportsCount", reports.length);
+            const todayReports = selectedPeriod === "all"
+                ? rawReports.filter((r) => localDateKey(dateOf(r, "test_date", "report_date", "created_at")) === CP.today())
+                : reports;
+            setText("todayLabReportsCount", todayReports.length);
             setText("pendingLabReportsCount", reports.filter((r) => ["pending", "requested"].includes(norm(r))).length);
             setText("inProgressLabReportsCount", reports.filter((r) => ["in_progress", "processing", "sample_collected"].includes(norm(r))).length);
             setText("releasedLabReportsCount", reports.filter((r) => ["completed", "verified", "released", "recorded"].includes(norm(r))).length);
@@ -1067,8 +1149,10 @@
                 { value: (t) => t.category || "Diagnostic" },
                 { value: (t) => t.normal_range || t.reference_range || "—" }
             ], "No laboratory tests configured.");
-        }
-        else setUnavailable("dashboardLabTestCount", "This role cannot access the laboratory test catalog.");
+        } else if ("tests" in output) {
+            setUnavailable("dashboardLabTestCount", "Laboratory test catalog could not be loaded.");
+            renderTable("labTestsCatalogBody", [], [], "Laboratory tests could not be loaded.", 4);
+        } else setUnavailable("dashboardLabTestCount", "This role cannot access the laboratory test catalog.");
         showLoadResult(failures, { reports: "laboratory reports", tests: "laboratory test catalog" }, failureReasons);
     };
 
@@ -1189,7 +1273,7 @@
             return;
         }
         const rangeControl = document.getElementById("dashboardDateFilter");
-        if (["today", "week", "month"].includes(rangeControl?.value)) {
+        if (["all", "today", "week", "month"].includes(rangeControl?.value)) {
             selectedPeriod = rangeControl.value;
         }
         activeDashboardUser = verifiedUser;

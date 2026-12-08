@@ -70,8 +70,9 @@ test("Public appointment HTML removes duplicate date strip and keeps blank patie
     assert.match(html, /Would you like to create a patient account/i);
     assert.match(html, /id="acceptPostBookingAccountBtn"/);
     assert.match(html, /id="postBookingAccountEmail"/);
-    assert.match(html, /does not display or send a temporary password/i);
-    assert.doesNotMatch(html, /id="copyPostBookingPasswordBtn"/);
+    assert.match(html, /id="postBookingGeneratedPassword"/);
+    assert.match(html, /id="copyPostBookingPasswordBtn"/);
+    assert.match(html, /Save this password securely\. It will not be displayed again after leaving this page\./i);
     assert.doesNotMatch(html, /id="postBookingPassword"/);
     assert.doesNotMatch(html, /id="postBookingConfirmPassword"/);
 
@@ -154,6 +155,23 @@ test("Public booking endpoints hide empty departments, honor schedules, prevent 
     const makeDbClient = () => ({
         auth: {
             admin: {
+                async createUser({ email, password, email_confirm, user_metadata, app_metadata }) {
+                    const clean = String(email).trim().toLowerCase();
+                    if (db.authUsers.has(clean)) {
+                        return { data: { user: null }, error: { code: "email_exists", status: 422 } };
+                    }
+                    const id = `auth-${++db.nextId}`;
+                    const user = {
+                        id,
+                        email: clean,
+                        password,
+                        user_metadata,
+                        app_metadata: app_metadata || { provider: "email", providers: ["email"] },
+                        email_confirmed_at: email_confirm ? "2026-12-08T00:00:00.000Z" : null
+                    };
+                    db.authUsers.set(clean, user);
+                    return { data: { user }, error: null };
+                },
                 async inviteUserByEmail(email, options) {
                     const clean = String(email).trim().toLowerCase();
                     if (db.authUsers.has(clean)) {
@@ -413,7 +431,7 @@ test("Public booking endpoints hide empty departments, honor schedules, prevent 
             assert.equal(clientPasswordRes.status, 400);
             assert.equal(db.authUsers.size, 0);
 
-            // 10. Post-booking account uses an invite and existing patient profile; prevents duplicates.
+            // 10. Post-booking account generates one-time strong password without emailing it and prevents duplicates.
             const acctRes = await fetch(`${base}/api/appointments/public/create-account`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -427,13 +445,16 @@ test("Public booking endpoints hide empty departments, honor schedules, prevent 
             assert.equal(acctRes.status, 201);
             const acctJson = await acctRes.json();
             assert.equal(acctJson.accountCreated, true);
-            assert.equal(acctJson.emailConfirmationRequired, true);
-            assert.equal("temporaryPassword" in acctJson, false);
-            assert.equal("password" in acctJson, false);
+            assert.equal(acctJson.credentialsGenerated, true);
+            assert.equal(acctJson.passwordEmailed, false);
+            assert.equal(acctJson.emailConfirmationRequired, false);
+            assert.equal(acctJson.credentials.email, winnerBody.appointment.patient_email);
+            assert.ok(typeof acctJson.credentials.password === "string" && acctJson.credentials.password.length >= 12);
             const authRec = db.authUsers.get(winnerBody.appointment.patient_email);
             assert.equal(authRec.app_metadata.provider, "email");
-            assert.equal("password" in authRec, false);
-            assert.equal(authRec.email_confirmed_at, null);
+            assert.equal(authRec.app_metadata.must_change_password, true);
+            assert.ok(authRec.email_confirmed_at);
+            assert.equal(authRec.password, acctJson.credentials.password);
             assert.equal(authRec.user_metadata.full_name, winnerBody.appointment.patient_name);
             assert.equal(authRec.user_metadata.phone, winnerBody.appointment.patient_phone);
             assert.equal("password" in db.users.find((u) => u.email === winnerBody.appointment.patient_email), false);
@@ -453,7 +474,7 @@ test("Public booking endpoints hide empty departments, honor schedules, prevent 
             assert.equal(dupAcctRes.status, 403);
             const dupAcctJson = await dupAcctRes.json();
             assert.deepEqual(dupAcctJson, mismatchedAppointmentJson);
-            assert.equal("temporaryPassword" in dupAcctJson, false);
+            assert.equal("credentials" in dupAcctJson, false);
         } finally {
             await new Promise((r) => server.close(r));
         }

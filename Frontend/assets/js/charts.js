@@ -36,8 +36,8 @@
 
         Chart.defaults.font.family = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         Chart.defaults.font.size = 12;
-        Chart.defaults.color = "#CBD5E1";
-        Chart.defaults.borderColor = "rgba(255, 255, 255, 0.12)";
+        Chart.defaults.color = "#1E293B";
+        Chart.defaults.borderColor = "rgba(15, 45, 75, 0.1)";
         Chart.defaults.responsive = true;
         Chart.defaults.maintainAspectRatio = false;
 
@@ -69,14 +69,14 @@
         const height = rows.length * (barH + gap) + 12;
         const bars = rows.map((row, idx) => {
             const val = Number(row.value) || 0;
-            const pct = Math.max(2, Math.round((val / maxVal) * 230));
+            const pct = Math.max(4, Math.round((val / maxVal) * 212));
             const y = 8 + idx * (barH + gap);
             const color = row.color || PALETTE[idx % PALETTE.length];
             const displayVal = `${valuePrefix}${Number.isInteger(val) ? val : val.toFixed(2)}`;
-            return `<text x="4" y="${y + 17}" font-size="12" fill="#B8C7D4" font-family="Poppins, sans-serif">${escapeHtml(String(row.label).slice(0, 20))}</text>
-                <rect x="148" y="${y + 3}" width="230" height="20" rx="6" fill="#1C2B3A"/>
-                <rect x="148" y="${y + 3}" width="${pct}" height="20" rx="6" fill="${color}"/>
-                <text x="386" y="${y + 17}" font-size="12" font-weight="600" fill="#FFFFFF" font-family="Poppins, sans-serif">${escapeHtml(displayVal)}</text>`;
+            return `<text x="4" y="${y + 17}" font-size="11.5" fill="#475569" font-family="Poppins, sans-serif">${escapeHtml(String(row.label).slice(0, 18))}</text>
+                <rect x="142" y="${y + 3}" width="212" height="20" rx="6" fill="#E6EEF5"/>
+                <rect x="142" y="${y + 3}" width="${pct}" height="20" rx="6" fill="${color}"/>
+                <text x="456" y="${y + 17}" text-anchor="end" font-size="11.5" font-weight="600" fill="#000000" font-family="Poppins, sans-serif">${escapeHtml(displayVal)}</text>`;
         }).join("");
         host.innerHTML = `<svg class="cp-svg-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Analytics bar chart">${bars}</svg>`;
     }
@@ -105,13 +105,13 @@
             const color = row.color || PALETTE[idx % PALETTE.length];
             return `<span class="cp-chart-legend-item"><span class="cp-chart-dot" style="background:${color}"></span>${escapeHtml(row.label)}: <strong>${Number(row.value) || 0}</strong></span>`;
         }).join("");
-        host.innerHTML = `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
-            <svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Distribution chart">
-                <circle cx="64" cy="64" r="${radius}" fill="transparent" stroke="#1C2B3A" stroke-width="18"/>
+        host.innerHTML = `<div class="cp-donut-layout">
+            <svg class="cp-donut-svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Distribution chart">
+                <circle cx="64" cy="64" r="${radius}" fill="transparent" stroke="#E6EEF5" stroke-width="18"/>
                 ${segments}
-                <text x="64" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF" font-family="Poppins, sans-serif">${total}</text>
+                <text x="64" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#000000" font-family="Poppins, sans-serif">${total}</text>
             </svg>
-            <div class="cp-chart-legend" style="flex-direction:column;gap:8px;">${legend}</div>
+            <div class="cp-chart-legend cp-donut-legend">${legend}</div>
         </div>`;
     }
 
@@ -168,13 +168,13 @@
 
                 scales: {
                     x: {
-                        grid: { color: "rgba(255, 255, 255, 0.08)" },
-                        ticks: { color: "#CBD5E1" }
+                        grid: { color: "rgba(15, 45, 75, 0.08)" },
+                        ticks: { color: "#475569" }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: "rgba(255, 255, 255, 0.10)" },
-                        ticks: { color: "#CBD5E1" }
+                        grid: { color: "rgba(15, 45, 75, 0.08)" },
+                        ticks: { color: "#475569" }
                     }
                 }
             }
@@ -227,13 +227,13 @@
 
                 scales: {
                     x: {
-                        grid: { color: "rgba(255, 255, 255, 0.08)" },
-                        ticks: { color: "#CBD5E1" }
+                        grid: { color: "rgba(15, 45, 75, 0.08)" },
+                        ticks: { color: "#475569" }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: "rgba(255, 255, 255, 0.10)" },
-                        ticks: { color: "#CBD5E1" }
+                        grid: { color: "rgba(15, 45, 75, 0.08)" },
+                        ticks: { color: "#475569" }
                     }
                 }
             }

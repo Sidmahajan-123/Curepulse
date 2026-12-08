@@ -7,7 +7,7 @@
         return;
     }
 
-    const authPage = window.location.pathname.match(/\/(login|register|forgot-password|reset-password)\.html$/)?.[1];
+    const authPage = window.location.pathname.match(/(?:\/|^)(login|register|forgot-password|reset-password)(?:\.html)?$/)?.[1];
     if (authPage) {
         if (document.body?.dataset) {
             document.body.dataset.authPage = authPage === "forgot-password"
@@ -40,12 +40,17 @@
             const nav = document.createElement("header");
             nav.className = "cp-auth-navbar";
             nav.setAttribute("aria-label", "CurePulse navigation");
-            nav.innerHTML = `<a class="cp-auth-brand" href="${prefix}index.html" aria-label="CurePulse home"><img src="${prefix}assets/images/branding/curepulse-logo.png" alt=""><span>Cure<span>Pulse</span></span></a>
-                <nav class="cp-auth-links" aria-label="Account navigation">
+            nav.innerHTML = `<a class="cp-auth-brand" href="${prefix}index.html" aria-label="CurePulse home"><img src="${prefix}assets/images/branding/curepulse-logo.png" alt="CurePulse logo" width="32" height="32"><span class="cp-auth-brand-text">Cure<span>Pulse</span><small class="cp-auth-hms">Hospital Management System</small></span></a>
+                <nav class="cp-auth-links" aria-label="Primary navigation">
                     <a href="${prefix}index.html">Home</a>
-                    <a href="${prefix}login.html"${currentPage === "login" ? ' aria-current="page"' : ""}>Login</a>
-                    <a href="${prefix}pages/register.html"${currentPage === "register" ? ' aria-current="page"' : ""}>Register</a>
-                </nav>`;
+                    <a href="${prefix}doctors.html">Doctors</a>
+                    <a href="${prefix}departments.html">Departments</a>
+                    <a href="${prefix}public-appointment.html">Book Appointment</a>
+                </nav>
+                <div class="cp-auth-actions">
+                    <a href="${prefix}login.html" class="cp-auth-action-btn${currentPage === "login" ? " is-active" : ""}"${currentPage === "login" ? ' aria-current="page"' : ""}>Login</a>
+                    <a href="${prefix}pages/register.html" class="cp-auth-action-btn cp-auth-action-primary${currentPage === "register" ? " is-active" : ""}"${currentPage === "register" ? ' aria-current="page"' : ""}>Register</a>
+                </div>`;
             authRoot.insertBefore(nav, authRoot.firstChild);
         }
     }

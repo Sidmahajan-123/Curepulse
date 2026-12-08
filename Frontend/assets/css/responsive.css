@@ -306,7 +306,7 @@ canvas {
     pointer-events: auto;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
     body:not(.auth-page) .sidebar {
         width: min(264px, calc(100vw - 56px));
         transform: translateX(-100%);
@@ -372,22 +372,24 @@ canvas {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     body:not(.auth-page) .dashboard-header {
-        min-height: 68px;
+        min-height: 64px;
         padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px 10px;
     }
 
     body:not(.auth-page) .dashboard-header h1,
     body:not(.auth-page) .dashboard-header h2 {
-        max-width: calc(100vw - 150px);
+        max-width: calc(100vw - 96px);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     body:not(.auth-page) .dashboard-header p {
-        max-width: 220px;
+        max-width: calc(100vw - 96px);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -395,6 +397,8 @@ canvas {
 
     body:not(.auth-page) .header-actions {
         min-width: 0;
+        flex: 0 0 auto;
+        margin-left: auto;
     }
 
     body:not(.auth-page) .header-actions .avatar {
@@ -421,14 +425,19 @@ canvas {
         max-width: 100%;
     }
 
-    body:not(.auth-page) .search-bar {
+    body:not(.auth-page) .search-bar,
+    body:not(.auth-page) .staff-filters {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
 
     body:not(.auth-page) .search-bar input,
     body:not(.auth-page) .search-bar select,
-    body:not(.auth-page) .search-bar button {
+    body:not(.auth-page) .search-bar button,
+    body:not(.auth-page) .staff-filters input,
+    body:not(.auth-page) .staff-filters select,
+    body:not(.auth-page) .staff-filters button {
         max-width: none;
         width: 100%;
     }
@@ -489,26 +498,60 @@ canvas {
 }
 
 @media (max-width: 600px) {
+    body:not(.auth-page) .dashboard-header > div:first-child {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+
     body:not(.auth-page) .dashboard-header h1,
     body:not(.auth-page) .dashboard-header h2 {
-        max-width: calc(100vw - 112px);
+        max-width: 100%;
         font-size: 16px;
     }
 
-    body:not(.auth-page) .dashboard-header p {
-        max-width: 180px;
+    body:not(.auth-page) .dashboard-header p,
+    body:not(.auth-page) .cp-header-hms {
+        display: none;
     }
 
     body:not(.auth-page) .header-actions {
         flex-shrink: 0;
+        gap: 6px;
+    }
+
+    body:not(.auth-page) .header-logout-btn {
+        min-width: 40px;
+        padding: 7px 9px;
+    }
+
+    body:not(.auth-page) .header-logout-btn span {
+        display: none;
+    }
+
+    body:not(.auth-page) .cp-notif-dropdown,
+    body:not(.auth-page) .profile-menu {
+        position: fixed;
+        top: 66px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: calc(100vw - 20px);
+    }
+
+    body:not(.auth-page) .cp-patient-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 13px 14px;
+        gap: 10px;
+    }
+
+    body:not(.auth-page) .cp-donut-layout {
+        justify-content: center;
     }
 
     body:not(.auth-page) .profile-menu-trigger {
-        max-width: 90px;
+        max-width: 56px;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        padding: 8px 10px;
+        padding: 4px 8px 4px 4px;
     }
 
     body:not(.auth-page) .stats-grid {
@@ -589,24 +632,30 @@ canvas {
 
 @media (max-width: 360px) {
     body:not(.auth-page) .dashboard-header {
-        padding-inline: 8px;
+        padding-inline: 10px;
+        gap: 6px;
     }
 
-    body:not(.auth-page) .dashboard-header p,
+    body:not(.auth-page) .dashboard-header > div:first-child {
+        flex: 1 1 100%;
+    }
+
     body:not(.auth-page) .header-actions {
-        display: none;
+        width: 100%;
+        justify-content: flex-end;
     }
 
-    body:not(.auth-page) .dashboard-header h1,
-    body:not(.auth-page) .dashboard-header h2 {
-        max-width: calc(100vw - 70px);
+    body:not(.auth-page) .cp-notif-dropdown,
+    body:not(.auth-page) .profile-menu {
+        top: 104px;
     }
 
     body:not(.auth-page) .dashboard-content {
-        padding-inline: 8px;
+        padding-inline: 10px;
     }
 
-    body:not(.auth-page) .stats-grid {
+    body:not(.auth-page) .stats-grid,
+    body:not(.auth-page) .cp-patient-strip {
         grid-template-columns: 1fr;
     }
 
@@ -627,7 +676,35 @@ canvas {
     }
 }
 
-@media (min-width: 1025px) and (max-width: 1366px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
+    body:not(.auth-page) .sidebar {
+        width: 232px;
+        transform: none;
+    }
+
+    body:not(.auth-page) .main-content {
+        margin-left: 232px;
+        width: calc(100% - 232px);
+    }
+
+    body:not(.auth-page) #sidebarToggle {
+        display: none;
+    }
+
+    body:not(.auth-page) .dashboard-content {
+        padding: 22px;
+    }
+
+    body:not(.auth-page) .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body:not(.auth-page) .dashboard-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1280px) and (max-width: 1366px) {
     body:not(.auth-page) .dashboard-content {
         padding: 24px 26px;
     }

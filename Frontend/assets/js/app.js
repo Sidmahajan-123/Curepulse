@@ -54,7 +54,7 @@
         APP_NAME: "CurePulse",
         VERSION: "1.0.0",
         API_BASE_URL: resolveApiBaseUrl(),
-        REQUEST_TIMEOUT: 15000,
+        REQUEST_TIMEOUT: 35000,
         DEBUG: false
     };
 
@@ -707,12 +707,12 @@
             Object.assign(dialog.style, {
                 width: "100%",
                 maxWidth: "420px",
-                background: "#131F2B",
-                color: "#FFFFFF",
-                border: "1px solid #243546",
+                background: "#FFFFFF",
+                color: "#000000",
+                border: "1px solid #C5D4E2",
                 borderRadius: "14px",
                 padding: "22px",
-                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+                boxShadow: "0 12px 32px rgba(15, 45, 75, 0.2)",
                 fontFamily: "inherit"
             });
 
@@ -723,7 +723,7 @@
 
             const p = document.createElement("p");
             p.textContent = message;
-            Object.assign(p.style, { margin: "0 0 18px", color: "#B8C7D4", lineHeight: "1.55", fontSize: "0.95rem" });
+            Object.assign(p.style, { margin: "0 0 18px", color: "#475569", lineHeight: "1.55", fontSize: "0.95rem" });
 
             const actions = document.createElement("div");
             Object.assign(actions.style, { display: "flex", justifyContent: "flex-end", gap: "10px", flexWrap: "wrap" });
@@ -949,12 +949,12 @@
             card.style.cssText = [
                 "max-width:440px",
                 "width:100%",
-                "background:#131F2B",
-                "color:#FFFFFF",
-                "border:1px solid #243546",
+                "background:#FFFFFF",
+                "color:#000000",
+                "border:1px solid #C5D4E2",
                 "border-radius:14px",
                 "padding:24px",
-                "box-shadow:0 12px 32px rgba(0,0,0,0.45)",
+                "box-shadow:0 12px 32px rgba(15,45,75,0.2)",
                 "font-family:inherit"
             ].join(";");
 
@@ -964,7 +964,7 @@
 
             const detail = document.createElement("p");
             detail.textContent = message;
-            detail.style.cssText = "margin:0 0 12px;color:#B8C7D4;line-height:1.5;";
+            detail.style.cssText = "margin:0 0 12px;color:#475569;line-height:1.5;";
 
             card.appendChild(heading);
             card.appendChild(detail);
@@ -972,7 +972,7 @@
             if (correlationId) {
                 const ref = document.createElement("p");
                 ref.textContent = `Reference ID: ${correlationId}`;
-                ref.style.cssText = "margin:0 0 16px;font-size:0.82rem;color:#B8C7D4;";
+                ref.style.cssText = "margin:0 0 16px;font-size:0.82rem;color:#475569;";
                 card.appendChild(ref);
             }
 
@@ -1015,7 +1015,7 @@
             CP.saveUser(user);
             if (
                 user.mustChangePassword === true &&
-                !/\/pages\/profile\.html$/i.test(String(window.location?.pathname || ""))
+                !/\/pages\/profile(?:\.html)?\/?$/i.test(String(window.location?.pathname || ""))
             ) {
                 window.location.href = `${rootPrefix}pages/profile.html?forcePasswordChange=1`;
                 return null;

@@ -459,6 +459,14 @@
     let publicAvailableDates = [];
     let currentSelectedSlot = "";
     let postBookingCaptchaCtrl = null;
+    let creatingPostBookingAccount = false;
+
+    const clearOneTimeCredentials = () => {
+        if ($("postBookingAccountEmail")) $("postBookingAccountEmail").textContent = "";
+        if ($("postBookingGeneratedPassword")) $("postBookingGeneratedPassword").textContent = "";
+        if ($("postBookingSentEmailTarget")) $("postBookingSentEmailTarget").textContent = "your account";
+        if ($("copyPasswordStatus")) $("copyPasswordStatus").textContent = "";
+    };
     let activeLoadSlotsId = 0;
     let lastBookedAppointmentId = null;
 
@@ -577,7 +585,8 @@
         const appt = result?.appointment || {};
         lastBookedAppointmentId = appt.appointment_id || null;
         detailsList.replaceChildren();
-        if ($("postBookingAccountEmail")) $("postBookingAccountEmail").textContent = "";
+        clearOneTimeCredentials();
+        if ($("postBookingExistingAccountActions")) $("postBookingExistingAccountActions").hidden = true;
 
         const formattedDate = CP.formatDate(appt.appointment_date || submittedPayload.appointment_date);
         const savedPhone = appt.patient_phone || CP.normalizeMobile?.(submittedPayload.patient_phone) || submittedPayload.patient_phone;
@@ -615,6 +624,7 @@
                 if ($("postBookingAccountCredentials")) $("postBookingAccountCredentials").hidden = true;
                 if ($("postBookingTerms")) $("postBookingTerms").checked = false;
                 if ($("postBookingAccountMessage")) $("postBookingAccountMessage").hidden = true;
+                if ($("postBookingExistingAccountActions")) $("postBookingExistingAccountActions").hidden = true;
 
                 if (registerForm) registerForm.reset();
                 if ($("postBookingEmail")) $("postBookingEmail").value = appt.patient_email || submittedPayload.patient_email || "";
@@ -849,14 +859,19 @@
 
     $("postBookingRegisterForm")?.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (creatingPostBookingAccount) return;
         const formEl = $("postBookingRegisterForm");
         const msgBox = $("postBookingAccountMessage");
         const submitBtn = $("createPostBookingAccountBtn");
-        const showAccountMsg = (text, isError = false) => {
-            if (!msgBox) return;
-            msgBox.hidden = !text;
-            msgBox.textContent = text || "";
-            msgBox.className = `appointment-status-box ${isError ? "is-error" : "is-success"}`;
+        const showAccountMsg = (text, isError = false, showLoginActions = false) => {
+            if (msgBox) {
+                msgBox.hidden = !text;
+                msgBox.textContent = text || "";
+                msgBox.className = `appointment-status-box ${isError ? "is-error" : "is-success"}`;
+            }
+            if ($("postBookingExistingAccountActions")) {
+                $("postBookingExistingAccountActions").hidden = !showLoginActions;
+            }
         };
 
         const email = $("postBookingEmail")?.value.trim().toLowerCase() || "";
@@ -870,6 +885,7 @@
         if (!captchaCheck.ok) return showAccountMsg(captchaCheck.message, true);
 
         let accountCreated = false;
+        creatingPostBookingAccount = true;
         try {
             CP.setLoading(submitBtn, true, "Creating Account...");
             const createEndpoint = CP.API.PUBLIC_APPOINTMENT_CREATE_ACCOUNT || "/appointments/public/create-account";
@@ -880,23 +896,58 @@
                 captchaAnswer: captchaCheck.captchaAnswer
             };
             const res = await CP.post(createEndpoint, requestBody);
-            if (res?.accountCreated !== true || res?.emailConfirmationRequired !== true) {
-                throw new Error("The account invitation could not be confirmed. Your appointment remains saved.");
+            const generatedPassword = typeof res?.credentials?.password === "string" ? res.credentials.password : "";
+            if (res?.accountCreated !== true || !generatedPassword) {
+                throw new Error("Account credentials could not be confirmed. Your appointment remains saved.");
             }
 
             postBookingCaptchaCtrl?.destroy?.();
             postBookingCaptchaCtrl = null;
             if ($("postBookingAccountChoice")) $("postBookingAccountChoice").hidden = true;
+            if ($("postBookingExistingAccountActions")) $("postBookingExistingAccountActions").hidden = true;
             formEl.hidden = true;
             if ($("postBookingAccountCredentials")) $("postBookingAccountCredentials").hidden = false;
-            if ($("postBookingAccountEmail")) $("postBookingAccountEmail").textContent = email;
+            if ($("postBookingSentEmailTarget")) $("postBookingSentEmailTarget").textContent = res.credentials.email || email;
+            if ($("postBookingAccountEmail")) $("postBookingAccountEmail").textContent = res.credentials.email || email;
+            if ($("postBookingGeneratedPassword")) $("postBookingGeneratedPassword").textContent = generatedPassword;
+            if ($("copyPasswordStatus")) $("copyPasswordStatus").textContent = "";
             formEl.querySelectorAll("input, button").forEach((node) => { node.disabled = true; });
             accountCreated = true;
         } catch (error) {
-            showAccountMsg(error?.message || "Unable to create account right now. Your appointment remains saved.", true);
+            const msg = error?.message || "Unable to create account right now. Your appointment remains saved.";
+            const isExisting = error?.status === 409 || /already exists/i.test(msg);
+            showAccountMsg(msg, true, isExisting);
             void postBookingCaptchaCtrl?.refresh?.("Please enter the new security characters to try again.", "expired");
         } finally {
+            creatingPostBookingAccount = false;
             if (!accountCreated) CP.setLoading(submitBtn, false);
+        }
+    });
+
+    $("copyPostBookingPasswordBtn")?.addEventListener("click", async () => {
+        const pwd = $("postBookingGeneratedPassword")?.textContent || "";
+        const statusEl = $("copyPasswordStatus");
+        if (!pwd) return;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(pwd);
+            } else {
+                const range = document.createRange?.();
+                const sel = window.getSelection?.();
+                const target = $("postBookingGeneratedPassword");
+                if (range && sel && target) {
+                    range.selectNodeContents(target);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    document.execCommand?.("copy");
+                    sel.removeAllRanges();
+                } else {
+                    throw new Error("Clipboard unavailable");
+                }
+            }
+            if (statusEl) statusEl.textContent = "Password copied to clipboard. Store it securely before leaving this page.";
+        } catch {
+            if (statusEl) statusEl.textContent = "Select and copy the password shown above before leaving this page.";
         }
     });
 
@@ -921,6 +972,8 @@
 
     $("cancelPostBookingAccountBtn")?.addEventListener("click", () => {
         if ($("postBookingRegisterForm")) $("postBookingRegisterForm").hidden = true;
+        if ($("postBookingAccountMessage")) $("postBookingAccountMessage").hidden = true;
+        if ($("postBookingExistingAccountActions")) $("postBookingExistingAccountActions").hidden = true;
         if ($("postBookingAccountChoice")) $("postBookingAccountChoice").hidden = false;
     });
 
@@ -930,7 +983,8 @@
     });
 
     $("bookAnotherBtn")?.addEventListener("click", () => {
-        if ($("postBookingAccountEmail")) $("postBookingAccountEmail").textContent = "";
+        clearOneTimeCredentials();
+        if ($("postBookingExistingAccountActions")) $("postBookingExistingAccountActions").hidden = true;
         if ($("bookingConfirmationPanel")) $("bookingConfirmationPanel").hidden = true;
         if (publicForm) {
             publicForm.hidden = false;

@@ -165,3 +165,6 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 >>>>>>> cd2fe7c8fd03dcf8b43c6cd0780efd96f96241ac
+
+# Local Netlify folder
+.netlify

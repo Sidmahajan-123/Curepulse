@@ -9,7 +9,8 @@ const {
     isValidId,
     requireBodyObject,
     normalizeIndianMobile,
-    formatPhoneForStorage
+    formatPhoneForStorage,
+    generateSecureTempPassword
 } = require("../utils/validation");
 const { recordAuditLog } = require("../services/auditLogService");
 const {
@@ -2866,24 +2867,9 @@ const createPostBookingPatientAccount = async (req, res) => {
         }
         const accountPhone = formatPhoneForStorage(guestUser.phone) || null;
 
-        let setupRedirectUrl = null;
-        const configuredRedirect = typeof process.env.PASSWORD_RESET_REDIRECT_URL === "string"
-            ? process.env.PASSWORD_RESET_REDIRECT_URL.trim()
-            : "";
-        if (configuredRedirect) {
-            try {
-                const parsed = new URL(configuredRedirect);
-                if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-                    setupRedirectUrl = parsed.toString();
-                }
-            } catch {
-                // Ignore malformed redirect URL.
-            }
-        }
-
         const admin = serviceClient.auth?.admin;
         if (
-            typeof admin?.inviteUserByEmail !== "function" ||
+            typeof admin?.createUser !== "function" ||
             typeof admin?.deleteUser !== "function"
         ) {
             return res.status(503).json({
@@ -2892,20 +2878,26 @@ const createPostBookingPatientAccount = async (req, res) => {
             });
         }
 
-        const { data: inviteData, error: inviteError } = await admin.inviteUserByEmail(
-            cleanEmail,
-            {
-                data: {
-                    full_name: accountName,
-                    phone: accountPhone,
-                    role: "patient"
-                },
-                ...(setupRedirectUrl ? { redirectTo: setupRedirectUrl } : {})
+        // Generate a strong one-time password using crypto.randomInt; return it only once in this response (never email or store plaintext).
+        const generatedPassword = generateSecureTempPassword(12);
+        const { data: createData, error: createError } = await admin.createUser({
+            email: cleanEmail,
+            password: generatedPassword,
+            email_confirm: true,
+            user_metadata: {
+                full_name: accountName,
+                phone: accountPhone,
+                role: "patient"
+            },
+            app_metadata: {
+                provider: "email",
+                providers: ["email"],
+                must_change_password: true
             }
-        );
-        const authUser = inviteData?.user;
-        if (inviteError || !authUser?.id) {
-            const duplicate = inviteError?.code === "email_exists" || inviteError?.status === 422 || /already/i.test(inviteError?.message || "");
+        });
+        const authUser = createData?.user;
+        if (createError || !authUser?.id) {
+            const duplicate = createError?.code === "email_exists" || createError?.status === 422 || /already/i.test(createError?.message || "");
             return res.status(duplicate ? 409 : 502).json({
                 success: false,
                 message: duplicate
@@ -2944,7 +2936,7 @@ const createPostBookingPatientAccount = async (req, res) => {
             return res.status(500).json({
                 success: false,
                 message: cleanupConfirmed
-                    ? "Could not link the new account cleanly, so the invited account was removed. Your appointment remains confirmed."
+                    ? "Could not link the new account cleanly, so the new account was removed. Your appointment remains confirmed."
                     : "Could not link the new account cleanly and account cleanup could not be confirmed. Your appointment remains confirmed; please contact the hospital before retrying."
             });
         }
@@ -2957,8 +2949,8 @@ const createPostBookingPatientAccount = async (req, res) => {
             resource: "users",
             resourceId: guestUser.user_id,
             metadata: {
-                activation_email_workflow: true,
-                activation_email_sent: true,
+                credentials_generated: true,
+                password_emailed: false,
                 appointment_id: Number(rawAppointmentId)
             }
         });
@@ -2966,12 +2958,20 @@ const createPostBookingPatientAccount = async (req, res) => {
         return res.status(201).json({
             success: true,
             accountCreated: true,
-            activationEmailSent: true,
-            emailConfirmationRequired: true,
-            message: "Patient account created. Check your email to verify your address and set a password before signing in.",
+            credentialsGenerated: true,
+            passwordEmailed: false,
+            emailConfirmationRequired: false,
+            message: "Patient account created successfully. Save your generated password now—it will not be emailed or displayed again.",
+            credentials: {
+                email: cleanEmail,
+                username: cleanEmail,
+                password: generatedPassword,
+                patient_code: `PAT-${patientRow.patient_id}`
+            },
             user: {
                 id: authUser.id,
                 user_id: guestUser.user_id,
+                patient_id: patientRow.patient_id,
                 email: cleanEmail,
                 phone: accountPhone,
                 role: "patient",

@@ -3,21 +3,25 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin: -4px 0 18px;
+    margin: 0 0 18px;
     padding: 12px 15px;
     border: 1px solid var(--cp-border);
     border-radius: 13px;
     background: var(--cp-surface);
     color: var(--cp-ink);
+    box-shadow: var(--cp-shadow);
+    max-width: 100%;
+    min-width: 0;
 }
 .cp-dashboard-toolbar label { font-size: 12px; font-weight: 700; color: var(--cp-ink); }
 .cp-dashboard-toolbar select {
     min-width: 145px;
-    min-height: 38px;
+    max-width: 100%;
+    min-height: 40px;
     padding: 7px 32px 7px 10px;
-    border: 1px solid #2B3E52;
+    border: 1px solid #BCCCD9;
     border-radius: 9px;
-    background: var(--cp-surface-deep);
+    background: #FFFFFF;
     color: var(--cp-ink);
     font: inherit;
     font-size: 12px;
@@ -31,10 +35,10 @@
     gap: 10px;
     margin-top: 13px;
     padding: 11px 13px;
-    border: 1px solid #C93B3B;
+    border: 1px solid #FECACA;
     border-radius: 10px;
-    background: rgba(201, 59, 59, .18);
-    color: #FECACA;
+    background: #FEF2F2;
+    color: #991B1B;
     font-size: 12px;
 }
 .cp-panel-error .btn { min-height: 34px; padding: 5px 12px; }
@@ -45,7 +49,7 @@
     overflow: hidden;
     color: transparent !important;
     border-radius: 6px;
-    background: #1C2B3A;
+    background: #D5E1EC;
 }
 .cp-skeleton::after,
 .cp-skeleton-line::after,
@@ -54,7 +58,7 @@
     inset: 0;
     content: "";
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
     animation: cp-skeleton-shimmer 1.35s ease-in-out infinite;
 }
 .cp-skeleton-line {
@@ -64,22 +68,22 @@
     height: 12px;
     overflow: hidden;
     border-radius: 6px;
-    background: #1C2B3A;
+    background: #DCE6F0;
 }
 .cp-chart-skeleton {
     position: relative;
     height: 155px;
     overflow: hidden;
     border-radius: 12px;
-    background: #182736;
+    background: #E8F0F7;
 }
 .cp-dashboard-toolbar :focus-visible,
-.cp-panel-error button:focus-visible { outline: 3px solid rgba(23,105,170,.55); outline-offset: 2px; }
+.cp-panel-error button:focus-visible { outline: 3px solid rgba(23,105,170,.38); outline-offset: 2px; }
 @keyframes cp-skeleton-shimmer { to { transform: translateX(100%); } }
 @media (max-width: 620px) {
     .cp-dashboard-toolbar { align-items: stretch; }
     .cp-dashboard-toolbar label { width: 100%; }
-    .cp-dashboard-toolbar select { flex: 1; }
+    .cp-dashboard-toolbar select { width: 100%; min-width: 0; min-height: 44px; flex: 1; }
     .cp-date-range-label { width: 100%; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
